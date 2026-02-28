@@ -1,6 +1,6 @@
 "use client"
 
-import MarketplaceProfilePage from "@/app/manager/marketplace/page"
+import MarketplaceProfilePage from "@/components/stubs/marketplace/page"
 
 export default function AdminMarketplacePage() {
   return <MarketplaceProfilePage />

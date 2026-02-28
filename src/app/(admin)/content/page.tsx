@@ -1,6 +1,6 @@
 "use client"
 
-import ManagerContentPage from "@/app/manager/content/page"
+import ManagerContentPage from "@/components/stubs/content/page"
 
 export default function AdminContentPage() {
   return (
