@@ -8,7 +8,10 @@
         "start": "next start -p 3001",
         "lint": "eslint ."
     },
-    "dependencies": { "@aura/ui": "*", "@aura/core": "*", "@aura/types": "*",
+    "dependencies": {
+        "@aura/core": "*",
+        "@aura/types": "*",
+        "@aura/ui": "*",
         "@hookform/resolvers": "^3.10.0",
         "@radix-ui/react-accordion": "1.2.2",
         "@radix-ui/react-alert-dialog": "1.1.4",
@@ -38,6 +41,8 @@
         "lucide-react": "^0.454.0",
         "next": "16.0.0",
         "next-themes": "^0.4.6",
+        "pusher": "^5.3.2",
+        "pusher-js": "^8.4.0",
         "react": "19.2.0",
         "react-chartjs-2": "^5.3.0",
         "react-dom": "19.2.0",
