@@ -9,7 +9,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Lock, Crown, Shield, Sparkles, MoveUpIcon as Upgrade } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { useRouter } from "next/navigation"
-import type { SubscriptionTier } from "@/components/types"
+export type SubscriptionTier = "free" | "essential" | "premium" | "pro"
 
 interface SubscriptionAccessProps {
   requiredTier: SubscriptionTier
@@ -27,7 +27,16 @@ const tierHierarchy: Record<SubscriptionTier, SubscriptionTier[]> = {
   pro: ["free", "essential", "premium", "pro"],
 }
 
-const tierInfo = {
+const tierInfo: Record<
+  SubscriptionTier,
+  {
+    label: string
+    labelEn: string
+    icon: any
+    color: string
+    bgColor: string
+  }
+> = {
   free: {
     label: "Gratuit",
     labelEn: "Free",
