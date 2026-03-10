@@ -71,6 +71,27 @@ export default function SubscriptionBilling() {
   const [banners, setBanners] = useState<any[]>([])
   const [editPlanFormData, setEditPlanFormData] = useState<any>(null)
   const [isSaving, setIsSaving] = useState(false)
+  const [createPlanFormData, setCreatePlanFormData] = useState<any>({
+    name: '',
+    nameEn: '',
+    price: '',
+    description: '',
+    descriptionEn: '',
+    tier: 'ESSENTIAL',
+    billingCycle: 'monthly',
+    features: [],
+    featuresEn: [],
+    maxSimulations: '',
+    maxVoiceSims: '',
+    maxImmSims: '',
+    maxTcfTefSims: '',
+    maxTests: '',
+    maxLiveSessions: '',
+    maxCourses: '',
+    isActive: true,
+    isPopular: false,
+    color: 'blue'
+  })
 
   // Load subscription data from backend
   useEffect(() => {
@@ -124,22 +145,79 @@ export default function SubscriptionBilling() {
   }, [isAuthenticated, isAdmin, t])
 
   // Create new subscription plan
-  const handleCreatePlan = async (planData: any) => {
+  const handleSaveCreatePlan = async () => {
     try {
+      setIsSaving(true)
       setError(null)
       setSuccess(null)
 
-      const response = await apiClient.post('/admin/subscription-plans', planData)
+      // Collect form data
+      const formData: any = {
+        name: createPlanFormData.name,
+        price: parseFloat(createPlanFormData.price) || 0,
+        description: createPlanFormData.description,
+        tier: createPlanFormData.tier,
+        nameEn: createPlanFormData.nameEn,
+        descriptionEn: createPlanFormData.descriptionEn,
+        features: createPlanFormData.features,
+        featuresEn: createPlanFormData.featuresEn,
+        billingCycle: createPlanFormData.billingCycle,
+        isActive: createPlanFormData.isActive,
+        isPopular: createPlanFormData.isPopular,
+        color: createPlanFormData.color,
+        eligibleLevels: createPlanFormData.eligibleLevels,
+      }
+
+      // Handle numeric limits
+      const handleLimitField = (value: any) => {
+        if (value === null || value === '' || value === undefined) return null;
+        const numValue = typeof value === 'string' ? parseInt(value) : value;
+        return isNaN(numValue) ? null : numValue;
+      };
+
+      formData.maxSimulations = handleLimitField(createPlanFormData.maxSimulations);
+      formData.maxVoiceSims = handleLimitField(createPlanFormData.maxVoiceSims);
+      formData.maxImmSims = handleLimitField(createPlanFormData.maxImmSims);
+      formData.maxTcfTefSims = handleLimitField(createPlanFormData.maxTcfTefSims);
+      formData.maxLiveSessions = handleLimitField(createPlanFormData.maxLiveSessions);
+      formData.maxTests = handleLimitField(createPlanFormData.maxTests);
+      formData.maxCourses = handleLimitField(createPlanFormData.maxCourses);
+
+      const response = await apiClient.post('/admin/subscription-plans', formData)
       if (response.success) {
         setPlans(prev => [...prev, response.data])
         setSuccess(t("Plan créé avec succès", "Plan created successfully"))
         setIsCreatePlanOpen(false)
+        // Reset form
+        setCreatePlanFormData({
+          name: '',
+          nameEn: '',
+          price: '',
+          description: '',
+          descriptionEn: '',
+          tier: 'ESSENTIAL',
+          billingCycle: 'monthly',
+          features: [],
+          featuresEn: [],
+          maxSimulations: '',
+          maxVoiceSims: '',
+          maxImmSims: '',
+          maxTcfTefSims: '',
+          maxTests: '',
+          maxLiveSessions: '',
+          maxCourses: '',
+          isActive: true,
+          isPopular: false,
+          color: 'blue'
+        })
       } else {
         setError(t("Erreur lors de la création du plan", "Error creating plan"))
       }
     } catch (error) {
       console.error('Error creating plan:', error)
       setError(t("Erreur lors de la création du plan", "Error creating plan"))
+    } finally {
+      setIsSaving(false)
     }
   }
 
@@ -208,12 +286,24 @@ export default function SubscriptionBilling() {
     setSelectedPlan(plan)
     setEditPlanFormData({
       name: plan.name,
+      nameEn: plan.nameEn || '',
       price: plan.price,
       description: plan.description || '',
+      descriptionEn: plan.descriptionEn || '',
       eligibleLevels: plan.eligibleLevels || [],
+      tier: plan.tier || 'ESSENTIAL',
+      billingCycle: plan.billingCycle || 'monthly',
+      features: plan.features || [],
+      featuresEn: plan.featuresEn || [],
       maxSimulations: plan.maxSimulations,
+      maxVoiceSims: plan.maxVoiceSims,
+      maxImmSims: plan.maxImmSims,
+      maxTcfTefSims: plan.maxTcfTefSims,
       maxTests: plan.maxTests,
-      maxLiveSessions: plan.maxLiveSessions
+      maxLiveSessions: plan.maxLiveSessions,
+      isActive: plan.isActive ?? true,
+      isPopular: plan.isPopular ?? false,
+      color: plan.color || 'blue'
     })
     setIsEditPlanOpen(true)
   }
@@ -226,34 +316,44 @@ export default function SubscriptionBilling() {
       setError(null)
       setSuccess(null)
 
-      // Collect form data - ONLY maxSimulations
+      // Collect form data - include all limits and properties
       const formData: any = {
         name: editPlanFormData.name,
+        nameEn: editPlanFormData.nameEn,
         price: parseFloat(editPlanFormData.price),
         description: editPlanFormData.description,
-        tier: selectedPlan.tier
+        descriptionEn: editPlanFormData.descriptionEn,
+        tier: editPlanFormData.tier,
+        billingCycle: editPlanFormData.billingCycle,
+        features: editPlanFormData.features,
+        featuresEn: editPlanFormData.featuresEn,
+        isActive: editPlanFormData.isActive,
+        isPopular: editPlanFormData.isPopular,
+        color: editPlanFormData.color,
+        eligibleLevels: editPlanFormData.eligibleLevels,
       }
 
-      // ONLY handle maxSimulations - convert null/empty to number or null
-      if (editPlanFormData.maxSimulations !== undefined) {
-        // If it's null or empty string, send null (means use default)
-        // Otherwise send the number
-        if (editPlanFormData.maxSimulations === null || editPlanFormData.maxSimulations === '') {
-          formData.maxSimulations = null;
-        } else {
-          const numValue = typeof editPlanFormData.maxSimulations === 'string' 
-            ? parseInt(editPlanFormData.maxSimulations) 
-            : editPlanFormData.maxSimulations;
-          formData.maxSimulations = isNaN(numValue) ? null : numValue;
-        }
-      }
-      
-      console.log('📤 Sending update request:', { 
-        id: selectedPlan.id, 
+      // Handle numeric limits - convert null/empty to number or null
+      const handleLimitField = (value: any) => {
+        if (value === null || value === '' || value === undefined) return null;
+        const numValue = typeof value === 'string' ? parseInt(value) : value;
+        return isNaN(numValue) ? null : numValue;
+      };
+
+      formData.maxSimulations = handleLimitField(editPlanFormData.maxSimulations);
+      formData.maxVoiceSims = handleLimitField(editPlanFormData.maxVoiceSims);
+      formData.maxImmSims = handleLimitField(editPlanFormData.maxImmSims);
+      formData.maxTcfTefSims = handleLimitField(editPlanFormData.maxTcfTefSims);
+      formData.maxLiveSessions = handleLimitField(editPlanFormData.maxLiveSessions);
+      formData.maxTests = handleLimitField(editPlanFormData.maxTests);
+      formData.maxCourses = handleLimitField(editPlanFormData.maxCourses);
+
+      console.log('📤 Sending update request:', {
+        id: selectedPlan.id,
         planName: selectedPlan.name,
         tier: selectedPlan.tier,
-        plan: selectedPlan, 
-        formData 
+        plan: selectedPlan,
+        formData
       });
 
       // Verify plan ID is valid (can be string like "pro" or CUID)
@@ -272,7 +372,7 @@ export default function SubscriptionBilling() {
         setIsEditPlanOpen(false)
         setEditPlanFormData(null)
         setSelectedPlan(null)
-        
+
         // Reload plans to show updated data
         const plansResponse = await apiClient.get('/admin/subscription-plans')
         if (plansResponse.success && plansResponse.data) {
@@ -289,8 +389,8 @@ export default function SubscriptionBilling() {
         response: error?.response?.data,
         status: error?.response?.status
       })
-      const errorMessage = error?.response?.data?.error?.message 
-        || error?.message 
+      const errorMessage = error?.response?.data?.error?.message
+        || error?.message
         || t("Erreur lors de la mise à jour du plan", "Error updating plan")
       setError(errorMessage)
     } finally {
@@ -334,28 +434,60 @@ export default function SubscriptionBilling() {
                 <div className="space-y-2">
                   <Label className="text-foreground">{t("Nom du plan", "Plan Name")}</Label>
                   <Input
+                    value={createPlanFormData.name}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, name: e.target.value })}
+                    placeholder={t("Ex: Premium Plus", "Ex: Premium Plus")}
+                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground">{t("Nom (EN)", "Name (EN)")}</Label>
+                  <Input
+                    value={createPlanFormData.nameEn}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, nameEn: e.target.value })}
                     placeholder={t("Ex: Premium Plus", "Ex: Premium Plus")}
                     className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
                   />
                 </div>
                 <div className="space-y-2">
                   <Label className="text-foreground">{t("Prix (CFA)", "Price (CFA)")}</Label>
-                  <Input type="number" placeholder="9500" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                  <Input
+                    type="number"
+                    value={createPlanFormData.price}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, price: e.target.value })}
+                    placeholder="9500"
+                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  />
                 </div>
-              </div>
-
-              <div className="space-y-2">
-                <Label className="text-foreground">{t("Description", "Description")}</Label>
-                <Textarea
-                  placeholder={t("Décrivez les avantages de ce plan...", "Describe the benefits of this plan...")}
-                  className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
-                />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Durée", "Duration")}</Label>
-                  <Select>
+                  <Label className="text-foreground">{t("Description", "Description")}</Label>
+                  <Textarea
+                    value={createPlanFormData.description}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, description: e.target.value })}
+                    placeholder={t("Décrivez les avantages de ce plan...", "Describe the benefits of this plan...")}
+                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground">{t("Description (EN)", "Description (EN)")}</Label>
+                  <Textarea
+                    value={createPlanFormData.descriptionEn}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, descriptionEn: e.target.value })}
+                    placeholder={t("Describe the benefits...", "Describe the benefits...")}
+                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Select
+                    value={createPlanFormData.billingCycle}
+                    onValueChange={(val) => setCreatePlanFormData({ ...createPlanFormData, billingCycle: val })}
+                  >
                     <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
                       <SelectValue placeholder={t("Sélectionner la durée", "Select duration")} />
                     </SelectTrigger>
@@ -363,22 +495,23 @@ export default function SubscriptionBilling() {
                       <SelectItem value="monthly">{t("Mensuel", "Monthly")}</SelectItem>
                       <SelectItem value="quarterly">{t("Trimestriel", "Quarterly")}</SelectItem>
                       <SelectItem value="yearly">{t("Annuel", "Yearly")}</SelectItem>
-                      <SelectItem value="permanent">{t("Permanent", "Permanent")}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Couleur du badge", "Badge Color")}</Label>
-                  <Select>
+                  <Label className="text-foreground">{t("Niveau (Tier)", "Tier Level")}</Label>
+                  <Select
+                    value={createPlanFormData.tier}
+                    onValueChange={(val) => setCreatePlanFormData({ ...createPlanFormData, tier: val })}
+                  >
                     <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
-                      <SelectValue placeholder={t("Choisir une couleur", "Choose color")} />
+                      <SelectValue placeholder={t("Sélectionner le tier", "Select tier")} />
                     </SelectTrigger>
                     <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                      <SelectItem value="green">🟢 {t("Vert", "Green")}</SelectItem>
-                      <SelectItem value="blue">🔵 {t("Bleu", "Blue")}</SelectItem>
-                      <SelectItem value="orange">🟠 {t("Orange", "Orange")}</SelectItem>
-                      <SelectItem value="purple">🟣 {t("Violet", "Purple")}</SelectItem>
-                      <SelectItem value="red">🔴 {t("Rouge", "Red")}</SelectItem>
+                      <SelectItem value="FREE">FREE</SelectItem>
+                      <SelectItem value="ESSENTIAL">ESSENTIAL</SelectItem>
+                      <SelectItem value="PREMIUM">PREMIUM</SelectItem>
+                      <SelectItem value="PRO">PRO</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
@@ -392,7 +525,18 @@ export default function SubscriptionBilling() {
                 <div className="grid grid-cols-3 gap-3">
                   {["A1", "A2", "B1", "B2", "C1", "C2"].map((level) => (
                     <div key={level} className="flex items-center space-x-2">
-                      <Checkbox id={`level-${level}`} className="border-gray-200 dark:border-gray-700" />
+                      <Checkbox
+                        id={`level-${level}`}
+                        checked={(createPlanFormData.eligibleLevels || []).includes(level)}
+                        onCheckedChange={(checked) => {
+                          const current = createPlanFormData.eligibleLevels || [];
+                          const next = checked
+                            ? [...current, level]
+                            : current.filter((l: string) => l !== level);
+                          setCreatePlanFormData({ ...createPlanFormData, eligibleLevels: next });
+                        }}
+                        className="border-gray-200 dark:border-gray-700"
+                      />
                       <Label htmlFor={`level-${level}`} className="text-foreground">
                         {level} -{" "}
                         {level === "A1"
@@ -412,12 +556,55 @@ export default function SubscriptionBilling() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-2 gap-4 border-t pt-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Nombre max de tests", "Max Tests")}</Label>
+                  <Label className="text-foreground">{t("Simulations Totales max", "Max Total Simulations")}</Label>
                   <Input
                     type="number"
-                    placeholder={t("100 (ou -1 pour illimité)", "100 (or -1 for unlimited)")}
+                    value={createPlanFormData.maxSimulations}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxSimulations: e.target.value })}
+                    placeholder={t("Ex: 100 (ou -1 pour illimité)", "Ex: 100 (or -1 for unlimited)")}
+                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  />
+                  <p className="text-xs text-muted-foreground">{t("Cible l'ancienne version", "Backwards compatibility")}</p>
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground">{t("Tests max", "Max Tests")}</Label>
+                  <Input
+                    type="number"
+                    value={createPlanFormData.maxTests}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxTests: e.target.value })}
+                    placeholder={t("10 (ou -1 pour illimité)", "10 (or -1 for unlimited)")}
+                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground">{t("Simulations Vocales", "Voice Simulations")}</Label>
+                  <Input
+                    type="number"
+                    value={createPlanFormData.maxVoiceSims}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxVoiceSims: e.target.value })}
+                    placeholder={t("Illimité si vide", "Unlimited if empty")}
+                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground">{t("Simulations Immigration", "Immigration Simulations")}</Label>
+                  <Input
+                    type="number"
+                    value={createPlanFormData.maxImmSims}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxImmSims: e.target.value })}
+                    placeholder={t("Illimité si vide", "Unlimited if empty")}
+                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label className="text-foreground">{t("Simulations TCF/TEF", "TCF/TEF Simulations")}</Label>
+                  <Input
+                    type="number"
+                    value={createPlanFormData.maxTcfTefSims}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxTcfTefSims: e.target.value })}
+                    placeholder={t("Illimité si vide", "Unlimited if empty")}
                     className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
                   />
                 </div>
@@ -425,6 +612,8 @@ export default function SubscriptionBilling() {
                   <Label className="text-foreground">{t("Sessions live par mois", "Live Sessions per Month")}</Label>
                   <Input
                     type="number"
+                    value={createPlanFormData.maxLiveSessions}
+                    onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxLiveSessions: e.target.value })}
                     placeholder={t("8 (ou -1 pour illimité)", "8 (or -1 for unlimited)")}
                     className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
                   />
@@ -466,35 +655,94 @@ export default function SubscriptionBilling() {
                 </Select>
               </div>
 
-              <div className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="isActive"
+                    checked={createPlanFormData.isActive}
+                    onCheckedChange={(checked) => setCreatePlanFormData({ ...createPlanFormData, isActive: !!checked })}
+                  />
+                  <Label htmlFor="isActive" className="text-foreground">{t("Plan Actif", "Plan Active")}</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id="isPopular"
+                    checked={createPlanFormData.isPopular}
+                    onCheckedChange={(checked) => setCreatePlanFormData({ ...createPlanFormData, isPopular: !!checked })}
+                  />
+                  <Label htmlFor="isPopular" className="text-foreground">{t("Populaire (Badge)", "Popular (Badge)")}</Label>
+                </div>
+              </div>
+
+              <div className="space-y-4 border-t pt-4">
                 <Label className="text-foreground flex items-center">
                   <Settings className="w-4 h-4 mr-2" />
                   {t("Fonctionnalités incluses", "Included Features")}
                 </Label>
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="certificates" className="border-gray-200 dark:border-gray-700" />
-                    <Label htmlFor="certificates" className="text-foreground">
-                      {t("Certificats inclus", "Certificates Included")}
-                    </Label>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-xs">{t("Français", "French")}</Label>
+                    <div className="flex space-x-2">
+                      <Input
+                        id="new-feature-fr"
+                        placeholder={t("Ajouter...", "Add...")}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            const val = (e.target as HTMLInputElement).value;
+                            if (val) {
+                              setCreatePlanFormData({
+                                ...createPlanFormData,
+                                features: [...createPlanFormData.features, val]
+                              });
+                              (e.target as HTMLInputElement).value = '';
+                            }
+                          }
+                        }}
+                      />
+                    </div>
+                    <ul className="space-y-1 mt-2">
+                      {createPlanFormData.features.map((f: string, i: number) => (
+                        <li key={i} className="flex items-center justify-between text-sm bg-muted p-1 rounded px-2">
+                          <span>{f}</span>
+                          <button onClick={() => setCreatePlanFormData({
+                            ...createPlanFormData,
+                            features: createPlanFormData.features.filter((_: any, idx: number) => idx !== i)
+                          })}>×</button>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="ai-simulations" className="border-gray-200 dark:border-gray-700" />
-                    <Label htmlFor="ai-simulations" className="text-foreground">
-                      {t("Simulations IA", "AI Simulations")}
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="personalized-feedback" className="border-gray-200 dark:border-gray-700" />
-                    <Label htmlFor="personalized-feedback" className="text-foreground">
-                      {t("Feedback personnalisé", "Personalized Feedback")}
-                    </Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox id="live-sessions" className="border-gray-200 dark:border-gray-700" />
-                    <Label htmlFor="live-sessions" className="text-foreground">
-                      {t("Sessions live", "Live Sessions")}
-                    </Label>
+                  <div className="space-y-2">
+                    <Label className="text-xs">{t("Anglais", "English")}</Label>
+                    <div className="flex space-x-2">
+                      <Input
+                        id="new-feature-en"
+                        placeholder={t("Add...", "Add...")}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            const val = (e.target as HTMLInputElement).value;
+                            if (val) {
+                              setCreatePlanFormData({
+                                ...createPlanFormData,
+                                featuresEn: [...createPlanFormData.featuresEn, val]
+                              });
+                              (e.target as HTMLInputElement).value = '';
+                            }
+                          }
+                        }}
+                      />
+                    </div>
+                    <ul className="space-y-1 mt-2">
+                      {createPlanFormData.featuresEn.map((f: string, i: number) => (
+                        <li key={i} className="flex items-center justify-between text-sm bg-muted p-1 rounded px-2">
+                          <span>{f}</span>
+                          <button onClick={() => setCreatePlanFormData({
+                            ...createPlanFormData,
+                            featuresEn: createPlanFormData.featuresEn.filter((_: any, idx: number) => idx !== i)
+                          })}>×</button>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 </div>
               </div>
@@ -503,8 +751,19 @@ export default function SubscriptionBilling() {
                 <Button variant="outline" onClick={() => setIsCreatePlanOpen(false)} className="border-gray-200 dark:border-gray-700">
                   {t("Annuler", "Cancel")}
                 </Button>
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white">
-                  {t("Créer le plan", "Create Plan")}
+                <Button
+                  onClick={handleSaveCreatePlan}
+                  disabled={isSaving}
+                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                >
+                  {isSaving ? (
+                    <>
+                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                      {t("Création...", "Creating...")}
+                    </>
+                  ) : (
+                    t("Créer le plan", "Create Plan")
+                  )}
                 </Button>
               </div>
             </div>
@@ -526,10 +785,18 @@ export default function SubscriptionBilling() {
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label className="text-foreground">{t("Nom du plan", "Plan Name")}</Label>
-                    <Input 
-                      value={editPlanFormData.name} 
+                    <Input
+                      value={editPlanFormData.name}
                       onChange={(e) => setEditPlanFormData({ ...editPlanFormData, name: e.target.value })}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground" 
+                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground">{t("Nom (EN)", "Name (EN)")}</Label>
+                    <Input
+                      value={editPlanFormData.nameEn}
+                      onChange={(e) => setEditPlanFormData({ ...editPlanFormData, nameEn: e.target.value })}
+                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
                     />
                   </div>
                   <div className="space-y-2">
@@ -541,15 +808,79 @@ export default function SubscriptionBilling() {
                       className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
                     />
                   </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground">{t("Couleur", "Color")}</Label>
+                    <Select
+                      value={editPlanFormData.color}
+                      onValueChange={(val) => setEditPlanFormData({ ...editPlanFormData, color: val })}
+                    >
+                      <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                        <SelectValue placeholder={t("Choisir une couleur", "Choose color")} />
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                        <SelectItem value="green">🟢 {t("Vert", "Green")}</SelectItem>
+                        <SelectItem value="blue">🔵 {t("Bleu", "Blue")}</SelectItem>
+                        <SelectItem value="orange">🟠 {t("Orange", "Orange")}</SelectItem>
+                        <SelectItem value="purple">🟣 {t("Violet", "Purple")}</SelectItem>
+                        <SelectItem value="red">🔴 {t("Rouge", "Red")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Label className="text-foreground">{t("Description", "Description")}</Label>
-                  <Textarea
-                    value={editPlanFormData.description}
-                    onChange={(e) => setEditPlanFormData({ ...editPlanFormData, description: e.target.value })}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
-                  />
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-foreground">{t("Description", "Description")}</Label>
+                    <Textarea
+                      value={editPlanFormData.description}
+                      onChange={(e) => setEditPlanFormData({ ...editPlanFormData, description: e.target.value })}
+                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground">{t("Description (EN)", "Description (EN)")}</Label>
+                    <Textarea
+                      value={editPlanFormData.descriptionEn}
+                      onChange={(e) => setEditPlanFormData({ ...editPlanFormData, descriptionEn: e.target.value })}
+                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label className="text-foreground">{t("Tier", "Tier")}</Label>
+                    <Select
+                      value={editPlanFormData.tier}
+                      onValueChange={(val) => setEditPlanFormData({ ...editPlanFormData, tier: val })}
+                    >
+                      <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                        <SelectValue placeholder={t("Tier", "Tier")} />
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                        <SelectItem value="FREE">FREE</SelectItem>
+                        <SelectItem value="ESSENTIAL">ESSENTIAL</SelectItem>
+                        <SelectItem value="PREMIUM">PREMIUM</SelectItem>
+                        <SelectItem value="PRO">PRO</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground">{t("Cycle", "Cycle")}</Label>
+                    <Select
+                      value={editPlanFormData.billingCycle}
+                      onValueChange={(val) => setEditPlanFormData({ ...editPlanFormData, billingCycle: val })}
+                    >
+                      <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                        <SelectValue placeholder={t("Cycle", "Cycle")} />
+                      </SelectTrigger>
+                      <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                        <SelectItem value="monthly">{t("Mensuel", "Monthly")}</SelectItem>
+                        <SelectItem value="quarterly">{t("Trimestriel", "Quarterly")}</SelectItem>
+                        <SelectItem value="yearly">{t("Annuel", "Yearly")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
 
                 <div className="space-y-3">
@@ -562,7 +893,13 @@ export default function SubscriptionBilling() {
                       <div key={level} className="flex items-center space-x-2">
                         <Checkbox
                           id={`edit-level-${level}`}
-                          defaultChecked={selectedPlan.eligibleLevels?.includes(level)}
+                          checked={editPlanFormData.eligibleLevels?.includes(level)}
+                          onCheckedChange={(checked) => {
+                            const newLevels = checked
+                              ? [...editPlanFormData.eligibleLevels, level]
+                              : editPlanFormData.eligibleLevels.filter((l: string) => l !== level);
+                            setEditPlanFormData({ ...editPlanFormData, eligibleLevels: newLevels });
+                          }}
                           className="border-gray-200 dark:border-gray-700"
                         />
                         <Label htmlFor={`edit-level-${level}`} className="text-foreground">
@@ -575,25 +912,85 @@ export default function SubscriptionBilling() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Simulations max", "Max Simulations")}</Label>
+                    <Label className="text-foreground">{t("Simulations Totales max", "Max Total Simulations")}</Label>
                     <Input
                       type="number"
-                      value={editPlanFormData.maxSimulations !== undefined && editPlanFormData.maxSimulations !== null 
+                      value={editPlanFormData.maxSimulations !== undefined && editPlanFormData.maxSimulations !== null
                         ? String(editPlanFormData.maxSimulations === -1 ? "" : editPlanFormData.maxSimulations)
-                        : (selectedPlan.maxSimulations === -1 || selectedPlan.maxSimulations === null 
-                          ? "" 
+                        : (selectedPlan.maxSimulations === -1 || selectedPlan.maxSimulations === null
+                          ? ""
                           : String(selectedPlan.maxSimulations))}
                       onChange={(e) => {
                         const val = e.target.value;
-                        setEditPlanFormData({ 
-                          ...editPlanFormData, 
+                        setEditPlanFormData({
+                          ...editPlanFormData,
                           maxSimulations: val === "" ? null : (isNaN(parseInt(val)) ? null : parseInt(val))
                         });
                       }}
                       placeholder={t("Ex: 25 (ou -1 pour illimité)", "Ex: 25 (or -1 for unlimited)")}
                       className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
                     />
-                    <p className="text-xs text-muted-foreground">{t("Nombre total de simulations (tests, vocales, immigration)", "Total number of simulations (tests, voice, immigration)")}</p>
+                    <p className="text-xs text-muted-foreground">{t("Compatible ancienne version", "Backwards compatibility")}</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground">{t("Simulations Vocales", "Voice Simulations")}</Label>
+                    <Input
+                      type="number"
+                      value={editPlanFormData.maxVoiceSims !== undefined && editPlanFormData.maxVoiceSims !== null
+                        ? String(editPlanFormData.maxVoiceSims === -1 ? "" : editPlanFormData.maxVoiceSims)
+                        : (selectedPlan.maxVoiceSims === -1 || selectedPlan.maxVoiceSims === null
+                          ? ""
+                          : String(selectedPlan.maxVoiceSims))}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditPlanFormData({
+                          ...editPlanFormData,
+                          maxVoiceSims: val === "" ? null : (isNaN(parseInt(val)) ? null : parseInt(val))
+                        });
+                      }}
+                      placeholder={t("Illimité si vide", "Unlimited if empty")}
+                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground">{t("Simulations Immigration", "Immigration Simulations")}</Label>
+                    <Input
+                      type="number"
+                      value={editPlanFormData.maxImmSims !== undefined && editPlanFormData.maxImmSims !== null
+                        ? String(editPlanFormData.maxImmSims === -1 ? "" : editPlanFormData.maxImmSims)
+                        : (selectedPlan.maxImmSims === -1 || selectedPlan.maxImmSims === null
+                          ? ""
+                          : String(selectedPlan.maxImmSims))}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditPlanFormData({
+                          ...editPlanFormData,
+                          maxImmSims: val === "" ? null : (isNaN(parseInt(val)) ? null : parseInt(val))
+                        });
+                      }}
+                      placeholder={t("Illimité si vide", "Unlimited if empty")}
+                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-foreground">{t("Simulations TCF/TEF", "TCF/TEF Simulations")}</Label>
+                    <Input
+                      type="number"
+                      value={editPlanFormData.maxTcfTefSims !== undefined && editPlanFormData.maxTcfTefSims !== null
+                        ? String(editPlanFormData.maxTcfTefSims === -1 ? "" : editPlanFormData.maxTcfTefSims)
+                        : (selectedPlan.maxTcfTefSims === -1 || selectedPlan.maxTcfTefSims === null
+                          ? ""
+                          : String(selectedPlan.maxTcfTefSims))}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setEditPlanFormData({
+                          ...editPlanFormData,
+                          maxTcfTefSims: val === "" ? null : (isNaN(parseInt(val)) ? null : parseInt(val))
+                        });
+                      }}
+                      placeholder={t("Illimité si vide", "Unlimited if empty")}
+                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    />
                   </div>
                   <div className="space-y-2">
                     <Label className="text-foreground">{t("Sessions live", "Live Sessions")}</Label>
@@ -601,13 +998,13 @@ export default function SubscriptionBilling() {
                       type="number"
                       value={editPlanFormData.maxLiveSessions !== undefined && editPlanFormData.maxLiveSessions !== null
                         ? String(editPlanFormData.maxLiveSessions === -1 ? "" : editPlanFormData.maxLiveSessions)
-                        : (selectedPlan.maxLiveSessions === -1 || selectedPlan.maxLiveSessions === null 
-                          ? "" 
+                        : (selectedPlan.maxLiveSessions === -1 || selectedPlan.maxLiveSessions === null
+                          ? ""
                           : String(selectedPlan.maxLiveSessions))}
                       onChange={(e) => {
                         const val = e.target.value;
-                        setEditPlanFormData({ 
-                          ...editPlanFormData, 
+                        setEditPlanFormData({
+                          ...editPlanFormData,
                           maxLiveSessions: val === "" ? null : (isNaN(parseInt(val)) ? null : parseInt(val))
                         });
                       }}
@@ -621,13 +1018,13 @@ export default function SubscriptionBilling() {
                       type="number"
                       value={editPlanFormData.maxTests !== undefined && editPlanFormData.maxTests !== null
                         ? String(editPlanFormData.maxTests === -1 ? "" : editPlanFormData.maxTests)
-                        : (selectedPlan.maxTests === -1 || selectedPlan.maxTests === null 
-                          ? "" 
+                        : (selectedPlan.maxTests === -1 || selectedPlan.maxTests === null
+                          ? ""
                           : String(selectedPlan.maxTests))}
                       onChange={(e) => {
                         const val = e.target.value;
-                        setEditPlanFormData({ 
-                          ...editPlanFormData, 
+                        setEditPlanFormData({
+                          ...editPlanFormData,
                           maxTests: val === "" ? null : (isNaN(parseInt(val)) ? null : parseInt(val))
                         });
                       }}
@@ -638,19 +1035,19 @@ export default function SubscriptionBilling() {
                 </div>
 
                 <div className="flex justify-end space-x-2 pt-4">
-                  <Button 
-                    variant="outline" 
+                  <Button
+                    variant="outline"
                     onClick={() => {
                       setIsEditPlanOpen(false)
                       setEditPlanFormData(null)
                       setSelectedPlan(null)
-                    }} 
+                    }}
                     disabled={isSaving}
                     className="border-gray-200 dark:border-gray-700"
                   >
                     {t("Annuler", "Cancel")}
                   </Button>
-                  <Button 
+                  <Button
                     onClick={handleSaveEditPlan}
                     disabled={isSaving}
                     className="bg-blue-600 hover:bg-blue-700 text-white"
@@ -832,7 +1229,7 @@ export default function SubscriptionBilling() {
                   <Button variant="outline" onClick={() => setIsViewPlanOpen(false)} className="border-gray-200 dark:border-gray-700">
                     {t("Fermer", "Close")}
                   </Button>
-                  <Button 
+                  <Button
                     className="bg-blue-600 hover:bg-blue-700 text-white"
                     onClick={() => {
                       setIsViewPlanOpen(false)
@@ -1134,13 +1531,12 @@ export default function SubscriptionBilling() {
                       >
                         <div className="flex items-center space-x-3">
                           <div
-                            className={`w-2 h-2 rounded-full ${
-                              transaction.status === "completed"
-                                ? "bg-green-500"
-                                : transaction.status === "pending"
-                                  ? "bg-yellow-500"
-                                  : "bg-red-500"
-                            }`}
+                            className={`w-2 h-2 rounded-full ${transaction.status === "completed"
+                              ? "bg-green-500"
+                              : transaction.status === "pending"
+                                ? "bg-yellow-500"
+                                : "bg-red-500"
+                              }`}
                           />
                           <div>
                             <p className="font-medium text-foreground">{transaction.user}</p>
@@ -1207,7 +1603,7 @@ export default function SubscriptionBilling() {
                               <Edit className="w-4 h-4 mr-2" />
                               {t("Modifier", "Edit")}
                             </DropdownMenuItem>
-                            <DropdownMenuItem 
+                            <DropdownMenuItem
                               className="text-foreground hover:bg-muted"
                               onClick={() => handleViewPlanDetails(plan)}
                             >
@@ -1310,20 +1706,19 @@ export default function SubscriptionBilling() {
                             </DropdownMenuContent>
                           </DropdownMenu>
                         </div>
-                        <div className={`p-4 rounded-lg bg-gradient-to-r ${
-                          banner.color === 'red' ? 'from-red-500 to-pink-600' :
+                        <div className={`p-4 rounded-lg bg-gradient-to-r ${banner.color === 'red' ? 'from-red-500 to-pink-600' :
                           banner.color === 'blue' ? 'from-blue-500 to-cyan-600' :
-                          banner.color === 'green' ? 'from-green-500 to-emerald-600' :
-                          banner.color === 'purple' ? 'from-purple-500 to-violet-600' :
-                          'from-orange-500 to-yellow-600'
-                        } text-white`}>
+                            banner.color === 'green' ? 'from-green-500 to-emerald-600' :
+                              banner.color === 'purple' ? 'from-purple-500 to-violet-600' :
+                                'from-orange-500 to-yellow-600'
+                          } text-white`}>
                           <h3 className="font-bold text-lg">{banner.title}</h3>
                           <p className="text-sm opacity-90">{banner.description}</p>
                           <div className="mt-2">
                             <span className="text-xs bg-white/20 px-2 py-1 rounded">
-                              {banner.discountType === 'percentage' ? `${banner.discountValue}%` : 
-                               banner.discountType === 'fixed' ? `${banner.discountValue} CFA` : 
-                               t("Gratuit", "Free")}
+                              {banner.discountType === 'percentage' ? `${banner.discountValue}%` :
+                                banner.discountType === 'fixed' ? `${banner.discountValue} CFA` :
+                                  t("Gratuit", "Free")}
                             </span>
                           </div>
                         </div>

@@ -102,7 +102,7 @@ export default function EnhancedFileBrowser({
   className = ""
 }: EnhancedFileBrowserProps) {
   const { lang } = useLang()
-  
+
   const [files, setFiles] = useState<FileItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -143,12 +143,12 @@ export default function EnhancedFileBrowser({
 
       const pagination: FilePagination = {
         limit: 50,
-        sortBy: sortField,
+        sortBy: sortField as any,
         sortOrder
       }
 
       const response = await fileService.getFiles(fileFilters, pagination)
-      
+
       if (response.success && response.data) {
         setFiles(response.data.files)
       } else {
@@ -176,7 +176,7 @@ export default function EnhancedFileBrowser({
         newSelected.add(file.id)
       }
       setSelectedFiles(newSelected)
-      
+
       const selectedFileObjects = files.filter(f => newSelected.has(f.id))
       onFilesSelect?.(selectedFileObjects)
     } else {
@@ -317,10 +317,9 @@ export default function EnhancedFileBrowser({
       {files.map((file) => (
         <ContextMenu key={file.id}>
           <ContextMenuTrigger>
-            <Card 
-              className={`cursor-pointer hover:shadow-md transition-shadow ${
-                selectedFiles.has(file.id) ? 'ring-2 ring-primary' : ''
-              }`}
+            <Card
+              className={`cursor-pointer hover:shadow-md transition-shadow ${selectedFiles.has(file.id) ? 'ring-2 ring-primary' : ''
+                }`}
               onClick={() => handleFileSelect(file)}
             >
               <CardContent className="p-4 text-center">
@@ -357,7 +356,7 @@ export default function EnhancedFileBrowser({
               </CardContent>
             </Card>
           </ContextMenuTrigger>
-          
+
           <ContextMenuContent>
             <ContextMenuItem onClick={() => onFileSelect?.(file)}>
               <Eye className="h-4 w-4 mr-2" />
@@ -426,11 +425,10 @@ export default function EnhancedFileBrowser({
   const renderListView = () => (
     <div className="space-y-2">
       {files.map((file) => (
-        <Card 
+        <Card
           key={file.id}
-          className={`cursor-pointer hover:shadow-sm transition-shadow ${
-            selectedFiles.has(file.id) ? 'ring-2 ring-primary' : ''
-          }`}
+          className={`cursor-pointer hover:shadow-sm transition-shadow ${selectedFiles.has(file.id) ? 'ring-2 ring-primary' : ''
+            }`}
           onClick={() => handleFileSelect(file)}
         >
           <CardContent className="p-4">
@@ -441,7 +439,7 @@ export default function EnhancedFileBrowser({
                   onChange={() => handleFileSelect(file)}
                 />
               )}
-              
+
               <div className="flex-shrink-0">
                 {file.mimeType.startsWith('image/') ? (
                   <img
@@ -455,7 +453,7 @@ export default function EnhancedFileBrowser({
                   </div>
                 )}
               </div>
-              
+
               <div className="flex-1 min-w-0">
                 <h4 className="font-medium truncate">{file.originalName}</h4>
                 <div className="flex items-center gap-4 text-sm text-muted-foreground mt-1">
@@ -466,7 +464,7 @@ export default function EnhancedFileBrowser({
                   </Badge>
                 </div>
               </div>
-              
+
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm">
@@ -486,7 +484,7 @@ export default function EnhancedFileBrowser({
                     <Share2 className="h-4 w-4 mr-2" />
                     {t('Partager', 'Share')}
                   </DropdownMenuItem>
-                  <DropdownMenuItem 
+                  <DropdownMenuItem
                     onClick={() => {
                       setSelectedFileForTagging(file)
                       setShowTagging(true)
@@ -572,10 +570,10 @@ export default function EnhancedFileBrowser({
             <Filter className="h-4 w-4 mr-2" />
             {t('Filtres', 'Filters')}
           </Button>
-          
+
           {renderSortSelector()}
           {renderViewModeSelector()}
-          
+
           {multiSelect && (
             <Button variant="outline" size="sm" onClick={handleSelectAll}>
               {selectedFiles.size === files.length ? (
@@ -628,14 +626,14 @@ export default function EnhancedFileBrowser({
                   ×
                 </Button>
               </div>
-              
+
               <FileTaggingSystem
                 fileId={selectedFileForTagging.id}
                 fileTags={selectedFileForTagging.tags || []}
                 onTagsChange={(tags) => {
                   // Update file tags in the local state
-                  setFiles(prev => prev.map(f => 
-                    f.id === selectedFileForTagging.id 
+                  setFiles(prev => prev.map(f =>
+                    f.id === selectedFileForTagging.id
                       ? { ...f, tags }
                       : f
                   ))

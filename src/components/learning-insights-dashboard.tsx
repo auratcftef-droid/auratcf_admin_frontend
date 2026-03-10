@@ -45,7 +45,7 @@ import {
   Download
 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
-import { 
+import {
   FrenchLearningAnalyticsService,
   type LearningRecommendation,
   type StudentEngagementMetrics,
@@ -65,7 +65,7 @@ export default function LearningInsightsDashboard({
   className = ""
 }: LearningInsightsDashboardProps) {
   const { t } = useLanguage()
-  
+
   const [engagementData, setEngagementData] = useState<StudentEngagementMetrics | null>(null)
   const [contentData, setContentData] = useState<ContentEffectivenessData[]>([])
   const [weaknessData, setWeaknessData] = useState<WeaknessData[]>([])
@@ -91,22 +91,22 @@ export default function LearningInsightsDashboard({
 
         // Process engagement data
         if (engagementResponse.status === 'fulfilled' && engagementResponse.value.success) {
-          setEngagementData(engagementResponse.value.data)
+          setEngagementData(engagementResponse.value.data || null)
         }
 
         // Process content effectiveness data
         if (contentResponse.status === 'fulfilled' && contentResponse.value.success) {
-          setContentData(contentResponse.value.data)
+          setContentData(contentResponse.value.data || [])
         }
 
         // Process recommendations
         if (recommendationsResponse.status === 'fulfilled' && recommendationsResponse.value.success) {
-          setRecommendations(recommendationsResponse.value.data)
+          setRecommendations(recommendationsResponse.value.data || [])
         }
 
         // Generate weakness data from content effectiveness
         if (contentResponse.status === 'fulfilled' && contentResponse.value.success) {
-          const weakContent = contentResponse.value.data
+          const weakContent = (contentResponse.value.data || [])
             .filter(content => content.learningOutcome < 70)
             .map(content => ({
               area: content.title,
@@ -278,22 +278,22 @@ export default function LearningInsightsDashboard({
                   <ResponsiveContainer width="100%" height={400}>
                     <ScatterChart data={contentData}>
                       <CartesianGrid strokeDasharray="3 3" />
-                      <XAxis 
-                        dataKey="engagement" 
+                      <XAxis
+                        dataKey="engagement"
                         name={t('Engagement', 'Engagement')}
                         domain={[0, 100]}
                       />
-                      <YAxis 
-                        dataKey="learningOutcome" 
+                      <YAxis
+                        dataKey="learningOutcome"
                         name={t('Résultat d\'apprentissage', 'Learning Outcome')}
                         domain={[0, 100]}
                       />
-                      <Tooltip 
-                        formatter={(value, name, props) => [
+                      <Tooltip
+                        formatter={(value: any, name: any, props: any) => [
                           `${value}%`,
                           name === 'engagement' ? t('Engagement', 'Engagement') : t('Résultat', 'Outcome')
-                        ]}
-                        labelFormatter={(label, payload) => payload?.[0]?.payload?.title || ''}
+                        ] as any}
+                        labelFormatter={(label: any, payload: any) => payload?.[0]?.payload?.title || ''}
                       />
                       <ReferenceLine x={50} stroke="#ef4444" strokeDasharray="5 5" />
                       <ReferenceLine y={50} stroke="#ef4444" strokeDasharray="5 5" />
@@ -373,14 +373,13 @@ export default function LearningInsightsDashboard({
         {/* Weak Areas Tab */}
         <TabsContent value="weaknesses" className="space-y-4">
           <h3 className="text-lg font-semibold">{t('Domaines nécessitant une attention', 'Areas Requiring Attention')}</h3>
-          
+
           {weaknessData.length > 0 ? (
             <div className="space-y-4">
               {weaknessData.map((weakness, index) => (
-                <Card key={index} className={`border-l-4 ${
-                  weakness.priority === 'high' ? 'border-l-red-500' :
+                <Card key={index} className={`border-l-4 ${weakness.priority === 'high' ? 'border-l-red-500' :
                   weakness.priority === 'medium' ? 'border-l-yellow-500' : 'border-l-green-500'
-                }`}>
+                  }`}>
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
@@ -388,12 +387,12 @@ export default function LearningInsightsDashboard({
                           <h4 className="font-semibold">{weakness.area}</h4>
                           <Badge className={getPriorityColor(weakness.priority)}>
                             {weakness.priority === 'high' ? t('Priorité haute', 'High Priority') :
-                             weakness.priority === 'medium' ? t('Priorité moyenne', 'Medium Priority') :
-                             t('Priorité basse', 'Low Priority')}
+                              weakness.priority === 'medium' ? t('Priorité moyenne', 'Medium Priority') :
+                                t('Priorité basse', 'Low Priority')}
                           </Badge>
                         </div>
                         <p className="text-sm text-muted-foreground mb-3">
-                          {weakness.studentsAffected} {t('étudiants affectés', 'students affected')} • 
+                          {weakness.studentsAffected} {t('étudiants affectés', 'students affected')} •
                           {t('Score moyen', 'Average score')}: {weakness.averageScore}%
                         </p>
                         <div className="space-y-2">
@@ -424,7 +423,7 @@ export default function LearningInsightsDashboard({
         {/* Recommendations Tab */}
         <TabsContent value="recommendations" className="space-y-4">
           <h3 className="text-lg font-semibold">{t('Recommandations personnalisées', 'Personalized Recommendations')}</h3>
-          
+
           {recommendations.length > 0 ? (
             <div className="space-y-4">
               {recommendations.map((recommendation, index) => {
@@ -433,11 +432,10 @@ export default function LearningInsightsDashboard({
                   <Card key={index}>
                     <CardContent className="p-6">
                       <div className="flex items-start gap-4">
-                        <div className={`p-3 rounded-lg ${
-                          recommendation.priority === 'high' ? 'bg-red-100 text-red-600' :
+                        <div className={`p-3 rounded-lg ${recommendation.priority === 'high' ? 'bg-red-100 text-red-600' :
                           recommendation.priority === 'medium' ? 'bg-yellow-100 text-yellow-600' :
-                          'bg-green-100 text-green-600'
-                        }`}>
+                            'bg-green-100 text-green-600'
+                          }`}>
                           <RecommendationIcon className="h-6 w-6" />
                         </div>
                         <div className="flex-1">

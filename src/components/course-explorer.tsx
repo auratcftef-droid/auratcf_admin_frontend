@@ -45,10 +45,11 @@ export default function CourseExplorer() {
         setLoading(true)
         // Fetch enrolled courses
         const response = await apiClient.get('/courses/enrolled?limit=8')
-        
+
         if (response.success && response.data) {
-          const courses = response.data.courses || response.data || []
-          
+          const data = response.data as any
+          const courses = data.courses || data || []
+
           // Filter for in-progress courses:
           // 1. Courses with status STARTED, IN_PROGRESS, or ACTIVE
           // 2. OR courses with progress >= 0 and < 100 (includes newly enrolled courses)
@@ -56,17 +57,17 @@ export default function CourseExplorer() {
             // Check enrollment status first
             const enrollmentStatus = course.enrollmentStatus || course.status || 'ACTIVE'
             const isStarted = ['STARTED', 'IN_PROGRESS', 'ACTIVE'].includes(enrollmentStatus.toUpperCase())
-            
+
             // Get progress from multiple sources with fallbacks
-            const progressPercentage = course.progress?.percentage || 
-                                     course.userProgress?.progressPercentage || 
-                                     course.enrollmentProgress ||
-                                     0
-            
+            const progressPercentage = course.progress?.percentage ||
+              course.userProgress?.progressPercentage ||
+              course.enrollmentProgress ||
+              0
+
             // Include if: status indicates started OR progress is >= 0 and < 100
             return isStarted || (progressPercentage >= 0 && progressPercentage < 100)
           })
-          
+
           setInProgressCourses(inProgress)
         }
       } catch (error) {
@@ -95,7 +96,7 @@ export default function CourseExplorer() {
             {lang === "fr" ? "Continuer les parcours" : "Continue Learning"}
           </h2>
           <p className="text-muted-foreground">
-            {lang === "fr" 
+            {lang === "fr"
               ? "Reprenez où vous vous êtes arrêté"
               : "Resume where you left off"
             }
@@ -129,7 +130,7 @@ export default function CourseExplorer() {
               {lang === "fr" ? "Pas de cours pour le moment" : "No courses at the moment"}
             </h3>
             <p className="text-muted-foreground mb-6">
-              {lang === "fr" 
+              {lang === "fr"
                 ? "Commencez un nouveau parcours pour le voir apparaître ici"
                 : "Start a new course to see it appear here"
               }
@@ -154,8 +155,8 @@ export default function CourseExplorer() {
                   <div className="relative">
                     {course.thumbnail ? (
                       <div className="relative h-40 w-full overflow-hidden">
-                        <img 
-                          src={course.thumbnail} 
+                        <img
+                          src={course.thumbnail}
                           alt={course.title}
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
@@ -201,7 +202,7 @@ export default function CourseExplorer() {
                     </div>
 
                     {/* Continue Button */}
-                    <button 
+                    <button
                       className="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-lg bg-[#2ECC71] hover:bg-[#2ECC71]/90 text-white transition-all text-sm font-medium group-hover:shadow-md"
                     >
                       <Play className="h-4 w-4" />

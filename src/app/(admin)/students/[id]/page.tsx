@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { 
+import {
   ArrowLeft,
   Mail,
   Phone,
@@ -75,7 +75,7 @@ export default function StudentDetailsPage() {
   const router = useRouter()
   const params = useParams()
   const studentId = params.id as string
-  
+
   const [student, setStudent] = useState<StudentDetails | null>(null)
   const [loading, setLoading] = useState(true)
 
@@ -88,8 +88,8 @@ export default function StudentDetailsPage() {
         const response = await apiClient.get(`/admin/users/${studentId}`)
 
         if (response.success && response.data) {
-          const studentData = response.data
-          
+          const studentData = response.data as any
+
           const studentDetails: StudentDetails = {
             id: studentData.id,
             firstName: studentData.firstName || '',
@@ -339,7 +339,7 @@ export default function StudentDetailsPage() {
                 <div>
                   <p className="text-xs text-gray-500 uppercase tracking-wide">Admission Date</p>
                   <p className="text-sm font-semibold text-gray-900">
-                    {new Date(student.admissionDate).toLocaleDateString()}
+                    {student.admissionDate ? new Date(student.admissionDate as string).toLocaleDateString() : 'N/A'}
                   </p>
                 </div>
               </div>
@@ -419,8 +419,8 @@ export default function StudentDetailsPage() {
                   <span className="text-sm font-semibold text-gray-900">{student.progress}%</span>
                 </div>
                 <div className="w-full bg-gray-200 rounded-full h-2">
-                  <div 
-                    className="bg-blue-600 h-2 rounded-full" 
+                  <div
+                    className="bg-blue-600 h-2 rounded-full"
                     style={{ width: `${student.progress}%` }}
                   ></div>
                 </div>

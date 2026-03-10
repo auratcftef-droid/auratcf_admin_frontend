@@ -52,7 +52,7 @@ import {
   Gauge
 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
-import { 
+import {
   AIPredictionService,
   type StudentSuccessPrediction,
   type LearningOutcomeForecast,
@@ -73,7 +73,7 @@ export default function PredictiveAnalyticsDashboard({
   className = ""
 }: PredictiveAnalyticsDashboardProps) {
   const { t } = useLanguage()
-  
+
   const [studentPredictions, setStudentPredictions] = useState<StudentSuccessPrediction[]>([])
   const [outcomeForecast, setOutcomeForecast] = useState<LearningOutcomeForecast | null>(null)
   const [contentSuggestions, setContentSuggestions] = useState<ContentOptimizationSuggestion[]>([])
@@ -105,27 +105,27 @@ export default function PredictiveAnalyticsDashboard({
 
         // Process student predictions
         if (predictionsResponse.status === 'fulfilled' && predictionsResponse.value.success) {
-          setStudentPredictions(predictionsResponse.value.data)
+          setStudentPredictions(predictionsResponse.value.data as any)
         }
 
         // Process outcome forecasts
         if (forecastResponse.status === 'fulfilled' && forecastResponse.value.success) {
-          setOutcomeForecast(forecastResponse.value.data)
+          setOutcomeForecast(forecastResponse.value.data as any)
         }
 
         // Process content suggestions
         if (suggestionsResponse.status === 'fulfilled' && suggestionsResponse.value.success) {
-          setContentSuggestions(suggestionsResponse.value.data)
+          setContentSuggestions(suggestionsResponse.value.data as any)
         }
 
         // Process risk assessments
         if (riskResponse.status === 'fulfilled' && riskResponse.value.success) {
-          setRiskAssessments(riskResponse.value.data)
+          setRiskAssessments(riskResponse.value.data as any)
         }
 
         // Process AI insights
         if (insightsResponse.status === 'fulfilled' && insightsResponse.value.success) {
-          setAIInsights(insightsResponse.value.data)
+          setAIInsights(insightsResponse.value.data as any)
         }
 
       } catch (error) {
@@ -303,15 +303,15 @@ export default function PredictiveAnalyticsDashboard({
                           <h4 className="font-semibold">{prediction.studentName}</h4>
                           <Badge className={getRiskBadgeColor(prediction.riskLevel)}>
                             {prediction.riskLevel === 'low' ? t('Risque faible', 'Low risk') :
-                             prediction.riskLevel === 'medium' ? t('Risque moyen', 'Medium risk') :
-                             prediction.riskLevel === 'high' ? t('Risque élevé', 'High risk') :
-                             t('Risque critique', 'Critical risk')}
+                              prediction.riskLevel === 'medium' ? t('Risque moyen', 'Medium risk') :
+                                prediction.riskLevel === 'high' ? t('Risque élevé', 'High risk') :
+                                  t('Risque critique', 'Critical risk')}
                           </Badge>
                           <Badge variant="outline">
                             {prediction.currentLevel} → {prediction.targetLevel}
                           </Badge>
                         </div>
-                        
+
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
                           <div>
                             <p className="text-sm text-muted-foreground">{t('Probabilité de succès', 'Success probability')}</p>
@@ -382,7 +382,7 @@ export default function PredictiveAnalyticsDashboard({
         {/* Learning Outcome Forecasts Tab */}
         <TabsContent value="forecasts" className="space-y-4">
           <h3 className="text-lg font-semibold">{t('Prévisions des résultats d\'apprentissage', 'Learning Outcome Forecasts')}</h3>
-          
+
           {outcomeForecast ? (
             <div className="space-y-6">
               {/* Forecast Chart */}
@@ -405,21 +405,21 @@ export default function PredictiveAnalyticsDashboard({
                       <XAxis dataKey="metric" />
                       <YAxis />
                       <Tooltip />
-                      <Area 
-                        type="monotone" 
-                        dataKey="current" 
+                      <Area
+                        type="monotone"
+                        dataKey="current"
                         stackId="1"
-                        stroke="#3b82f6" 
-                        fill="#3b82f6" 
+                        stroke="#3b82f6"
+                        fill="#3b82f6"
                         fillOpacity={0.6}
                         name={t('Actuel', 'Current')}
                       />
-                      <Area 
-                        type="monotone" 
-                        dataKey="predicted" 
+                      <Area
+                        type="monotone"
+                        dataKey="predicted"
                         stackId="2"
-                        stroke="#10b981" 
-                        fill="#10b981" 
+                        stroke="#10b981"
+                        fill="#10b981"
                         fillOpacity={0.6}
                         name={t('Prédit', 'Predicted')}
                       />
@@ -480,11 +480,10 @@ export default function PredictiveAnalyticsDashboard({
           {riskAssessments.length > 0 ? (
             <div className="space-y-4">
               {riskAssessments.map((risk, index) => (
-                <Card key={index} className={`border-l-4 ${
-                  risk.riskLevel === 'critical' ? 'border-l-red-600' :
-                  risk.riskLevel === 'high' ? 'border-l-red-400' :
-                  risk.riskLevel === 'medium' ? 'border-l-yellow-400' : 'border-l-green-400'
-                }`}>
+                <Card key={index} className={`border-l-4 ${risk.riskLevel === 'critical' ? 'border-l-red-600' :
+                    risk.riskLevel === 'high' ? 'border-l-red-400' :
+                      risk.riskLevel === 'medium' ? 'border-l-yellow-400' : 'border-l-green-400'
+                  }`}>
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div>
@@ -492,9 +491,9 @@ export default function PredictiveAnalyticsDashboard({
                           <h4 className="font-semibold">{t('Étudiant', 'Student')} #{risk.studentId}</h4>
                           <Badge className={getRiskBadgeColor(risk.riskLevel)}>
                             {risk.riskLevel === 'low' ? t('Risque faible', 'Low risk') :
-                             risk.riskLevel === 'medium' ? t('Risque moyen', 'Medium risk') :
-                             risk.riskLevel === 'high' ? t('Risque élevé', 'High risk') :
-                             t('Risque critique', 'Critical risk')}
+                              risk.riskLevel === 'medium' ? t('Risque moyen', 'Medium risk') :
+                                risk.riskLevel === 'high' ? t('Risque élevé', 'High risk') :
+                                  t('Risque critique', 'Critical risk')}
                           </Badge>
                           <Badge variant="outline" className="capitalize">
                             {risk.riskCategory}
@@ -547,8 +546,8 @@ export default function PredictiveAnalyticsDashboard({
                             <div key={idx} className="flex items-start gap-2">
                               <Badge variant="outline" className="text-xs">
                                 {intervention.type === 'immediate' ? t('Immédiat', 'Immediate') :
-                                 intervention.type === 'short_term' ? t('Court terme', 'Short term') :
-                                 t('Long terme', 'Long term')}
+                                  intervention.type === 'short_term' ? t('Court terme', 'Short term') :
+                                    t('Long terme', 'Long term')}
                               </Badge>
                               <div className="flex-1">
                                 <p className="text-sm font-medium text-blue-800">{intervention.action}</p>
@@ -586,12 +585,12 @@ export default function PredictiveAnalyticsDashboard({
                           <h4 className="font-semibold">{suggestion.contentTitle}</h4>
                           <Badge className={
                             suggestion.priority === 'high' ? 'bg-red-100 text-red-800' :
-                            suggestion.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-green-100 text-green-800'
+                              suggestion.priority === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-green-100 text-green-800'
                           }>
                             {suggestion.priority === 'high' ? t('Priorité haute', 'High priority') :
-                             suggestion.priority === 'medium' ? t('Priorité moyenne', 'Medium priority') :
-                             t('Priorité basse', 'Low priority')}
+                              suggestion.priority === 'medium' ? t('Priorité moyenne', 'Medium priority') :
+                                t('Priorité basse', 'Low priority')}
                           </Badge>
                         </div>
 
@@ -654,16 +653,15 @@ export default function PredictiveAnalyticsDashboard({
                 <Card key={insight.id}>
                   <CardContent className="p-6">
                     <div className="flex items-start gap-4">
-                      <div className={`p-3 rounded-lg ${
-                        insight.type === 'alert' ? 'bg-red-100 text-red-600' :
-                        insight.type === 'recommendation' ? 'bg-blue-100 text-blue-600' :
-                        insight.type === 'prediction' ? 'bg-purple-100 text-purple-600' :
-                        'bg-green-100 text-green-600'
-                      }`}>
+                      <div className={`p-3 rounded-lg ${insight.type === 'alert' ? 'bg-red-100 text-red-600' :
+                          insight.type === 'recommendation' ? 'bg-blue-100 text-blue-600' :
+                            insight.type === 'prediction' ? 'bg-purple-100 text-purple-600' :
+                              'bg-green-100 text-green-600'
+                        }`}>
                         {insight.type === 'alert' ? <AlertTriangle className="h-6 w-6" /> :
-                         insight.type === 'recommendation' ? <Lightbulb className="h-6 w-6" /> :
-                         insight.type === 'prediction' ? <Brain className="h-6 w-6" /> :
-                         <TrendingUp className="h-6 w-6" />}
+                          insight.type === 'recommendation' ? <Lightbulb className="h-6 w-6" /> :
+                            insight.type === 'prediction' ? <Brain className="h-6 w-6" /> :
+                              <TrendingUp className="h-6 w-6" />}
                       </div>
                       <div className="flex-1">
                         <div className="flex items-center gap-2 mb-2">
@@ -673,8 +671,8 @@ export default function PredictiveAnalyticsDashboard({
                           </Badge>
                           <Badge className={
                             insight.impact === 'high' ? 'bg-red-100 text-red-800' :
-                            insight.impact === 'medium' ? 'bg-yellow-100 text-yellow-800' :
-                            'bg-green-100 text-green-800'
+                              insight.impact === 'medium' ? 'bg-yellow-100 text-yellow-800' :
+                                'bg-green-100 text-green-800'
                           }>
                             {insight.impact} {t('impact', 'impact')}
                           </Badge>

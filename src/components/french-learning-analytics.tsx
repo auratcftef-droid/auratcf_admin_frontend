@@ -42,7 +42,7 @@ import {
   Star
 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
-import { 
+import {
   FrenchLearningAnalyticsService,
   type FrenchLearningAnalytics,
   type ProficiencyLevel,
@@ -63,7 +63,7 @@ export default function FrenchLearningAnalytics({
   className = ""
 }: FrenchLearningAnalyticsProps) {
   const { t } = useLanguage()
-  
+
   const [analyticsData, setAnalyticsData] = useState<FrenchLearningAnalytics | null>(null)
   const [proficiencyData, setProficiencyData] = useState<ProficiencyLevel[]>([])
   const [tcfTefData, setTcfTefData] = useState<TCFTEFAnalytics | null>(null)
@@ -95,27 +95,27 @@ export default function FrenchLearningAnalytics({
 
         // Process analytics data
         if (analyticsResponse.status === 'fulfilled' && analyticsResponse.value.success) {
-          setAnalyticsData(analyticsResponse.value.data)
+          setAnalyticsData(analyticsResponse.value.data || null)
         }
 
         // Process proficiency data
         if (proficiencyResponse.status === 'fulfilled' && proficiencyResponse.value.success) {
-          setProficiencyData(proficiencyResponse.value.data)
+          setProficiencyData(proficiencyResponse.value.data || [])
         }
 
         // Process TCF/TEF data
         if (tcfTefResponse.status === 'fulfilled' && tcfTefResponse.value.success) {
-          setTcfTefData(tcfTefResponse.value.data)
+          setTcfTefData(tcfTefResponse.value.data || null)
         }
 
         // Process skills data
         if (skillsResponse.status === 'fulfilled' && skillsResponse.value.success) {
-          setSkillsData(skillsResponse.value.data)
+          setSkillsData(skillsResponse.value.data || [])
         }
 
         // Process cohort data
         if (cohortResponse.status === 'fulfilled' && cohortResponse.value.success) {
-          setCohortData(cohortResponse.value.data)
+          setCohortData(cohortResponse.value.data || [])
         }
 
       } catch (err) {
@@ -199,13 +199,13 @@ export default function FrenchLearningAnalytics({
                     dataKey="value"
                   >
                     {proficiencyData.map((level, index) => (
-                      <Cell 
-                        key={`cell-${index}`} 
-                        fill={FrenchLearningAnalyticsService.getCEFRLevelColor(level.level)} 
+                      <Cell
+                        key={`cell-${index}`}
+                        fill={FrenchLearningAnalyticsService.getCEFRLevelColor(level.level)}
                       />
                     ))}
                   </Pie>
-                  <Tooltip 
+                  <Tooltip
                     formatter={(value: any, name: any, props: any) => [
                       `${value} ${t('étudiants', 'students')} (${props.payload.percentage}%)`,
                       `Niveau ${name}`
@@ -219,9 +219,9 @@ export default function FrenchLearningAnalytics({
                 {proficiencyData.map((level) => (
                   <div key={level.level} className="space-y-2">
                     <div className="flex items-center justify-between">
-                      <Badge 
-                        variant="outline" 
-                        style={{ 
+                      <Badge
+                        variant="outline"
+                        style={{
                           borderColor: FrenchLearningAnalyticsService.getCEFRLevelColor(level.level),
                           color: FrenchLearningAnalyticsService.getCEFRLevelColor(level.level)
                         }}
@@ -232,8 +232,8 @@ export default function FrenchLearningAnalytics({
                         {level.students} {t('étudiants', 'students')} ({level.percentage}%)
                       </span>
                     </div>
-                    <Progress 
-                      value={level.averageProgress} 
+                    <Progress
+                      value={level.averageProgress}
                       className="h-2"
                     />
                     <div className="flex justify-between text-xs text-muted-foreground">
@@ -364,9 +364,8 @@ export default function FrenchLearningAnalytics({
                       </div>
                       <div className="text-right">
                         <div className="font-semibold">{skill.averageScore}/100</div>
-                        <div className={`text-sm flex items-center gap-1 ${
-                          skill.improvement > 0 ? 'text-green-500' : 'text-red-500'
-                        }`}>
+                        <div className={`text-sm flex items-center gap-1 ${skill.improvement > 0 ? 'text-green-500' : 'text-red-500'
+                          }`}>
                           {skill.improvement > 0 ? (
                             <TrendingUp className="h-3 w-3" />
                           ) : (
@@ -416,7 +415,7 @@ export default function FrenchLearningAnalytics({
                       )}
                     </Badge>
                   </div>
-                  
+
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
                     <div>
                       <p className="text-muted-foreground">{t('Étudiants', 'Students')}</p>

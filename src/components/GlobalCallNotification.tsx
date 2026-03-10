@@ -29,7 +29,7 @@ export default function GlobalCallNotification() {
   // Helper function to show notification from data
   const showNotification = useCallback((data: IncomingCallData) => {
     console.log('🔔 GlobalCallNotification: Showing notification:', data)
-    
+
     // Request browser notification permission and show notification
     if ('Notification' in window) {
       if (Notification.permission === 'granted') {
@@ -52,10 +52,10 @@ export default function GlobalCallNotification() {
         })
       }
     }
-    
+
     setIncomingCall(data)
     setIsVisible(true)
-    
+
     // Store session data for joining
     if (data.sessionId && data.secureLink) {
       localStorage.setItem('pendingSessionId', String(data.sessionId))
@@ -67,39 +67,39 @@ export default function GlobalCallNotification() {
   // Poll for pending sessions when Pusher is not connected (fallback mechanism)
   const checkForPendingSessions = useCallback(async () => {
     if (!user?.id) return
-    
+
     try {
       // Check localStorage first (in case notification was received but component wasn't mounted)
       const pendingSessionId = localStorage.getItem('pendingSessionId')
       const pendingSessionLink = localStorage.getItem('pendingSessionLink')
-      
+
       if (pendingSessionId && pendingSessionLink && !isVisible) {
         console.log('📋 GlobalCallNotification: Found pending session in localStorage')
         // Validate the session token
         try {
           // Extract token from URL - handle both full URLs and relative paths
           let token = pendingSessionLink
-          
+
           // If it's a full URL, extract the token part
           if (token.includes('/session/')) {
             token = token.split('/session/')[1]
           }
-          
+
           // Remove query parameters and fragments if any
           token = token.split('?')[0].split('#')[0].trim()
-          
+
           if (token) {
             // Double encode to handle special characters in JWT
             const encodedToken = encodeURIComponent(token)
             const response = await apiClient.get(`/messages/validate-secure-session/${encodedToken}`)
-            
+
             if (response.success && response.data) {
               const session = response.data as any
               showNotification({
                 callerId: session.instructorId || session.createdBy?.id || '',
-                callerName: session.instructorName || 
-                           (session.createdBy ? `${session.createdBy.firstName || ''} ${session.createdBy.lastName || ''}`.trim() : 'Instructeur') ||
-                           'Instructeur',
+                callerName: session.instructorName ||
+                  (session.createdBy ? `${session.createdBy.firstName || ''} ${session.createdBy.lastName || ''}`.trim() : 'Instructeur') ||
+                  'Instructeur',
                 callerRole: 'INSTRUCTOR',
                 sessionId: session.sessionId,
                 secureLink: pendingSessionLink,
@@ -119,34 +119,34 @@ export default function GlobalCallNotification() {
           localStorage.removeItem('pendingSessionLink')
         }
       }
-      
+
       // Poll messages API for recent session invitations (last 20 messages)
       const response = await apiClient.get(`/messages?limit=20`)
-      
+
       if (response.success && response.data) {
-        const messages = Array.isArray(response.data) ? response.data : (response.data.messages || [])
+        const messages = Array.isArray(response.data) ? response.data : ((response.data as any).messages || [])
         const fiveMinutesAgo = Date.now() - 5 * 60 * 1000
-        
+
         // Look for messages with session links (from last 5 minutes)
         for (const message of messages) {
           // Only check messages from last 5 minutes
           const messageTime = new Date(message.createdAt || message.timestamp || 0).getTime()
           if (messageTime < fiveMinutesAgo) continue
-          
+
           if (message.type === 'system' && message.content) {
             // Extract session link from message content - handle both markdown and plain text
             const linkMatch = message.content.match(/🔗\s*(https?:\/\/[^\s\n<]+|(?:\/session\/[^\s\n<]+))/)
             if (linkMatch && linkMatch[1]) {
               let secureLink = linkMatch[1]
-              
+
               // If it's a relative path, make it absolute
               if (secureLink.startsWith('/session/')) {
                 secureLink = `${typeof window !== 'undefined' ? window.location.origin : ''}${secureLink}`
               }
-              
+
               // Extract token from URL
               const sessionIdMatch = secureLink.match(/\/session\/([^\/\s?<]+)/)
-              
+
               if (sessionIdMatch && sessionIdMatch[1]) {
                 const token = sessionIdMatch[1]
                 // Extract sessionId from token by decoding JWT (just get the payload)
@@ -159,14 +159,14 @@ export default function GlobalCallNotification() {
                   // If decoding fails, use token as sessionId
                   sessionId = token
                 }
-                
+
                 // Check if we've already shown this notification
                 const lastShown = localStorage.getItem(`session-shown-${sessionId}`)
                 if (lastShown) continue
-                
+
                 // Mark as shown
                 localStorage.setItem(`session-shown-${sessionId}`, Date.now().toString())
-                
+
                 // Show notification with default instructor name (no API call needed to avoid 403 errors)
                 // The session invitation message already contains the instructor name in the content
                 showNotification({
@@ -177,7 +177,7 @@ export default function GlobalCallNotification() {
                   secureLink,
                   isDirectCall: true
                 })
-                
+
                 break // Only show one notification at a time
               }
             }
@@ -192,19 +192,19 @@ export default function GlobalCallNotification() {
   // Set up polling when Pusher is not connected
   useEffect(() => {
     if (!user?.id) return
-    
+
     // If Pusher is not connected, start polling
     if (!isConnected) {
       console.log('🔄 GlobalCallNotification: Pusher not connected, starting polling fallback')
-      
+
       // Check immediately
       checkForPendingSessions()
-      
+
       // Poll every 10 seconds when Pusher is not connected
       pollingIntervalRef.current = setInterval(() => {
         checkForPendingSessions()
       }, 10000) // Poll every 10 seconds
-      
+
       return () => {
         if (pollingIntervalRef.current) {
           clearInterval(pollingIntervalRef.current)
@@ -225,13 +225,13 @@ export default function GlobalCallNotification() {
     if (!user?.id || !pusher || !isConnected) return
 
     console.log('🔔 GlobalCallNotification: Setting up Pusher listener for user:', user.id)
-    
+
     const privateChannel = pusher.subscribe(`private-${user.id}`)
-    
+
     // Wait for subscription to be authorized
     privateChannel.bind('pusher:subscription_succeeded', () => {
       console.log('✅ GlobalCallNotification: Private channel subscription succeeded')
-      
+
       // Listen for video-call-incoming events
       privateChannel.bind('video-call-incoming', (data: any) => {
         console.log('🎉 GlobalCallNotification: VIDEO-CALL-INCOMING EVENT RECEIVED:', data)
@@ -242,7 +242,7 @@ export default function GlobalCallNotification() {
           callerName: data.callerName,
           sessionId: data.sessionId
         })
-        
+
         // If this is a direct call with session link, show notification
         if (data.isDirectCall && data.secureLink) {
           console.log('✅ GlobalCallNotification: Showing notification card for one-on-one session')
@@ -266,7 +266,7 @@ export default function GlobalCallNotification() {
         }
       })
     })
-    
+
     // Log subscription errors
     privateChannel.bind('pusher:subscription_error', (error: any) => {
       // Only log as warning - Pusher is optional, don't show error to user
@@ -300,7 +300,7 @@ export default function GlobalCallNotification() {
       // Regular video call - redirect to messages page
       router.push('/messages')
     }
-    
+
     setIsVisible(false)
     setIncomingCall(null)
   }, [incomingCall, router])
@@ -328,8 +328,8 @@ export default function GlobalCallNotification() {
         <div className="text-center">
           <div className="mb-6">
             <Avatar className="h-20 w-20 mx-auto mb-4">
-              <AvatarImage 
-                src="" 
+              <AvatarImage
+                src=""
                 alt={`${firstName} ${lastName}`}
               />
               <AvatarFallback className="bg-blue-600 text-white text-2xl">
@@ -350,7 +350,7 @@ export default function GlobalCallNotification() {
               </p>
             )}
           </div>
-          
+
           <div className="flex gap-4 justify-center">
             <Button
               onClick={handleReject}
@@ -363,8 +363,8 @@ export default function GlobalCallNotification() {
             <Button
               onClick={handleAccept}
               className="rounded-full w-14 h-14 p-0 flex items-center justify-center bg-green-500 hover:bg-green-600"
-              title={incomingCall.isDirectCall && incomingCall.secureLink 
-                ? "Rejoindre la session" 
+              title={incomingCall.isDirectCall && incomingCall.secureLink
+                ? "Rejoindre la session"
                 : "Accepter l'appel"}
             >
               <Video className="h-6 w-6" />

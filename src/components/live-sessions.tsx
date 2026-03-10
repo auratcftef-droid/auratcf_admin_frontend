@@ -14,14 +14,14 @@ import { useRouter } from "next/navigation"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
-import { 
-  Users, 
-  Calendar, 
-  Clock, 
-  Play, 
-  Star, 
-  Heart, 
-  MessageCircle, 
+import {
+  Users,
+  Calendar,
+  Clock,
+  Play,
+  Star,
+  Heart,
+  MessageCircle,
   Share2,
   Video,
   Mic,
@@ -37,7 +37,7 @@ import { liveSessionService, type LiveSession } from "@/lib/services/liveSession
 export default function LiveSessions() {
   const { lang, t } = useLang()
   const { user } = useAuth()
-  const [activeSessions, setActiveSessions] = useState<LiveSession[]>([])
+  const [activeSessions, setActiveSessions] = useState<any[]>([])
   const [loading, setLoading] = useState(true)
   const [currentTime, setCurrentTime] = useState(new Date())
   const router = useRouter()
@@ -160,7 +160,7 @@ export default function LiveSessions() {
   const getTypeColor = (type: string) => {
     switch (type) {
       case "expression_orale": return "#E74C3C"
-      case "grammaire": return "#8E44AD" 
+      case "grammaire": return "#8E44AD"
       case "simulation": return "#2ECC71"
       case "vocabulaire": return "#F39C12"
       default: return "#007BFF"
@@ -203,25 +203,25 @@ export default function LiveSessions() {
       <div className="grid gap-6">
         {visibleSessions.map((session) => (
           <Card key={session.id} className="overflow-hidden hover:shadow-xl transition-all duration-300 group">
-            <div 
+            <div
               className="absolute top-0 left-0 w-full h-1"
               style={{ backgroundColor: getTypeColor(session.type) }}
             />
-            
+
             <CardContent className="p-6">
               <div className="flex flex-col lg:flex-row lg:items-start gap-6">
-                
+
                 {/* Session Info */}
                 <div className="flex-1 space-y-4">
-                  
+
                   {/* Header with status and badges */}
                   <div className="flex items-start justify-between">
                     <div className="space-y-2">
                       <div className="flex items-center gap-3">
                         {getStatusBadge(session.status)}
-                        <Badge 
+                        <Badge
                           variant="outline"
-                          style={{ 
+                          style={{
                             borderColor: `${getDifficultyColor(session.difficulty)}40`,
                             color: getDifficultyColor(session.difficulty)
                           }}
@@ -229,11 +229,11 @@ export default function LiveSessions() {
                           {session.level}
                         </Badge>
                       </div>
-                      
+
                       <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">
                         {session.title}
                       </h3>
-                      
+
                       <p className="text-muted-foreground leading-relaxed">
                         {session.description}
                       </p>
@@ -294,7 +294,7 @@ export default function LiveSessions() {
 
                   {/* Tags */}
                   <div className="flex items-center gap-2 flex-wrap">
-                    {session.tags.map((tag, index) => (
+                    {session.tags?.map((tag: string, index: number) => (
                       <Badge key={index} variant="secondary" className="text-xs">
                         {tag}
                       </Badge>
@@ -322,7 +322,7 @@ export default function LiveSessions() {
                 <div className="flex flex-col gap-3 lg:min-w-[200px]">
                   {session.status === "live" && (
                     <Link href={`/live-session/${session.id}`}>
-                      <Button 
+                      <Button
                         className="w-full bg-red-500 hover:bg-red-600 text-white gap-2 animate-pulse"
                         size="lg"
                       >
@@ -331,11 +331,11 @@ export default function LiveSessions() {
                       </Button>
                     </Link>
                   )}
-                  
+
                   {session.status === "starting_soon" && (
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button 
+                        <Button
                           className="w-full gap-2"
                           style={{ backgroundColor: getTypeColor(session.type) }}
                           size="lg"
@@ -357,7 +357,7 @@ export default function LiveSessions() {
                       </DropdownMenuContent>
                     </DropdownMenu>
                   )}
-                  
+
                   {session.status === "scheduled" && (
                     <Link href={`/live-session/${session.id}`}>
                       <Button variant="outline" className="w-full gap-2" size="lg">

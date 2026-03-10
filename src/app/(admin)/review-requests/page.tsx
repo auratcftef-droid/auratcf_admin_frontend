@@ -86,7 +86,7 @@ export default function AdminReviewRequestsPage() {
       setLoading(true)
       const response = await apiClient.get('/admin/review-requests')
       if (response.success) {
-        setReviewRequests(response.data)
+        setReviewRequests((response.data as any).reviewRequests || (response.data as any) || [])
       } else {
         setError('Failed to load review requests')
       }
@@ -112,16 +112,16 @@ export default function AdminReviewRequestsPage() {
       }
 
       const response = await apiClient.post(`/admin/review-requests/${requestId}/action`, payload)
-      
+
       if (response.success) {
         toast.success(t(
           `Demande ${action === 'accept' ? 'acceptée' : action === 'reject' ? 'rejetée' : 'complétée'} avec succès`,
           `Request ${action}ed successfully`
         ))
-        
+
         // Refresh the list
         await fetchReviewRequests()
-        
+
         // Close dialogs and reset form
         setShowResponseDialog(false)
         setResponseMessage("")
@@ -213,7 +213,7 @@ export default function AdminReviewRequestsPage() {
               </div>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
@@ -227,7 +227,7 @@ export default function AdminReviewRequestsPage() {
               </div>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
@@ -241,7 +241,7 @@ export default function AdminReviewRequestsPage() {
               </div>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
@@ -282,7 +282,7 @@ export default function AdminReviewRequestsPage() {
                         </h3>
                         {getStatusBadge(request.status)}
                       </div>
-                      
+
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
                           <p className="text-sm text-muted-foreground mb-1">Type de soumission</p>
@@ -291,7 +291,7 @@ export default function AdminReviewRequestsPage() {
                         <div>
                           <p className="text-sm text-muted-foreground mb-1">Score IA</p>
                           <p className="font-medium">
-                            {request.feedback.aiScore}/{request.feedback.maxScore} 
+                            {request.feedback.aiScore}/{request.feedback.maxScore}
                             ({Math.round((request.feedback.aiScore / request.feedback.maxScore) * 100)}%)
                           </p>
                         </div>
@@ -306,12 +306,12 @@ export default function AdminReviewRequestsPage() {
                           </p>
                         </div>
                       </div>
-                      
+
                       <p className="text-sm text-muted-foreground mb-4">
                         <strong>Message:</strong> {request.message}
                       </p>
                     </div>
-                    
+
                     <div className="flex gap-2 ml-4">
                       <Button
                         variant="outline"
@@ -324,7 +324,7 @@ export default function AdminReviewRequestsPage() {
                         <Eye className="h-4 w-4 mr-1" />
                         Détails
                       </Button>
-                      
+
                       {request.status === 'PENDING' && (
                         <>
                           <Button
@@ -346,7 +346,7 @@ export default function AdminReviewRequestsPage() {
                           </Button>
                         </>
                       )}
-                      
+
                       {request.status === 'ACCEPTED' && (
                         <Button
                           size="sm"

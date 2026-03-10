@@ -32,7 +32,7 @@ export default function AdminContentCreatePage() {
       href: `${basePath}/content/upload?type=course`,
       available: true,
     },
-    
+
     {
       id: "test",
       title: t("Quiz/Questionnaire", "Quiz/Questionnaire"),
@@ -74,19 +74,8 @@ export default function AdminContentCreatePage() {
       href: `${basePath}/content/simulation`,
       available: true, // Now available for all managers including junior
       limitations: managerRole === "junior" ? t("Simulation écrite uniquement", "Written simulation only") : undefined,
-    },
-    {
-      id: "audio-simulator",
-      title: t("Simulateur Audio", "Audio Simulator"),
-      description: t("Créer des exercices audio interactifs avec VAPI", "Create interactive audio exercises with VAPI"),
-      icon: Volume2,
-      color: "indigo",
-      href: `${basePath}/content/audio-simulator`,
-      available: true, // Admin has access to all features
-    },
-    
+    }
   ]
-
   const getRoleInfo = () => {
     switch (managerRole) {
       case "admin":
@@ -163,11 +152,10 @@ export default function AdminContentCreatePage() {
             return (
               <Card
                 key={type.id}
-                className={`relative transition-all duration-200 ${
-                  isAvailable
-                    ? "bg-card border-gray-200 dark:border-gray-700 hover:border-muted cursor-pointer group"
-                    : "bg-card/50 border-gray-200 dark:border-gray-700/50 opacity-50"
-                }`}
+                className={`relative transition-all duration-200 ${isAvailable
+                  ? "bg-card border-gray-200 dark:border-gray-700 hover:border-muted cursor-pointer group"
+                  : "bg-card/50 border-gray-200 dark:border-gray-700/50 opacity-50"
+                  }`}
                 onClick={() => isAvailable && router.push(type.href)}
               >
                 <CardHeader className="pb-4">

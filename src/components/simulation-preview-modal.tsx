@@ -14,11 +14,11 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Checkbox } from "@/components/ui/checkbox"
-import { 
-  Clock, 
-  Target, 
-  BookOpen, 
-  Users, 
+import {
+  Clock,
+  Target,
+  BookOpen,
+  Users,
   Star,
   Play,
   Lock,
@@ -123,7 +123,7 @@ export default function SimulationPreviewModal({
   const formatDuration = (minutes: number) => {
     const hours = Math.floor(minutes / 60)
     const mins = minutes % 60
-    
+
     if (hours > 0) {
       return `${hours}h ${mins}min`
     }
@@ -139,8 +139,9 @@ export default function SimulationPreviewModal({
     setIsStarting(true)
     try {
       const response = await apiClient.post(`/simulations/${simulation.id}/start`)
-      if (response.data.success) {
-        const sessionId = response.data.data.sessionId
+      const responseData = response.data as any;
+      if (responseData.success) {
+        const sessionId = responseData.data.sessionId
         if (onStart) {
           onStart(simulation.id)
         } else {
@@ -167,21 +168,21 @@ export default function SimulationPreviewModal({
                 {simulation.description}
               </DialogDescription>
             </div>
-            
+
             <div className="flex flex-col items-end gap-2 ml-4">
               <Badge variant={getDifficultyBadge(simulation.difficulty)}>
                 {t(
-                  simulation.difficulty === 'EASY' ? 'Facile' : 
-                  simulation.difficulty === 'MEDIUM' ? 'Moyen' : 'Difficile',
+                  simulation.difficulty === 'EASY' ? 'Facile' :
+                    simulation.difficulty === 'MEDIUM' ? 'Moyen' : 'Difficile',
                   simulation.difficulty
                 )}
               </Badge>
-              
+
               <Badge variant="outline" className="flex items-center gap-1">
                 {getTypeIcon(simulation.type)}
                 {t(
                   simulation.type === 'PRACTICE' ? 'Entraînement' :
-                  simulation.type === 'OFFICIAL' ? 'Officiel' : 'Simulation',
+                    simulation.type === 'OFFICIAL' ? 'Officiel' : 'Simulation',
                   simulation.type
                 )}
               </Badge>
@@ -197,19 +198,19 @@ export default function SimulationPreviewModal({
               <div className="font-semibold">{formatDuration(simulation.duration)}</div>
               <div className="text-sm text-muted-foreground">{t("Durée", "Duration")}</div>
             </div>
-            
+
             <div className="text-center">
               <Target className="w-8 h-8 mx-auto mb-2 text-green-600" />
               <div className="font-semibold">{simulation.level}</div>
               <div className="text-sm text-muted-foreground">{t("Niveau", "Level")}</div>
             </div>
-            
+
             <div className="text-center">
               <BookOpen className="w-8 h-8 mx-auto mb-2 text-purple-600" />
               <div className="font-semibold">{simulation.totalQuestions}</div>
               <div className="text-sm text-muted-foreground">{t("Questions", "Questions")}</div>
             </div>
-            
+
             <div className="text-center">
               <Users className="w-8 h-8 mx-auto mb-2 text-orange-600" />
               <div className="font-semibold">{simulation.completionCount || 0}</div>
@@ -229,7 +230,7 @@ export default function SimulationPreviewModal({
                       <span className="text-sm text-muted-foreground">/5</span>
                     </div>
                   )}
-                  
+
                   {simulation.averageScore && (
                     <div className="text-sm text-muted-foreground">
                       {t("Score moyen:", "Average score:")} <span className="font-semibold">{simulation.averageScore}%</span>
@@ -257,7 +258,7 @@ export default function SimulationPreviewModal({
                         </div>
                         <p className="text-sm text-muted-foreground">{section.description}</p>
                       </div>
-                      
+
                       <div className="text-right">
                         <div className="font-semibold">{formatDuration(section.duration)}</div>
                         <div className="text-sm text-muted-foreground">
@@ -340,7 +341,7 @@ export default function SimulationPreviewModal({
                 <Checkbox
                   id="terms"
                   checked={agreedToTerms}
-                  onCheckedChange={setAgreedToTerms}
+                  onCheckedChange={setAgreedToTerms as any}
                 />
                 <Label htmlFor="terms" className="text-sm leading-relaxed">
                   {t(
@@ -349,12 +350,12 @@ export default function SimulationPreviewModal({
                   )}
                 </Label>
               </div>
-              
+
               <div className="flex items-start gap-3">
                 <Checkbox
                   id="fullscreen"
                   checked={fullscreenAgreed}
-                  onCheckedChange={setFullscreenAgreed}
+                  onCheckedChange={setFullscreenAgreed as any}
                 />
                 <Label htmlFor="fullscreen" className="text-sm leading-relaxed">
                   {t(
@@ -372,12 +373,12 @@ export default function SimulationPreviewModal({
           <div className="text-sm text-muted-foreground">
             {t("Créé par", "Created by")} {simulation.createdBy} • {new Date(simulation.createdAt).toLocaleDateString()}
           </div>
-          
+
           <div className="flex items-center gap-3">
             <Button variant="outline" onClick={onClose}>
               {t("Annuler", "Cancel")}
             </Button>
-            
+
             {isAccessible() ? (
               <Button
                 onClick={handleStartSimulation}

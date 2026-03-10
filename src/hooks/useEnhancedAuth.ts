@@ -22,6 +22,7 @@ export interface UseAuthReturn {
   logout: () => Promise<void>
   checkRole: (allowedRoles: string[]) => boolean
   redirectBasedOnRole: () => void
+  getRedirectPath: (role: string) => string
 }
 
 export const useEnhancedAuth = (): UseAuthReturn => {
@@ -53,7 +54,7 @@ export const useEnhancedAuth = (): UseAuthReturn => {
     setIsLoading(true)
     try {
       const result = await authService.login({ email, password })
-      
+
       if (result.success && result.data) {
         setUser(result.data.user)
         return { success: true, user: result.data.user, redirectPath: getRedirectPath(result.data.user.role) }
@@ -64,9 +65,9 @@ export const useEnhancedAuth = (): UseAuthReturn => {
         }
       }
     } catch (error: any) {
-      return { 
-        success: false, 
-        error: error.message || 'Erreur de connexion' 
+      return {
+        success: false,
+        error: error.message || 'Erreur de connexion'
       }
     } finally {
       setIsLoading(false)
@@ -78,20 +79,20 @@ export const useEnhancedAuth = (): UseAuthReturn => {
     setIsLoading(true)
     try {
       const result = await authService.register(data)
-      
+
       if (result.success && result.data) {
         setUser(result.data.user)
         return { success: true }
       } else {
-        return { 
-          success: false, 
-          error: result.error?.message || 'Erreur d\'inscription' 
+        return {
+          success: false,
+          error: result.error?.message || 'Erreur d\'inscription'
         }
       }
     } catch (error: any) {
-      return { 
-        success: false, 
-        error: error.message || 'Erreur d\'inscription' 
+      return {
+        success: false,
+        error: error.message || 'Erreur d\'inscription'
       }
     } finally {
       setIsLoading(false)
@@ -103,7 +104,7 @@ export const useEnhancedAuth = (): UseAuthReturn => {
     setIsLoading(true)
     try {
       const result = await authService.signInWithGoogle()
-      
+
       if (result.success && result.data) {
         setUser(result.data.user)
         return { success: true, user: result.data.user, redirectPath: getRedirectPath(result.data.user.role) }
@@ -114,9 +115,9 @@ export const useEnhancedAuth = (): UseAuthReturn => {
         }
       }
     } catch (error: any) {
-      return { 
-        success: false, 
-        error: error.message || 'Erreur de connexion Google' 
+      return {
+        success: false,
+        error: error.message || 'Erreur de connexion Google'
       }
     } finally {
       setIsLoading(false)
@@ -128,20 +129,20 @@ export const useEnhancedAuth = (): UseAuthReturn => {
     setIsLoading(true)
     try {
       const result = await authService.adminLogin({ email, password })
-      
+
       if (result.success && result.data) {
         setUser(result.data.user)
         return { success: true }
       } else {
-        return { 
-          success: false, 
-          error: result.error?.message || 'Erreur de connexion administrateur' 
+        return {
+          success: false,
+          error: result.error?.message || 'Erreur de connexion administrateur'
         }
       }
     } catch (error: any) {
-      return { 
-        success: false, 
-        error: error.message || 'Erreur de connexion administrateur' 
+      return {
+        success: false,
+        error: error.message || 'Erreur de connexion administrateur'
       }
     } finally {
       setIsLoading(false)

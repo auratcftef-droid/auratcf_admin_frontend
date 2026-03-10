@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react'
-import { 
-  AnalyticsService, 
-  type DashboardAnalytics, 
+import {
+  AnalyticsService,
+  type DashboardAnalytics,
   type UserActivityAnalytics,
-  type ManagerAnalytics 
+  type ManagerAnalytics
 } from '@/lib/services/analyticsService'
 
 export interface UseAnalyticsOptions {
@@ -53,7 +53,7 @@ export function useAnalytics(options: UseAnalyticsOptions): UseAnalyticsReturn {
       if (abortControllerRef.current) {
         abortControllerRef.current.abort()
       }
-      
+
       abortControllerRef.current = new AbortController()
 
       if (!isRefresh) {
@@ -81,21 +81,21 @@ export function useAnalytics(options: UseAnalyticsOptions): UseAnalyticsReturn {
 
       // Process dashboard analytics
       if (results[0].status === 'fulfilled' && results[0].value.success) {
-        setDashboardData(results[0].value.data)
+        setDashboardData(results[0].value.data as DashboardAnalytics)
       } else if (results[0].status === 'rejected') {
         console.error('Dashboard analytics failed:', results[0].reason)
       }
 
       // Process activity analytics
       if (results[1].status === 'fulfilled' && results[1].value.success) {
-        setActivityData(results[1].value.data)
+        setActivityData(results[1].value.data as UserActivityAnalytics)
       } else if (results[1].status === 'rejected') {
         console.error('Activity analytics failed:', results[1].reason)
       }
 
       // Process manager analytics
       if (results[2] && results[2].status === 'fulfilled' && results[2].value.success) {
-        setManagerData(results[2].value.data)
+        setManagerData(results[2].value.data as ManagerAnalytics)
       } else if (results[2] && results[2].status === 'rejected') {
         console.error('Manager analytics failed:', results[2].reason)
       }

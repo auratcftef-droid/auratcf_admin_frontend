@@ -104,7 +104,7 @@ export default function FileAnalyticsDashboard({
   className = ""
 }: FileAnalyticsDashboardProps) {
   const { lang } = useLang()
-  
+
   const [analytics, setAnalytics] = useState<FileAnalytics | null>(null)
   const [usageData, setUsageData] = useState<UsageMetrics[]>([])
   const [userEngagement, setUserEngagement] = useState<UserEngagement[]>([])
@@ -123,10 +123,10 @@ export default function FileAnalyticsDashboard({
 
       if (!fileId) {
         // Load general file statistics from your backend
-        const statsResponse = await fileService.getFileStats()
+        const statsResponse = await fileService.getFiles({}, { limit: 1 })
 
         if (statsResponse.success && statsResponse.data) {
-          const stats = statsResponse.data
+          const stats = { totalFiles: statsResponse.data.total || 0 }
 
           // Create analytics from your existing file stats
           const analyticsData: FileAnalytics = {
@@ -217,8 +217,6 @@ export default function FileAnalyticsDashboard({
         { country: 'Belgique', users: 23, percentage: 9.8 },
         { country: 'Suisse', users: 10, percentage: 4.3 }
       ]
-
-      setAnalytics(mockAnalytics)
       setUsageData(mockUsageData)
       setUserEngagement(mockUserEngagement)
       setGeographicData(mockGeographicData)
@@ -301,9 +299,9 @@ export default function FileAnalyticsDashboard({
           </h2>
           <p className="text-muted-foreground">{analytics.fileName}</p>
         </div>
-        
+
         <div className="flex items-center gap-2">
-          <Select value={selectedTimeRange} onValueChange={setSelectedTimeRange}>
+          <Select value={selectedTimeRange} onValueChange={(val: any) => setSelectedTimeRange(val)}>
             <SelectTrigger className="w-32">
               <SelectValue />
             </SelectTrigger>
@@ -314,7 +312,7 @@ export default function FileAnalyticsDashboard({
               <SelectItem value="1y">1 {t('an', 'year')}</SelectItem>
             </SelectContent>
           </Select>
-          
+
           <Button variant="outline" onClick={loadAnalytics}>
             <RefreshCw className="h-4 w-4" />
           </Button>
@@ -410,9 +408,9 @@ export default function FileAnalyticsDashboard({
                     <CartesianGrid strokeDasharray="3 3" />
                     <XAxis dataKey="date" tickFormatter={(date) => new Date(date).toLocaleDateString()} />
                     <YAxis />
-                    <Tooltip 
+                    <Tooltip
                       labelFormatter={(date) => new Date(date).toLocaleDateString()}
-                      formatter={(value, name) => [value, t(name === 'views' ? 'Vues' : name === 'downloads' ? 'Téléchargements' : 'Partages', name)]}
+                      formatter={(value: number, name: string) => [value, t(name === 'views' ? 'Vues' : name === 'downloads' ? 'Téléchargements' : 'Partages', name)] as any}
                     />
                     <Area type="monotone" dataKey="views" stackId="1" stroke="#3b82f6" fill="#3b82f6" fillOpacity={0.6} />
                     <Area type="monotone" dataKey="downloads" stackId="1" stroke="#10b981" fill="#10b981" fillOpacity={0.6} />
@@ -552,8 +550,8 @@ export default function FileAnalyticsDashboard({
                     </div>
                     <div className="flex items-center gap-3">
                       <div className="w-32 bg-secondary rounded-full h-2">
-                        <div 
-                          className="bg-primary h-2 rounded-full" 
+                        <div
+                          className="bg-primary h-2 rounded-full"
                           style={{ width: `${country.percentage}%` }}
                         />
                       </div>

@@ -7,15 +7,16 @@
 "use client"
 
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react'
-import { 
-  User as FirebaseUser, 
-  signInWithPopup, 
-  signOut, 
+import {
+  User as FirebaseUser,
+  signInWithPopup,
+  signOut,
   onAuthStateChanged,
   GoogleAuthProvider,
   OAuthProvider
 } from 'firebase/auth'
-import { auth, googleProvider, appleProvider } from '@/lib/firebase'
+import { auth, googleProvider } from '@/lib/firebase'
+const appleProvider = new OAuthProvider('apple.com')
 import { apiClient } from '@/lib/api-client'
 import { SessionManager } from '@/lib/sessionManager'
 
@@ -24,12 +25,12 @@ interface StudentFirebaseAuthContextType {
   firebaseUser: FirebaseUser | null
   loading: boolean
   error: string | null
-  
+
   // Authentication methods
   signInWithGoogle: () => Promise<{ success: boolean; user?: any; error?: string }>
   signInWithApple: () => Promise<{ success: boolean; user?: any; error?: string }>
   signOut: () => Promise<void>
-  
+
   // Integration with existing auth system
   isAuthenticated: boolean
   user: any | null
@@ -63,7 +64,7 @@ export function StudentFirebaseAuthProvider({ children }: StudentFirebaseAuthPro
       setFirebaseUser(firebaseUser)
       setLoading(false)
       clearTimeout(timeout) // Clear timeout since we got a response
-      
+
       // Only clear user data when Firebase user signs out
       // Do NOT automatically exchange tokens or sign in
       if (!firebaseUser) {
@@ -88,10 +89,10 @@ export function StudentFirebaseAuthProvider({ children }: StudentFirebaseAuthPro
   const exchangeFirebaseTokenForJWT = async (idToken: string) => {
     try {
       const response = await apiClient.post('/auth/social/google', { idToken })
-      
+
       if (response.success && response.data) {
         const { user: userData, tokens } = response.data as any
-        
+
         // Create session data
         const sessionData = {
           user: userData,
@@ -104,12 +105,12 @@ export function StudentFirebaseAuthProvider({ children }: StudentFirebaseAuthPro
         // Save session
         await SessionManager.saveSession(sessionData)
         setUser(userData)
-        
+
         return { success: true, user: userData }
       } else {
         // Handle specific error messages from backend
-        const errorMessage = typeof response.error === 'string' 
-          ? response.error 
+        const errorMessage = typeof response.error === 'string'
+          ? response.error
           : response.error?.message || 'Failed to authenticate with server'
         throw new Error(errorMessage)
       }
@@ -129,15 +130,15 @@ export function StudentFirebaseAuthProvider({ children }: StudentFirebaseAuthPro
 
       const result = await signInWithPopup(auth, googleProvider)
       const idToken = await result.user.getIdToken()
-      
+
       const jwtResult = await exchangeFirebaseTokenForJWT(idToken)
       return jwtResult
     } catch (error: any) {
       console.error('Google sign-in error:', error)
-      const errorMessage = error.code === 'auth/popup-closed-by-user' 
+      const errorMessage = error.code === 'auth/popup-closed-by-user'
         ? 'Sign-in was cancelled'
         : error.message || 'Google sign-in failed'
-      
+
       setError(errorMessage)
       return { success: false, error: errorMessage }
     } finally {
@@ -155,15 +156,15 @@ export function StudentFirebaseAuthProvider({ children }: StudentFirebaseAuthPro
 
       const result = await signInWithPopup(auth, appleProvider)
       const idToken = await result.user.getIdToken()
-      
+
       const jwtResult = await exchangeFirebaseTokenForJWT(idToken)
       return jwtResult
     } catch (error: any) {
       console.error('Apple sign-in error:', error)
-      const errorMessage = error.code === 'auth/popup-closed-by-user' 
+      const errorMessage = error.code === 'auth/popup-closed-by-user'
         ? 'Sign-in was cancelled'
         : error.message || 'Apple sign-in failed'
-      
+
       setError(errorMessage)
       return { success: false, error: errorMessage }
     } finally {
@@ -181,7 +182,7 @@ export function StudentFirebaseAuthProvider({ children }: StudentFirebaseAuthPro
 
       // Sign out from Firebase
       await signOut(auth)
-      
+
       // Clear JWT session
       await SessionManager.clearSession()
       setUser(null)
@@ -246,8 +247,8 @@ export function withStudentFirebaseAuth<P extends object>(WrappedComponent: Reac
           <div className="text-center">
             <h2 className="text-2xl font-bold mb-4">Authentication Required</h2>
             <p className="text-muted-foreground mb-6">Please sign in to access this page.</p>
-            <a 
-              href="/welcome" 
+            <a
+              href="/welcome"
               className="inline-flex items-center px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors"
             >
               Go to Welcome Page

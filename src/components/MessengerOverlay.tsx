@@ -11,15 +11,15 @@ import EmojiPicker from './EmojiPicker'
 import MessageContextMenu from './MessageContextMenu'
 import VoiceRecorder from './VoiceRecorder'
 import { OneOnOneVideoCall } from './OneOnOneVideoCall'
-import { 
-  Send, 
-  Search, 
-  Phone, 
-  Video, 
-  Info, 
-  Paperclip, 
-  Smile, 
-  Check, 
+import {
+  Send,
+  Search,
+  Phone,
+  Video,
+  Info,
+  Paperclip,
+  Smile,
+  Check,
   CheckCheck,
   X,
   PhoneOff,
@@ -41,13 +41,13 @@ interface MessengerOverlayProps {
   isMinimized?: boolean
 }
 
-export default function MessengerOverlay({ 
-  isOpen, 
-  onClose, 
-  onMinimize, 
-  isMinimized = false 
+export default function MessengerOverlay({
+  isOpen,
+  onClose,
+  onMinimize,
+  isMinimized = false
 }: MessengerOverlayProps) {
-  
+
   // Function to render messages with markdown formatting and clickable links
   const renderMessageWithLinks = (content: string) => {
     // First, convert markdown to HTML
@@ -58,13 +58,13 @@ export default function MessengerOverlay({
       .replace(/\*(.*?)\*/g, '<em>$1</em>')
       // Convert line breaks to <br>
       .replace(/\n/g, '<br>')
-    
+
     // Regular expression to match URLs
     const urlRegex = /(https?:\/\/[^\s]+)/g
-    
+
     // Split by URLs and process each part
     const parts = htmlContent.split(urlRegex)
-    
+
     return parts.map((part, index) => {
       if (urlRegex.test(part)) {
         return (
@@ -84,7 +84,7 @@ export default function MessengerOverlay({
         )
       }
       return (
-        <span 
+        <span
           key={index}
           dangerouslySetInnerHTML={{ __html: part }}
         />
@@ -98,11 +98,11 @@ export default function MessengerOverlay({
   const [searchQuery, setSearchQuery] = useState('')
   const [isLoading, setIsLoading] = useState(true)
   const [isTyping, setIsTyping] = useState(false)
-  
+
   // Student-specific tabs: Tous, Non lus, Communauté
   type StudentTabType = 'all' | 'unread' | 'community'
   const [activeTab, setActiveTab] = useState<StudentTabType>('all')
-  
+
   const [showEmojiPicker, setShowEmojiPicker] = useState(false)
   const [contextMenu, setContextMenu] = useState<{
     isOpen: boolean;
@@ -122,15 +122,15 @@ export default function MessengerOverlay({
   const [incomingCallContact, setIncomingCallContact] = useState<Contact | null>(null)
   const { user } = useAuth()
   const { t } = useLanguage()
-  const { 
-    isConnected, 
-    sendMessage: pusherSendMessage, 
+  const {
+    isConnected,
+    sendMessage: pusherSendMessage,
     sendTypingIndicator: pusherSendTypingIndicator,
     typingUsers,
     onlineUsers,
-    subscribeToUser, 
+    subscribeToUser,
     subscribeToPresence,
-    pusher 
+    pusher
   } = usePusher()
 
   // Scroll to bottom when new messages arrive
@@ -167,7 +167,7 @@ export default function MessengerOverlay({
     if (subscribeToPresence) {
       console.log('🟢 Subscribing to presence channel...')
       const presenceChannel = subscribeToPresence()
-      
+
       return () => {
         if (presenceChannel) {
           presenceChannel.unbind_all()
@@ -179,25 +179,25 @@ export default function MessengerOverlay({
   // Build conversations from messages (Student-specific)
   const buildConversationsFromMessages = useCallback((messages: any[]) => {
     const conversationMap = new Map()
-    
+
     // Ensure messages is an array
     if (!Array.isArray(messages)) {
       console.error('❌ buildConversationsFromMessages: messages is not an array:', messages)
       return []
     }
-    
+
     console.log('📨 Building conversations from', messages.length, 'messages')
-    
+
     messages.forEach(message => {
       const otherUserId = message.senderId === user?.id ? message.receiverId : message.senderId
       const otherUser = message.senderId === user?.id ? message.receiver : message.sender
-      
+
       // Skip if we can't identify the other user
       if (!otherUserId || !otherUser) {
         console.warn('⚠️ Skipping message with missing user data:', message)
         return
       }
-      
+
       if (!conversationMap.has(otherUserId)) {
         conversationMap.set(otherUserId, {
           id: otherUserId,
@@ -214,20 +214,20 @@ export default function MessengerOverlay({
         })
         console.log('🆕 New conversation created with:', otherUser?.firstName, otherUser?.lastName)
       }
-      
+
       // Update with latest message info
       const conversation = conversationMap.get(otherUserId)
       if (new Date(message.createdAt) > new Date(conversation.lastMessageTime)) {
         conversation.lastMessageTime = message.createdAt
         conversation.lastMessageContent = message.content
       }
-      
+
       // Count unread messages (only messages sent TO the student)
       if (message.senderId !== user?.id && !message.isRead) {
         conversation.unreadCount++
       }
     })
-    
+
     const conversations = Array.from(conversationMap.values())
       .sort((a, b) => {
         // Sort by last message time (most recent first)
@@ -235,7 +235,7 @@ export default function MessengerOverlay({
         const timeB = new Date(b.lastMessageTime || 0).getTime()
         return timeB - timeA
       })
-    
+
     console.log('✅ Built', conversations.length, 'conversations for student')
     return conversations
   }, [user?.id])
@@ -244,7 +244,7 @@ export default function MessengerOverlay({
   const fetchContacts = useCallback(async () => {
     try {
       setIsLoading(true)
-      
+
       // For students: Fetch all messages and build conversations from them
       const response = await messageService.getAllMessages()
       if (response.success && response.data) {
@@ -324,10 +324,10 @@ export default function MessengerOverlay({
 
     try {
       // Get the token - try multiple locations
-      const token = localStorage.getItem('access_token') || 
-                    localStorage.getItem('accessToken') ||
-                    localStorage.getItem('token')
-      
+      const token = localStorage.getItem('access_token') ||
+        localStorage.getItem('accessToken') ||
+        localStorage.getItem('token')
+
       if (!token) {
         console.error('🚨 No authentication token found!')
         // Remove optimistic message on error
@@ -336,7 +336,7 @@ export default function MessengerOverlay({
       }
 
       console.log('📤 Sending message to:', selectedContact.email)
-      
+
       // Send message using apiClient
       const response = await apiClient.post('/messages', {
         receiverId: selectedContact.id,
@@ -346,17 +346,17 @@ export default function MessengerOverlay({
 
       if (response.success && response.data) {
         console.log('✅ Message sent successfully!')
-        
+
         // Replace optimistic message with real message
-        setMessages(prev => prev.map(m => 
-          m.id === optimisticMsg.id 
+        setMessages(prev => prev.map(m =>
+          m.id === optimisticMsg.id
             ? {
-                ...m,
-                id: response.data.id,
-                delivered: true,
-                timestamp: response.data.createdAt || messageTimestamp,
-                createdAt: response.data.createdAt || messageTimestamp
-              }
+              ...m,
+              id: (response.data as any).id,
+              delivered: true,
+              timestamp: (response.data as any).createdAt || messageTimestamp,
+              createdAt: (response.data as any).createdAt || messageTimestamp
+            }
             : m
         ))
 
@@ -379,10 +379,10 @@ export default function MessengerOverlay({
 
     try {
       // Get the token
-      const token = localStorage.getItem('access_token') || 
-                    localStorage.getItem('accessToken') ||
-                    localStorage.getItem('token')
-      
+      const token = localStorage.getItem('access_token') ||
+        localStorage.getItem('accessToken') ||
+        localStorage.getItem('token')
+
       if (!token) {
         console.error('🚨 No authentication token found!')
         return
@@ -395,7 +395,7 @@ export default function MessengerOverlay({
       formData.append('type', 'audio')
 
       console.log('📤 Sending voice message to:', selectedContact.email)
-      const response = await fetch('http://localhost:3001/api/messages/upload', {
+      const response = await fetch('http://localhost:3003/api/messages/upload', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -410,10 +410,10 @@ export default function MessengerOverlay({
       }
 
       const result = await response.json()
-      
+
       if (result.success && result.data) {
         console.log('✅ Voice message sent successfully!')
-        
+
         // Create message object for UI
         const newMsg: Message = {
           id: result.data.id,
@@ -478,12 +478,12 @@ export default function MessengerOverlay({
     if (isTyping) {
       // Send typing indicator immediately
       pusherSendTypingIndicator(selectedContact.id, true)
-      
+
       // Set timeout to stop typing indicator after 3 seconds
       const timeout = setTimeout(() => {
         pusherSendTypingIndicator(selectedContact.id, false)
       }, 3000)
-      
+
       setTypingTimeout(timeout)
     } else {
       // Send stop typing indicator immediately
@@ -520,7 +520,7 @@ export default function MessengerOverlay({
   // Handle delete message
   const handleDeleteMessage = useCallback(async (messageId: string, deleteForEveryone = false) => {
     try {
-      const response = await fetch(`http://localhost:3001/api/messages/${messageId}`, {
+      const response = await fetch(`http://localhost:3003/api/messages/${messageId}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -532,8 +532,8 @@ export default function MessengerOverlay({
       if (response.ok) {
         const result = await response.json()
         // Update local state
-        setMessages(prev => prev.map(m => 
-          m.id === messageId 
+        setMessages(prev => prev.map(m =>
+          m.id === messageId
             ? { ...m, content: result.data.content, isDeleted: true }
             : m
         ))
@@ -575,16 +575,16 @@ export default function MessengerOverlay({
   useEffect(() => {
     const sendPresenceUpdate = async () => {
       if (!user?.id) return
-      
+
       try {
-        const token = localStorage.getItem('access_token') || 
-                      localStorage.getItem('accessToken') ||
-                      localStorage.getItem('token')
-        
+        const token = localStorage.getItem('access_token') ||
+          localStorage.getItem('accessToken') ||
+          localStorage.getItem('token')
+
         if (!token) return
-        
+
         console.log('🟢 Sending presence update: User is online')
-        await fetch('http://localhost:3001/api/messages/presence', {
+        await fetch('http://localhost:3003/api/messages/presence', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -607,7 +607,7 @@ export default function MessengerOverlay({
     // Send offline status when unmounting or tab closes
     return () => {
       clearInterval(intervalId)
-      
+
       if (user?.id) {
         try {
           // Public offline endpoint (no auth headers with sendBeacon)
@@ -615,10 +615,10 @@ export default function MessengerOverlay({
             JSON.stringify({ userId: user.id, isOnline: false })
           ], { type: 'application/json' })
           navigator.sendBeacon(
-            'http://localhost:3001/api/messages/presence-offline',
+            'http://localhost:3003/api/messages/presence-offline',
             payload
           )
-        } catch {}
+        } catch { }
       }
     }
   }, [user?.id, isOpen])
@@ -633,58 +633,58 @@ export default function MessengerOverlay({
   useEffect(() => {
     if (selectedContact) {
       fetchMessages(selectedContact.id)
-      
+
       // Subscribe to Pusher channel for real-time messages
       const channel = subscribeToUser(selectedContact.id)
-      
+
       // Mark messages as read when viewing conversation - OPTIMIZED
       const markMessagesAsRead = async () => {
         try {
-          const token = localStorage.getItem('access_token') || 
-                        localStorage.getItem('accessToken') ||
-                        localStorage.getItem('token')
-          
+          const token = localStorage.getItem('access_token') ||
+            localStorage.getItem('accessToken') ||
+            localStorage.getItem('token')
+
           if (!token) return
-          
+
           // Get unread messages from this contact
           const unreadMessages = messages.filter(
             msg => msg.senderId === selectedContact.id && !msg.isRead && !msg.read
           )
-          
+
           if (unreadMessages.length === 0) return
-          
+
           console.log(`📖 Marking ${unreadMessages.length} messages as read`)
-          
+
           // Update local state IMMEDIATELY for instant UI feedback
-          setMessages(prev => prev.map(m => 
+          setMessages(prev => prev.map(m =>
             unreadMessages.find(um => um.id === m.id)
               ? { ...m, isRead: true, read: true, readAt: new Date().toISOString() }
               : m
           ))
-          
+
           // Update contact unread count IMMEDIATELY
-          setContacts(prev => prev.map(contact => 
-            contact.id === selectedContact.id 
+          setContacts(prev => prev.map(contact =>
+            contact.id === selectedContact.id
               ? { ...contact, unreadCount: 0 }
               : contact
           ))
-          
+
           // Mark messages as read in background using apiClient
-          Promise.all(unreadMessages.map(msg => 
+          Promise.all(unreadMessages.map(msg =>
             apiClient.put(`/messages/${msg.id}/read`).catch(err => {
               console.warn('Failed to mark message as read:', err)
               return null
             })
           )).catch(err => console.warn('Some messages failed to mark as read:', err))
-          
+
         } catch (error) {
           console.error('Failed to mark messages as read:', error)
         }
       }
-      
+
       // Mark messages as read IMMEDIATELY when conversation is viewed
       markMessagesAsRead()
-      
+
       return () => {
         // Cleanup subscription when contact changes
         if (channel) {
@@ -699,7 +699,7 @@ export default function MessengerOverlay({
     if (!user?.id || !pusher) return
 
     const channel = pusher?.subscribe(`private-${user.id}`)
-    
+
     if (channel) {
       // Listen for incoming video call events
       channel.bind('incoming-call', (data: any) => {
@@ -733,20 +733,20 @@ export default function MessengerOverlay({
         console.warn('⚠️ No timestamp provided')
         return '--:--'
       }
-      
+
       // Handle both ISO strings and Date objects
       const date = typeof timestamp === 'string' ? new Date(timestamp) : timestamp
-      
+
       // Check if date is valid
       if (isNaN(date.getTime())) {
         console.warn('⚠️ Invalid date:', timestamp)
         return '--:--'
       }
-      
+
       const now = new Date()
       const isToday = now.toDateString() === date.toDateString()
       const locale = t("fr", "en") === "fr" ? fr : enUS
-      
+
       // Always show time in HH:mm format (24-hour)
       if (isToday) {
         // Show time only for messages from today
@@ -766,14 +766,13 @@ export default function MessengerOverlay({
   return (
     <>
       {/* Messenger Overlay - Facebook Messenger Style */}
-      <div className={`fixed bottom-4 right-4 z-[9999] bg-white dark:bg-gray-800 rounded-t-lg shadow-2xl transition-all duration-300 ${
-        isMinimized ? 'w-80 h-16' : 'w-96 h-[600px] sm:w-[400px] sm:h-[600px]'
-      }`} style={{ 
-        maxHeight: 'calc(100vh - 2rem)', 
-        maxWidth: 'calc(100vw - 2rem)',
-        minHeight: isMinimized ? '4rem' : '400px',
-        borderRadius: isMinimized ? '0.5rem' : '0.5rem 0.5rem 0 0'
-      }}>
+      <div className={`fixed bottom-4 right-4 z-[9999] bg-white dark:bg-gray-800 rounded-t-lg shadow-2xl transition-all duration-300 ${isMinimized ? 'w-80 h-16' : 'w-96 h-[600px] sm:w-[400px] sm:h-[600px]'
+        }`} style={{
+          maxHeight: 'calc(100vh - 2rem)',
+          maxWidth: 'calc(100vw - 2rem)',
+          minHeight: isMinimized ? '4rem' : '400px',
+          borderRadius: isMinimized ? '0.5rem' : '0.5rem 0.5rem 0 0'
+        }}>
         {/* Header - Facebook Messenger Style */}
         <div className="flex items-center justify-between p-3 border-b border-gray-200 dark:border-gray-700 bg-blue-500 text-white" style={{ borderRadius: isMinimized ? '0.5rem 0.5rem 0 0' : '0.5rem 0.5rem 0 0' }}>
           <div className="flex items-center gap-2">
@@ -831,31 +830,28 @@ export default function MessengerOverlay({
             <div className="flex border-b border-gray-200 dark:border-gray-700">
               <button
                 onClick={() => setActiveTab('all')}
-                className={`flex-1 px-3 py-2 text-sm font-medium transition-colors ${
-                  activeTab === 'all'
+                className={`flex-1 px-3 py-2 text-sm font-medium transition-colors ${activeTab === 'all'
                     ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600'
                     : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
-                }`}
+                  }`}
               >
                 Tous
               </button>
               <button
                 onClick={() => setActiveTab('unread')}
-                className={`flex-1 px-3 py-2 text-sm font-medium transition-colors ${
-                  activeTab === 'unread'
+                className={`flex-1 px-3 py-2 text-sm font-medium transition-colors ${activeTab === 'unread'
                     ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600'
                     : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
-                }`}
+                  }`}
               >
                 Non lus
               </button>
               <button
                 onClick={() => setActiveTab('community')}
-                className={`flex-1 px-3 py-2 text-sm font-medium transition-colors ${
-                  activeTab === 'community'
+                className={`flex-1 px-3 py-2 text-sm font-medium transition-colors ${activeTab === 'community'
                     ? 'bg-blue-50 text-blue-600 border-b-2 border-blue-600'
                     : 'text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-200'
-                }`}
+                  }`}
               >
                 Communauté
               </button>
@@ -879,14 +875,13 @@ export default function MessengerOverlay({
                     <div
                       key={contact.id}
                       onClick={() => setSelectedContact(contact)}
-                      className={`p-3 border-b border-gray-100 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${
-                        selectedContact?.id === contact.id ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-l-blue-500' : ''
-                      }`}
+                      className={`p-3 border-b border-gray-100 dark:border-gray-700 cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors ${selectedContact?.id === contact.id ? 'bg-blue-50 dark:bg-blue-900/20 border-l-4 border-l-blue-500' : ''
+                        }`}
                     >
                       <div className="flex items-center space-x-3">
                         <Avatar className="h-10 w-10">
-                          <AvatarImage 
-                            src={getComprehensiveProfilePictureUrl(contact.email, contact.profileImage)} 
+                          <AvatarImage
+                            src={getComprehensiveProfilePictureUrl(contact.email, contact.profileImage)}
                             onError={(e) => {
                               const fallback = createProfilePictureWithFallback(contact.email, contact.profileImage);
                               if (e.currentTarget.src !== fallback.fallbackUrl) {
@@ -898,7 +893,7 @@ export default function MessengerOverlay({
                             {contact.firstName[0]}{contact.lastName[0]}
                           </AvatarFallback>
                         </Avatar>
-                        
+
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between">
                             <p className="text-sm font-medium text-gray-900 dark:text-white truncate">
@@ -910,15 +905,15 @@ export default function MessengerOverlay({
                               </Badge>
                             )}
                           </div>
-                          
+
                           <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
                             {contact.email}
                           </p>
-                          
+
                           <p className="text-xs text-gray-400 dark:text-gray-500">
-                            {contact.isOnline 
+                            {contact.isOnline
                               ? t("En ligne", "Online")
-                              : contact.lastMessageContent 
+                              : contact.lastMessageContent
                                 ? contact.lastMessageContent.substring(0, 30) + (contact.lastMessageContent.length > 30 ? '...' : '')
                                 : t("Aucun message", "No messages")
                             }
@@ -939,8 +934,8 @@ export default function MessengerOverlay({
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-2">
                           <Avatar className="h-8 w-8">
-                            <AvatarImage 
-                              src={getComprehensiveProfilePictureUrl(selectedContact.email, selectedContact.profileImage)} 
+                            <AvatarImage
+                              src={getComprehensiveProfilePictureUrl(selectedContact.email, selectedContact.profileImage)}
                               onError={(e) => {
                                 const fallback = createProfilePictureWithFallback(selectedContact.email, selectedContact.profileImage);
                                 if (e.currentTarget.src !== fallback.fallbackUrl) {
@@ -962,9 +957,9 @@ export default function MessengerOverlay({
                           </div>
                         </div>
                         <div className="flex items-center space-x-1">
-                          <Button 
-                            variant="ghost" 
-                            size="sm" 
+                          <Button
+                            variant="ghost"
+                            size="sm"
                             onClick={handleStartVideoCall}
                             className="h-8 w-8 p-0"
                           >
@@ -982,18 +977,17 @@ export default function MessengerOverlay({
                           className={`flex ${message.senderId === user?.id ? 'justify-end' : 'justify-start'}`}
                         >
                           <div
-                            className={`max-w-[80%] px-4 py-2 rounded-2xl text-sm ${
-                              message.senderId === user?.id
+                            className={`max-w-[80%] px-4 py-2 rounded-2xl text-sm ${message.senderId === user?.id
                                 ? 'bg-blue-500 text-white rounded-br-md'
                                 : 'bg-white dark:bg-gray-600 text-gray-900 dark:text-white rounded-bl-md shadow-sm'
-                            }`}
+                              }`}
                             onContextMenu={(e) => handleMessageRightClick(e, message)}
                           >
                             {/* Message Content */}
                             {message.type === 'audio' ? (
                               <div className="flex items-center space-x-2">
-                                <audio 
-                                  controls 
+                                <audio
+                                  controls
                                   className="w-full max-w-xs"
                                   src={message.fileUrl}
                                 >
@@ -1014,7 +1008,7 @@ export default function MessengerOverlay({
                                   {message.delivered ? (
                                     message.isRead || message.read ? (
                                       <div title="Read" className="flex items-center">
-                                      <CheckCheck className="h-3 w-3 text-blue-300" />
+                                        <CheckCheck className="h-3 w-3 text-blue-300" />
                                       </div>
                                     ) : (
                                       <div title="Delivered" className="flex items-center">
@@ -1038,15 +1032,15 @@ export default function MessengerOverlay({
                     {/* Message Input - Facebook Messenger Style */}
                     <div className="p-3 border-t border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800">
                       <div className="flex items-center space-x-2">
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
+                        <Button
+                          variant="ghost"
+                          size="sm"
                           onClick={() => setShowEmojiPicker(!showEmojiPicker)}
                           className="h-8 w-8 p-0 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-full"
                         >
                           <Smile className="h-4 w-4 text-gray-500" />
                         </Button>
-                        
+
                         <div className="flex-1 relative">
                           <Input
                             placeholder="Tapez un message..."
@@ -1063,13 +1057,13 @@ export default function MessengerOverlay({
                             className="h-8 text-sm rounded-full border-gray-300 dark:border-gray-600 focus:ring-2 focus:ring-blue-500"
                           />
                         </div>
-                        
+
                         {/* Voice Recorder */}
                         <VoiceRecorder
                           onSendVoiceMessage={handleSendVoiceMessage}
                           disabled={!isConnected}
                         />
-                        
+
                         <Button
                           variant="ghost"
                           size="sm"

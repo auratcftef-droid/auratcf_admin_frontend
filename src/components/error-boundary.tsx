@@ -37,7 +37,7 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
         error: null,
       }
     }
-    
+
     return {
       hasError: true,
       error,
@@ -46,14 +46,14 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
 
   componentDidCatch(error: Error, errorInfo: React.ErrorInfo) {
     console.error("ErrorBoundary caught an error:", error, errorInfo)
-    
+
     this.setState({
       error,
-      errorInfo: errorInfo.componentStack,
+      errorInfo: errorInfo.componentStack || '',
     })
 
     // Call onError callback if provided
-    this.props.onError?.(error, errorInfo.componentStack)
+    this.props.onError?.(error, errorInfo.componentStack || '')
 
     // In development, log detailed error info
     if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'development') {

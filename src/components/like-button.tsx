@@ -45,11 +45,11 @@ export default function LikeButton({
         contentType
       })
 
-      if (response.data.success) {
-        setLiked(response.data.liked)
-        setLikeCount(response.data.likeCount)
-        
-        if (response.data.liked) {
+      if ((response.data as any).success) {
+        setLiked((response.data as any).liked)
+        setLikeCount((response.data as any).likeCount)
+
+        if ((response.data as any).liked) {
           toast.success("Contenu ajouté aux favoris!")
         } else {
           toast.success("Contenu retiré des favoris")
@@ -93,15 +93,15 @@ export default function LikeButton({
         {isLoading ? (
           <div className="animate-spin rounded-full h-4 w-4 border-2 border-current border-t-transparent" />
         ) : (
-          <Heart 
+          <Heart
             className={cn(
               iconSizes[size],
               liked && "fill-current"
-            )} 
+            )}
           />
         )}
       </Button>
-      
+
       {showCount && (
         <span className={cn(
           "text-sm font-medium",

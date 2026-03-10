@@ -1,10 +1,10 @@
 "use client"
 
 import React, { createContext, useContext, useEffect, useState, useCallback, ReactNode } from "react"
-import { 
-  SharedDataService, 
-  type UserProfile, 
-  type CrossSectionData, 
+import {
+  SharedDataService,
+  type UserProfile,
+  type CrossSectionData,
   type SharedNotification,
   type QuickStats,
   type Recommendation,
@@ -19,18 +19,18 @@ interface SharedDataContextType {
   quickStats: QuickStats | null
   recommendations: Recommendation[]
   recentActivity: ActivityItem[]
-  
+
   // Loading states
   loading: boolean
   profileLoading: boolean
   notificationsLoading: boolean
-  
+
   // Error states
   error: string | null
-  
+
   // Counters
   unreadNotificationCount: number
-  
+
   // Actions
   refreshUserProfile: () => Promise<void>
   refreshCrossSectionData: () => Promise<void>
@@ -39,7 +39,7 @@ interface SharedDataContextType {
   markAllNotificationsAsRead: () => Promise<void>
   updateUserPreferences: (preferences: any) => Promise<void>
   trackActivity: (activity: any) => Promise<void>
-  
+
   // Real-time updates
   lastUpdated: Date | null
   isOnline: boolean
@@ -53,9 +53,9 @@ interface SharedDataProviderProps {
   refreshInterval?: number
 }
 
-export function SharedDataProvider({ 
-  children, 
-  autoRefresh = true, 
+export function SharedDataProvider({
+  children,
+  autoRefresh = true,
   refreshInterval = 5 * 60 * 1000 // 5 minutes
 }: SharedDataProviderProps) {
   // State
@@ -65,15 +65,15 @@ export function SharedDataProvider({
   const [quickStats, setQuickStats] = useState<QuickStats | null>(null)
   const [recommendations, setRecommendations] = useState<Recommendation[]>([])
   const [recentActivity, setRecentActivity] = useState<ActivityItem[]>([])
-  
+
   // Loading states
   const [loading, setLoading] = useState(true)
   const [profileLoading, setProfileLoading] = useState(false)
   const [notificationsLoading, setNotificationsLoading] = useState(false)
-  
+
   // Error state
   const [error, setError] = useState<string | null>(null)
-  
+
   // Meta state
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null)
   const [isOnline, setIsOnline] = useState(true)
@@ -86,13 +86,13 @@ export function SharedDataProvider({
     try {
       setProfileLoading(true)
       setError(null)
-      
+
       const response = await SharedDataService.getUserProfile()
       if (response.success) {
-        setUserProfile(response.data)
+        setUserProfile(response.data as UserProfile)
         setLastUpdated(new Date())
       } else {
-        setError(response.error || 'Failed to load user profile')
+        setError(response.error?.message || 'Failed to load user profile')
       }
     } catch (err) {
       setError('Failed to load user profile')
@@ -106,15 +106,15 @@ export function SharedDataProvider({
   const refreshCrossSectionData = useCallback(async () => {
     try {
       setError(null)
-      
+
       const response = await SharedDataService.getCrossSectionData()
-      if (response.success) {
+      if (response.success && response.data) {
         setCrossSectionData(response.data)
-        setQuickStats(response.data.quickStats)
-        setRecommendations(response.data.recommendations)
+        setQuickStats(response.data.quickStats || null)
+        setRecommendations(response.data.recommendations || [])
         setLastUpdated(new Date())
       } else {
-        setError(response.error || 'Failed to load cross-section data')
+        setError(response.error?.message || 'Failed to load cross-section data')
       }
     } catch (err) {
       setError('Failed to load cross-section data')
@@ -127,10 +127,10 @@ export function SharedDataProvider({
     try {
       setNotificationsLoading(true)
       setError(null)
-      
+
       const response = await SharedDataService.getNotifications(20)
       if (response.success) {
-        setNotifications(response.data)
+        setNotifications(response.data as SharedNotification[])
         setLastUpdated(new Date())
       } else {
         // Don't set error for network failures - just log
@@ -157,9 +157,9 @@ export function SharedDataProvider({
     try {
       const response = await SharedDataService.markNotificationAsRead(notificationId)
       if (response.success) {
-        setNotifications(prev => 
-          prev.map(notification => 
-            notification.id === notificationId 
+        setNotifications(prev =>
+          prev.map(notification =>
+            notification.id === notificationId
               ? { ...notification, read: true }
               : notification
           )
@@ -175,7 +175,7 @@ export function SharedDataProvider({
     try {
       const response = await SharedDataService.markAllNotificationsAsRead()
       if (response.success) {
-        setNotifications(prev => 
+        setNotifications(prev =>
           prev.map(notification => ({ ...notification, read: true }))
         )
       }
@@ -206,7 +206,7 @@ export function SharedDataProvider({
       // Optionally refresh recent activity
       const activityResponse = await SharedDataService.getUserActivity(10)
       if (activityResponse.success) {
-        setRecentActivity(activityResponse.data)
+        setRecentActivity(activityResponse.data as ActivityItem[])
       }
     } catch (err) {
       console.error('Error tracking activity:', err)
@@ -217,7 +217,7 @@ export function SharedDataProvider({
   useEffect(() => {
     const loadInitialData = async () => {
       setLoading(true)
-      
+
       try {
         // Load all initial data in parallel
         const [profileResponse, crossSectionResponse, notificationsResponse, activityResponse] = await Promise.allSettled([
@@ -229,24 +229,24 @@ export function SharedDataProvider({
 
         // Process profile
         if (profileResponse.status === 'fulfilled' && profileResponse.value.success) {
-          setUserProfile(profileResponse.value.data)
+          setUserProfile(profileResponse.value.data as UserProfile)
         }
 
         // Process cross-section data
         if (crossSectionResponse.status === 'fulfilled' && crossSectionResponse.value.success) {
-          setCrossSectionData(crossSectionResponse.value.data)
-          setQuickStats(crossSectionResponse.value.data.quickStats)
-          setRecommendations(crossSectionResponse.value.data.recommendations)
+          setCrossSectionData(crossSectionResponse.value.data as CrossSectionData)
+          setQuickStats((crossSectionResponse.value.data as CrossSectionData).quickStats || null)
+          setRecommendations((crossSectionResponse.value.data as CrossSectionData).recommendations || [])
         }
 
         // Process notifications
         if (notificationsResponse.status === 'fulfilled' && notificationsResponse.value.success) {
-          setNotifications(notificationsResponse.value.data)
+          setNotifications(notificationsResponse.value.data as SharedNotification[])
         }
 
         // Process activity
         if (activityResponse.status === 'fulfilled' && activityResponse.value.success) {
-          setRecentActivity(activityResponse.value.data)
+          setRecentActivity(activityResponse.value.data as ActivityItem[])
         }
 
         setLastUpdated(new Date())
@@ -304,18 +304,18 @@ export function SharedDataProvider({
     quickStats,
     recommendations,
     recentActivity,
-    
+
     // Loading states
     loading,
     profileLoading,
     notificationsLoading,
-    
+
     // Error state
     error,
-    
+
     // Counters
     unreadNotificationCount,
-    
+
     // Actions
     refreshUserProfile,
     refreshCrossSectionData,
@@ -324,7 +324,7 @@ export function SharedDataProvider({
     markAllNotificationsAsRead,
     updateUserPreferences,
     trackActivity,
-    
+
     // Meta
     lastUpdated,
     isOnline
@@ -353,15 +353,15 @@ export function useUserProfile() {
 }
 
 export function useNotifications() {
-  const { 
-    notifications, 
-    unreadNotificationCount, 
-    notificationsLoading, 
+  const {
+    notifications,
+    unreadNotificationCount,
+    notificationsLoading,
     refreshNotifications,
     markNotificationAsRead,
     markAllNotificationsAsRead
   } = useSharedData()
-  
+
   return {
     notifications,
     unreadCount: unreadNotificationCount,

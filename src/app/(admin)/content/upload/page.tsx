@@ -246,8 +246,8 @@ function AdminBulkUploadPageContent() {
     }
 
     const apiUrl = typeof window !== 'undefined'
-      ? (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'
-      : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'
+      ? (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api'
+      : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api'
 
     const token = localStorage.getItem('access_token') || 
                   localStorage.getItem('tcf_tef_admin_session') ||
@@ -461,8 +461,8 @@ function AdminBulkUploadPageContent() {
 
     try {
       const apiUrl = typeof window !== 'undefined'
-        ? (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'
-        : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api'
+        ? (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api'
+        : process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api'
 
       const token = localStorage.getItem('access_token') || 
                     localStorage.getItem('tcf_tef_admin_session') ||

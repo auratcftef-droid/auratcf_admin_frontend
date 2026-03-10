@@ -59,7 +59,7 @@ export default function CreateCoursePage() {
       if (file.type.startsWith('image/')) {
         const id = Math.random().toString(36).substr(2, 9)
         const preview = URL.createObjectURL(file)
-        
+
         setImages(prev => [...prev, { id, file, preview }])
       } else {
         toast.error('Please select only image files')
@@ -82,11 +82,7 @@ export default function CreateCoursePage() {
 
     for (const image of images) {
       try {
-        const formData = new FormData()
-        formData.append('file', image.file)
-        formData.append('folder', 'courses')
-
-        const response = await apiClient.uploadFile(formData)
+        const response = await apiClient.uploadFile(image.file, 'course_image', { folder: 'courses' })
         if (response.success && response.data?.url) {
           uploadedUrls.push(response.data.url)
         }
@@ -101,7 +97,7 @@ export default function CreateCoursePage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!formData.title.trim() || !formData.description.trim() || !formData.level) {
       toast.error('Please fill in all required fields')
       return

@@ -34,14 +34,14 @@ export default function AnimatedSuccessStories({ lang }: AnimatedSuccessStoriesP
       try {
         const response = await fetch('/api/success-stories')
         const data = await response.json()
-        
+
         if (data.success && Array.isArray(data.data)) {
           // Take first 5 students
           const students = data.data.slice(0, 5)
           setStories(students)
-          
+
           // Initialize positions: [0, 1, 2, 3, 4]
-          setPositions(students.map((_, i) => i))
+          setPositions(students.map((_: any, i: number) => i))
         } else {
           // Fallback to empty array if API fails
           setStories([])

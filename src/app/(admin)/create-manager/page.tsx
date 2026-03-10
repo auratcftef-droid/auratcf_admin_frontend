@@ -90,14 +90,15 @@ export default function AdminCreateManagerPage() {
       }
 
       const response = await apiClient.post('/admin/managers', managerData)
-      
-      if (response.success && response.data?.manager) {
+
+      const data = response.data as any
+      if (response.success && data?.manager) {
         setCreatedManager({
-          ...response.data.manager,
+          ...data.manager,
           password: formData.password // Store password for display
         })
         setShowSuccessDialog(true)
-        
+
         // Reset form
         setFormData({
           firstName: "",
@@ -164,9 +165,9 @@ export default function AdminCreateManagerPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Button 
-              variant="ghost" 
-              onClick={() => router.back()} 
+            <Button
+              variant="ghost"
+              onClick={() => router.back()}
               className="text-foreground hover:text-foreground"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -356,9 +357,9 @@ export default function AdminCreateManagerPage() {
 
             {/* Actions */}
             <div className="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
-              <Button 
-                variant="outline" 
-                onClick={() => router.back()} 
+              <Button
+                variant="outline"
+                onClick={() => router.back()}
                 className="border-gray-200 dark:border-gray-700 bg-transparent"
               >
                 {t("Annuler", "Cancel")}
@@ -366,11 +367,11 @@ export default function AdminCreateManagerPage() {
               <Button
                 onClick={handleCreateManager}
                 disabled={
-                  isCreating || 
-                  !formData.firstName || 
-                  !formData.lastName || 
-                  !formData.email || 
-                  !formData.role || 
+                  isCreating ||
+                  !formData.firstName ||
+                  !formData.lastName ||
+                  !formData.email ||
+                  !formData.role ||
                   !formData.password ||
                   formData.password.length < 8
                 }
@@ -429,15 +430,15 @@ export default function AdminCreateManagerPage() {
             })()}
           </div>
           <div className="flex justify-end space-x-2">
-            <Button 
-              variant="outline" 
+            <Button
+              variant="outline"
               onClick={() => router.push("/admin/create-manager/history")}
               className="border-gray-200 dark:border-gray-700 bg-transparent"
             >
               {t("Voir l'historique", "View History")}
             </Button>
-            <Button 
-              onClick={() => setShowSuccessDialog(false)} 
+            <Button
+              onClick={() => setShowSuccessDialog(false)}
               className="bg-blue-600 hover:bg-blue-700 text-white"
             >
               {t("OK", "OK")}

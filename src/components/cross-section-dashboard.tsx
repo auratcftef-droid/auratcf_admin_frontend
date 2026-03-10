@@ -26,7 +26,8 @@ import {
   Eye,
   MessageSquare,
   Bell,
-  RefreshCw
+  RefreshCw,
+  Lightbulb
 } from "lucide-react"
 import { useLanguage } from "@/components/language-provider"
 import { useSharedData, useCrossSectionData, useQuickStats, useRecommendations } from "@/components/shared-data-provider"
@@ -48,7 +49,7 @@ export default function CrossSectionDashboard({
   const { crossSectionData, refresh } = useCrossSectionData()
   const { quickStats } = useQuickStats()
   const { recommendations } = useRecommendations()
-  
+
   const [refreshing, setRefreshing] = useState(false)
 
   // Handle manual refresh
@@ -302,8 +303,8 @@ export default function CrossSectionDashboard({
                           {session.level}
                         </Badge>
                       </div>
-                      <Button 
-                        variant={session.isRegistered ? "default" : "outline"} 
+                      <Button
+                        variant={session.isRegistered ? "default" : "outline"}
                         size="sm"
                         asChild
                       >

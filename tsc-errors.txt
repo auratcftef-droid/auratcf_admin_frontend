@@ -1,0 +1,153 @@
+src/app/(admin)/posts/create/page.tsx(6,26): error TS2322: Type '{ role: string; }' is not assignable to type 'IntrinsicAttributes'.
+  Property 'role' does not exist on type 'IntrinsicAttributes'.
+src/app/(admin)/posts/page.tsx(633,87): error TS2339: Property 'profilePicture' does not exist on type 'User'.
+src/app/(admin)/review-requests/page.tsx(89,27): error TS2345: Argument of type 'unknown' is not assignable to parameter of type 'SetStateAction<ReviewRequest[]>'.
+src/components/GlobalCallNotification.tsx(127,88): error TS2339: Property 'messages' does not exist on type '{}'.
+src/components/MessengerOverlay.tsx(355,21): error TS18046: 'response.data' is of type 'unknown'.
+src/components/MessengerOverlay.tsx(357,28): error TS18046: 'response.data' is of type 'unknown'.
+src/components/MessengerOverlay.tsx(358,28): error TS18046: 'response.data' is of type 'unknown'.
+src/components/course-explorer.tsx(50,41): error TS2339: Property 'courses' does not exist on type '{}'.
+src/components/cross-section-dashboard.tsx(380,16): error TS2304: Cannot find name 'Lightbulb'.
+src/components/enhanced-file-browser.tsx(146,9): error TS2322: Type 'SortField' is not assignable to type '"size" | "createdAt" | "originalName" | "updatedAt" | undefined'.
+  Type '"category"' is not assignable to type '"size" | "createdAt" | "originalName" | "updatedAt" | undefined'.
+src/components/file-analytics-dashboard.tsx(126,49): error TS2551: Property 'getFileStats' does not exist on type 'FileService'. Did you mean 'getFiles'?
+src/components/file-analytics-dashboard.tsx(221,20): error TS2552: Cannot find name 'mockAnalytics'. Did you mean 'analytics'?
+src/components/file-analytics-dashboard.tsx(306,45): error TS2322: Type 'Dispatch<SetStateAction<"30d" | "7d" | "90d" | "1y">>' is not assignable to type '(value: string) => void'.
+  Types of parameters 'value' and 'value' are incompatible.
+    Type 'string' is not assignable to type 'SetStateAction<"30d" | "7d" | "90d" | "1y">'.
+src/components/file-analytics-dashboard.tsx(415,144): error TS2345: Argument of type 'NameType' is not assignable to parameter of type 'string'.
+  Type 'number' is not assignable to type 'string'.
+src/components/folder-browser.tsx(283,22): error TS2345: Argument of type 'undefined' is not assignable to parameter of type 'string'.
+src/components/folder-browser.tsx(289,20): error TS2345: Argument of type 'undefined' is not assignable to parameter of type 'string'.
+src/components/french-learning-analytics.tsx(98,28): error TS2345: Argument of type 'FrenchLearningAnalytics | undefined' is not assignable to parameter of type 'SetStateAction<FrenchLearningAnalytics | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<FrenchLearningAnalytics | null>'.
+src/components/french-learning-analytics.tsx(103,30): error TS2345: Argument of type 'ProficiencyLevel[] | undefined' is not assignable to parameter of type 'SetStateAction<ProficiencyLevel[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<ProficiencyLevel[]>'.
+src/components/french-learning-analytics.tsx(108,25): error TS2345: Argument of type 'TCFTEFAnalytics | undefined' is not assignable to parameter of type 'SetStateAction<TCFTEFAnalytics | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<TCFTEFAnalytics | null>'.
+src/components/french-learning-analytics.tsx(113,25): error TS2345: Argument of type 'SkillProgressData[] | undefined' is not assignable to parameter of type 'SetStateAction<SkillProgressData[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<SkillProgressData[]>'.
+src/components/french-learning-analytics.tsx(118,25): error TS2345: Argument of type 'CohortData[] | undefined' is not assignable to parameter of type 'SetStateAction<CohortData[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<CohortData[]>'.
+src/components/learning-insights-dashboard.tsx(94,29): error TS2345: Argument of type 'StudentEngagementMetrics | undefined' is not assignable to parameter of type 'SetStateAction<StudentEngagementMetrics | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<StudentEngagementMetrics | null>'.
+src/components/learning-insights-dashboard.tsx(99,26): error TS2345: Argument of type 'ContentEffectivenessData[] | undefined' is not assignable to parameter of type 'SetStateAction<ContentEffectivenessData[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<ContentEffectivenessData[]>'.
+src/components/learning-insights-dashboard.tsx(104,30): error TS2345: Argument of type 'LearningRecommendation[] | undefined' is not assignable to parameter of type 'SetStateAction<LearningRecommendation[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<LearningRecommendation[]>'.
+src/components/learning-insights-dashboard.tsx(109,31): error TS18048: 'contentResponse.value.data' is possibly 'undefined'.
+src/components/learning-insights-dashboard.tsx(291,24): error TS2769: No overload matches this call.
+  Overload 2 of 2, '(props: TooltipProps<ValueType, string>, context: any): Tooltip<ValueType, string>', gave the following error.
+    Type '(value: ValueType, name: NameType, props: Payload<ValueType, NameType>) => [string, string]' is not assignable to type 'Formatter<ValueType, string>'.
+      Types of parameters 'props' and 'item' are incompatible.
+        Type 'Payload<ValueType, string>' is not assignable to type 'Payload<ValueType, NameType>'.
+          Types of property 'formatter' are incompatible.
+            Type 'Formatter<ValueType, string> | undefined' is not assignable to type 'Formatter<ValueType, NameType> | undefined'.
+              Type 'Formatter<ValueType, string>' is not assignable to type 'Formatter<ValueType, NameType>'.
+                Types of parameters 'name' and 'name' are incompatible.
+                  Type 'NameType' is not assignable to type 'string'.
+                    Type 'number' is not assignable to type 'string'.
+  Overload 2 of 2, '(props: TooltipProps<ValueType, string>, context: any): Tooltip<ValueType, string>', gave the following error.
+    Type '(label: any, payload: Payload<ValueType, NameType>[]) => any' is not assignable to type '(label: any, payload: Payload<ValueType, string>[]) => ReactNode'.
+      Types of parameters 'payload' and 'payload' are incompatible.
+        Type 'Payload<ValueType, string>[]' is not assignable to type 'Payload<ValueType, NameType>[]'.
+          Type 'Payload<ValueType, string>' is not assignable to type 'Payload<ValueType, NameType>'.
+            Types of property 'formatter' are incompatible.
+              Type 'Formatter<ValueType, string> | undefined' is not assignable to type 'Formatter<ValueType, NameType> | undefined'.
+                Type 'Formatter<ValueType, string>' is not assignable to type 'Formatter<ValueType, NameType>'.
+                  Types of parameters 'name' and 'name' are incompatible.
+                    Type 'NameType' is not assignable to type 'string'.
+                      Type 'number' is not assignable to type 'string'.
+src/components/like-button.tsx(48,11): error TS18046: 'response.data' is of type 'unknown'.
+src/components/like-button.tsx(49,18): error TS18046: 'response.data' is of type 'unknown'.
+src/components/like-button.tsx(50,22): error TS18046: 'response.data' is of type 'unknown'.
+src/components/like-button.tsx(52,13): error TS18046: 'response.data' is of type 'unknown'.
+src/components/performance-scale.tsx(19,22): error TS2307: Cannot find module './charts/bar-chart' or its corresponding type declarations.
+src/components/performance-scale.tsx(20,24): error TS2307: Cannot find module './charts/radar-chart' or its corresponding type declarations.
+src/components/performance-scale.tsx(30,8): error TS2307: Cannot find module './model-data' or its corresponding type declarations.
+src/components/performance-scale.tsx(246,53): error TS7006: Parameter 'id' implicitly has an 'any' type.
+src/components/performance-scale.tsx(476,55): error TS18046: 'a' is of type 'unknown'.
+src/components/performance-scale.tsx(476,59): error TS18046: 'b' is of type 'unknown'.
+src/components/performance-scale.tsx(488,15): error TS7006: Parameter 'prev' implicitly has an 'any' type.
+src/components/performance-scale.tsx(514,18): error TS2322: Type 'string | number | symbol' is not assignable to type 'Key | null | undefined'.
+  Type 'symbol' is not assignable to type 'Key | null | undefined'.
+src/components/performance-scale.tsx(515,36): error TS2731: Implicit conversion of a 'symbol' to a 'string' will fail at runtime. Consider wrapping this expression in 'String(...)'.
+src/components/performance-scale.tsx(520,28): error TS2731: Implicit conversion of a 'symbol' to a 'string' will fail at runtime. Consider wrapping this expression in 'String(...)'.
+src/components/performance-scale.tsx(533,65): error TS18046: 'total' is of type 'unknown'.
+src/components/predictive-analytics-dashboard.tsx(108,33): error TS2345: Argument of type 'StudentSuccessPrediction[] | undefined' is not assignable to parameter of type 'SetStateAction<StudentSuccessPrediction[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<StudentSuccessPrediction[]>'.
+src/components/predictive-analytics-dashboard.tsx(113,30): error TS2345: Argument of type 'LearningOutcomeForecast | undefined' is not assignable to parameter of type 'SetStateAction<LearningOutcomeForecast | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<LearningOutcomeForecast | null>'.
+src/components/predictive-analytics-dashboard.tsx(118,33): error TS2345: Argument of type 'ContentOptimizationSuggestion[] | undefined' is not assignable to parameter of type 'SetStateAction<ContentOptimizationSuggestion[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<ContentOptimizationSuggestion[]>'.
+src/components/predictive-analytics-dashboard.tsx(123,30): error TS2345: Argument of type 'RiskAssessment[] | undefined' is not assignable to parameter of type 'SetStateAction<RiskAssessment[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<RiskAssessment[]>'.
+src/components/predictive-analytics-dashboard.tsx(128,25): error TS2345: Argument of type 'AIInsight[] | undefined' is not assignable to parameter of type 'SetStateAction<AIInsight[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<AIInsight[]>'.
+src/components/score-badge.tsx(4,27): error TS2307: Cannot find module './model-data' or its corresponding type declarations.
+src/components/shared-data-provider.tsx(92,24): error TS2345: Argument of type 'UserProfile | undefined' is not assignable to parameter of type 'SetStateAction<UserProfile | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<UserProfile | null>'.
+src/components/shared-data-provider.tsx(95,18): error TS2345: Argument of type '{ message: string; code?: string | undefined; details?: any; } | "Failed to load user profile"' is not assignable to parameter of type 'SetStateAction<string | null>'.
+  Type '{ message: string; code?: string | undefined; details?: any; }' is not assignable to type 'SetStateAction<string | null>'.
+src/components/shared-data-provider.tsx(112,29): error TS2345: Argument of type 'CrossSectionData | undefined' is not assignable to parameter of type 'SetStateAction<CrossSectionData | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<CrossSectionData | null>'.
+src/components/shared-data-provider.tsx(113,23): error TS18048: 'response.data' is possibly 'undefined'.
+src/components/shared-data-provider.tsx(114,28): error TS18048: 'response.data' is possibly 'undefined'.
+src/components/shared-data-provider.tsx(117,18): error TS2345: Argument of type '{ message: string; code?: string | undefined; details?: any; } | "Failed to load cross-section data"' is not assignable to parameter of type 'SetStateAction<string | null>'.
+  Type '{ message: string; code?: string | undefined; details?: any; }' is not assignable to type 'SetStateAction<string | null>'.
+src/components/shared-data-provider.tsx(133,26): error TS2345: Argument of type 'SharedNotification[] | undefined' is not assignable to parameter of type 'SetStateAction<SharedNotification[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<SharedNotification[]>'.
+src/components/shared-data-provider.tsx(209,27): error TS2345: Argument of type 'ActivityItem[] | undefined' is not assignable to parameter of type 'SetStateAction<ActivityItem[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<ActivityItem[]>'.
+src/components/shared-data-provider.tsx(232,26): error TS2345: Argument of type 'UserProfile | undefined' is not assignable to parameter of type 'SetStateAction<UserProfile | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<UserProfile | null>'.
+src/components/shared-data-provider.tsx(237,31): error TS2345: Argument of type 'CrossSectionData | undefined' is not assignable to parameter of type 'SetStateAction<CrossSectionData | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<CrossSectionData | null>'.
+src/components/shared-data-provider.tsx(238,25): error TS18048: 'crossSectionResponse.value.data' is possibly 'undefined'.
+src/components/shared-data-provider.tsx(239,30): error TS18048: 'crossSectionResponse.value.data' is possibly 'undefined'.
+src/components/shared-data-provider.tsx(244,28): error TS2345: Argument of type 'SharedNotification[] | undefined' is not assignable to parameter of type 'SetStateAction<SharedNotification[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<SharedNotification[]>'.
+src/components/shared-data-provider.tsx(249,29): error TS2345: Argument of type 'ActivityItem[] | undefined' is not assignable to parameter of type 'SetStateAction<ActivityItem[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<ActivityItem[]>'.
+src/components/simulation-preview-modal.tsx(142,11): error TS18046: 'response.data' is of type 'unknown'.
+src/components/simulation-preview-modal.tsx(143,27): error TS18046: 'response.data' is of type 'unknown'.
+src/components/simulation-preview-modal.tsx(343,19): error TS2322: Type 'Dispatch<SetStateAction<boolean>>' is not assignable to type '(checked: CheckedState) => void'.
+  Types of parameters 'value' and 'checked' are incompatible.
+    Type 'CheckedState' is not assignable to type 'SetStateAction<boolean>'.
+      Type '"indeterminate"' is not assignable to type 'SetStateAction<boolean>'.
+src/components/simulation-preview-modal.tsx(357,19): error TS2322: Type 'Dispatch<SetStateAction<boolean>>' is not assignable to type '(checked: CheckedState) => void'.
+  Types of parameters 'value' and 'checked' are incompatible.
+    Type 'CheckedState' is not assignable to type 'SetStateAction<boolean>'.
+      Type '"indeterminate"' is not assignable to type 'SetStateAction<boolean>'.
+src/components/snapshot.tsx(75,28): error TS2345: Argument of type '{}' is not assignable to parameter of type 'SetStateAction<DashboardData | null>'.
+src/components/snapshot.tsx(155,31): error TS2339: Property 'remainingSimulations' does not exist on type '{}'.
+src/components/snapshot.tsx(155,77): error TS2339: Property 'remainingSimulations' does not exist on type '{}'.
+src/components/snapshot.tsx(156,27): error TS2339: Property 'maxSimulations' does not exist on type '{}'.
+src/components/snapshot.tsx(156,67): error TS2339: Property 'maxSimulations' does not exist on type '{}'.
+src/components/snapshot.tsx(157,26): error TS2339: Property 'subscriptionTier' does not exist on type '{}'.
+src/components/snapshot.tsx(158,35): error TS2339: Property 'daysRemaining' does not exist on type '{}'.
+src/components/unified-search.tsx(150,27): error TS2345: Argument of type 'SearchResponse | undefined' is not assignable to parameter of type 'SetStateAction<SearchResponse | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<SearchResponse | null>'.
+src/components/unified-search.tsx(175,24): error TS2345: Argument of type 'SearchSuggestion[] | undefined' is not assignable to parameter of type 'SetStateAction<SearchSuggestion[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<SearchSuggestion[]>'.
+src/components/unified-search.tsx(192,31): error TS18048: 'recentResponse.data' is possibly 'undefined'.
+src/components/unified-search.tsx(205,33): error TS2345: Argument of type 'SearchSuggestion[] | undefined' is not assignable to parameter of type 'SetStateAction<SearchSuggestion[]>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<SearchSuggestion[]>'.
+src/components/upload-progress-card.tsx(180,48): error TS2367: This comparison appears to be unintentional because the types '"completed"' and '"error"' have no overlap.
+src/contexts/StudentFirebaseAuth.tsx(18,32): error TS2614: Module '"@/lib/firebase"' has no exported member 'appleProvider'. Did you mean to use 'import appleProvider from "@/lib/firebase"' instead?
+src/hooks/useAnalytics.ts(84,26): error TS2345: Argument of type 'DashboardAnalytics | UserActivityAnalytics | ManagerAnalytics | undefined' is not assignable to parameter of type 'SetStateAction<DashboardAnalytics | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<DashboardAnalytics | null>'.
+src/hooks/useAnalytics.ts(91,25): error TS2345: Argument of type 'DashboardAnalytics | UserActivityAnalytics | ManagerAnalytics | undefined' is not assignable to parameter of type 'SetStateAction<UserActivityAnalytics | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<UserActivityAnalytics | null>'.
+src/hooks/useAnalytics.ts(98,24): error TS2345: Argument of type 'DashboardAnalytics | UserActivityAnalytics | ManagerAnalytics | undefined' is not assignable to parameter of type 'SetStateAction<ManagerAnalytics | null>'.
+  Type 'undefined' is not assignable to type 'SetStateAction<ManagerAnalytics | null>'.
+src/hooks/useEnhancedAuth.ts(233,5): error TS2353: Object literal may only specify known properties, and 'getRedirectPath' does not exist in type 'UseAuthReturn'.
+src/hooks/useFloatingAiAssistant.ts(40,24): error TS2339: Property 'currentLevel' does not exist on type 'User'.
+src/hooks/useFloatingAiAssistant.ts(46,19): error TS2339: Property 'currentLevel' does not exist on type 'User'.
+src/hooks/useMessaging.ts(224,57): error TS2345: Argument of type '{ roomId: string; }' is not assignable to parameter of type 'string'.
+src/hooks/useMessaging.ts(226,35): error TS2339: Property 'messages' does not exist on type 'Message[]'.
+src/hooks/useMessaging.ts(367,33): error TS2322: Type 'MessageStatus | undefined' is not assignable to type 'MessageStatus | null'.
+  Type 'undefined' is not assignable to type 'MessageStatus | null'.
+src/lib/services/roleAccessService.ts(198,9): error TS2322: Type 'unknown' is not assignable to type 'AccessCheckResult'.
+src/lib/services/roleAccessService.ts(264,9): error TS2322: Type 'unknown' is not assignable to type 'AccessCheckResult'.
+src/lib/services/roleAccessService.ts(501,38): error TS18046: 'response.data' is of type 'unknown'.

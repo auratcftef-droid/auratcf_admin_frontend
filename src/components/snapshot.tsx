@@ -5,12 +5,12 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
-import { 
-  Calendar, 
-  Clock, 
-  TrendingUp, 
-  Users, 
-  BookOpen, 
+import {
+  Calendar,
+  Clock,
+  TrendingUp,
+  Users,
+  BookOpen,
   Trophy,
   Star,
   ArrowRight,
@@ -63,18 +63,18 @@ export default function Snapshot() {
   useEffect(() => {
     const fetchDashboardData = async () => {
       if (!isAuthenticated) return
-      
+
       try {
         setLoading(true)
         const [dashboardResponse, achievementsResponse] = await Promise.all([
           apiClient.get('/home/dashboard').catch(() => ({ success: false, data: null })),
           apiClient.get('/achievements/recent').catch(() => ({ success: false, data: [] })) // Catch ALL errors - NO MOCK DATA
         ])
-        
+
         if (dashboardResponse.success && dashboardResponse.data) {
-          setDashboardData(dashboardResponse.data)
+          setDashboardData(dashboardResponse.data as any)
         }
-        
+
         if (achievementsResponse.success && achievementsResponse.data) {
           const realAchievements = achievementsResponse.data
           if (Array.isArray(realAchievements) && realAchievements.length > 0) {
@@ -112,7 +112,7 @@ export default function Snapshot() {
   const averageScore = dashboardData?.averageScore ?? 0
   const studyStreak = dashboardData?.studyStreak ?? 0
   const totalStudyTime = dashboardData?.totalStudyTime ?? 0
-  
+
   // Calculate stats with proper number validation
   const weeklyStats = {
     testsCompleted: Math.floor(Math.max(0, Number(weeklyProgress) || 0) / 10),
@@ -120,7 +120,7 @@ export default function Snapshot() {
     streak: Math.max(0, Number(studyStreak) || 0),
     xpEarned: Math.floor(Math.max(0, Number(totalStudyTime) || 0) / 60) * 10
   }
-  
+
   // Ensure all values are valid numbers (not NaN)
   const safeStats = {
     testsCompleted: isNaN(weeklyStats.testsCompleted) ? 0 : weeklyStats.testsCompleted,
@@ -150,7 +150,7 @@ export default function Snapshot() {
         try {
           const response = await apiClient.get('/simulations/free-attempts/count')
           if (response.success && response.data) {
-            const data = response.data
+            const data = response.data as any
             setSimData({
               remaining: data.remainingSimulations === -1 ? Infinity : data.remainingSimulations || 0,
               total: data.maxSimulations === -1 ? Infinity : data.maxSimulations || 5,
@@ -167,7 +167,7 @@ export default function Snapshot() {
 
       // Fetch immediately on mount
       fetchSimulationData()
-      
+
       // Refresh every 5 minutes (reasonable interval to avoid unnecessary API calls)
       const refreshInterval = setInterval(() => {
         if (isAuthenticated) {
@@ -199,7 +199,7 @@ export default function Snapshot() {
       }
     }
 
-    const remainingText = simData.remaining === Infinity 
+    const remainingText = simData.remaining === Infinity
       ? (lang === "fr" ? "Illimité" : "Unlimited")
       : simData.remaining
 
@@ -209,7 +209,7 @@ export default function Snapshot() {
           {remainingText} {simData.total !== Infinity && `/${simData.total}`}
         </div>
         <div className="text-xs text-muted-foreground mt-1">
-          {lang === "fr" 
+          {lang === "fr"
             ? `Il vous reste ${simData.remaining === Infinity ? "un nombre illimité de" : simData.remaining} simulation${simData.remaining !== 1 && simData.remaining !== Infinity ? "s" : ""}`
             : `You have ${simData.remaining === Infinity ? "unlimited" : simData.remaining} simulation${simData.remaining !== 1 && simData.remaining !== Infinity ? "s" : ""} left`}
         </div>
@@ -243,9 +243,9 @@ export default function Snapshot() {
                 {lang === "fr" ? "Prêt à commencer ?" : "Ready to start?"}
               </h3>
               <p className="text-sm text-muted-foreground">
-            {lang === "fr"
-              ? "Commencez un exercice rapide pour lancer votre progression."
-              : "Start a quick drill to kick off your progress."}
+                {lang === "fr"
+                  ? "Commencez un exercice rapide pour lancer votre progression."
+                  : "Start a quick drill to kick off your progress."}
               </p>
             </div>
           </div>
@@ -266,7 +266,7 @@ export default function Snapshot() {
         <div>
           <h2 id="snapshot-heading" className="text-2xl md:text-3xl font-bold font-[var(--font-poppins)] mb-2">
             {lang === "fr" ? "Votre activité" : "Your Activity"}
-      </h2>
+          </h2>
           <p className="text-muted-foreground">
             {lang === "fr" ? "Suivez vos progrès et découvrez vos dernières réussites" : "Track your progress and discover your latest achievements"}
           </p>
@@ -280,7 +280,7 @@ export default function Snapshot() {
       </div>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        
+
         {/* Weekly Stats Overview */}
         <div className="lg:col-span-3 mb-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -312,7 +312,7 @@ export default function Snapshot() {
               <CardContent className="p-4 text-center">
                 <div className="flex items-center justify-center mb-2">
                   <Target className="h-6 w-6 text-blue-500 dark:text-blue-400" />
-              </div>
+                </div>
                 <SimulationCountCard />
               </CardContent>
             </Card>
@@ -321,7 +321,7 @@ export default function Snapshot() {
               <CardContent className="p-4 text-center">
                 <div className="flex items-center justify-center mb-2">
                   <Star className="h-6 w-6 text-pink-500 dark:text-pink-400" />
-            </div>
+                </div>
                 <div className="text-2xl font-bold text-pink-600 dark:text-pink-400">
                   {loading ? "..." : safeStats.xpEarned}
                 </div>
@@ -339,14 +339,14 @@ export default function Snapshot() {
               <h3 className="text-xl font-semibold flex items-center gap-3">
                 <div className="p-2 bg-[#F39C12]/10 rounded-lg">
                   <Trophy className="h-5 w-5 text-[#F39C12]" />
-              </div>
+                </div>
                 {lang === "fr" ? "Réussites récentes" : "Recent Achievements"}
               </h3>
               <Badge variant="secondary" className="bg-[#F39C12]/10 text-[#F39C12] border-[#F39C12]/20">
                 {recentAchievements.length} {lang === "fr" ? "nouvelles" : "new"}
               </Badge>
             </div>
-            
+
             <div className="space-y-4">
               {loading ? (
                 <div className="text-center py-8 text-muted-foreground">
@@ -360,45 +360,45 @@ export default function Snapshot() {
                 </div>
               ) : (
                 recentAchievements.map((achievement, index) => {
-                // Handle icon - can be React component or emoji string
-                const Icon = typeof achievement.icon === 'string' ? null : achievement.icon
-                const iconEmoji = typeof achievement.icon === 'string' ? achievement.icon : null
-                
-                return (
-                  <div 
-                    key={achievement.id} 
-                    className="group flex items-center gap-4 p-4 rounded-xl bg-gradient-to-r from-muted/30 to-muted/10 hover:from-muted/50 hover:to-muted/30 transition-all duration-300 hover:scale-[1.02] border border-gray-200/30 dark:border-gray-800/10"
-                  >
-                    <div 
-                      className="p-3 rounded-xl shadow-sm flex items-center justify-center"
-                      style={{ backgroundColor: `${achievement.color}20` }}
+                  // Handle icon - can be React component or emoji string
+                  const Icon = typeof achievement.icon === 'string' ? null : achievement.icon
+                  const iconEmoji = typeof achievement.icon === 'string' ? achievement.icon : null
+
+                  return (
+                    <div
+                      key={achievement.id}
+                      className="group flex items-center gap-4 p-4 rounded-xl bg-gradient-to-r from-muted/30 to-muted/10 hover:from-muted/50 hover:to-muted/30 transition-all duration-300 hover:scale-[1.02] border border-gray-200/30 dark:border-gray-800/10"
                     >
-                      {Icon ? (
-                      <Icon className="h-6 w-6" style={{ color: achievement.color }} />
-                      ) : (
-                        <span className="text-2xl" style={{ color: achievement.color }}>{iconEmoji}</span>
-                      )}
-                    </div>
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-lg">
-                        {lang === "fr" ? achievement.title.fr : achievement.title.en}
-                      </h4>
-                      <p className="text-sm text-muted-foreground">
-                        {lang === "fr" ? achievement.description.fr : achievement.description.en}
-                      </p>
-                      <div className="text-xs text-muted-foreground mt-1">
-                        {new Date(achievement.date).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US")}
+                      <div
+                        className="p-3 rounded-xl shadow-sm flex items-center justify-center"
+                        style={{ backgroundColor: `${achievement.color}20` }}
+                      >
+                        {Icon ? (
+                          <Icon className="h-6 w-6" style={{ color: achievement.color }} />
+                        ) : (
+                          <span className="text-2xl" style={{ color: achievement.color }}>{iconEmoji}</span>
+                        )}
+                      </div>
+                      <div className="flex-1">
+                        <h4 className="font-semibold text-lg">
+                          {lang === "fr" ? achievement.title.fr : achievement.title.en}
+                        </h4>
+                        <p className="text-sm text-muted-foreground">
+                          {lang === "fr" ? achievement.description.fr : achievement.description.en}
+                        </p>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          {new Date(achievement.date).toLocaleDateString(lang === "fr" ? "fr-FR" : "en-US")}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 px-3 py-1 bg-[#F39C12]/10 rounded-full">
+                        <Star className="h-4 w-4 text-[#F39C12] fill-current" />
+                        <span className="text-sm font-semibold text-[#F39C12]">+{achievement.xp} XP</span>
                       </div>
                     </div>
-                    <div className="flex items-center gap-2 px-3 py-1 bg-[#F39C12]/10 rounded-full">
-                      <Star className="h-4 w-4 text-[#F39C12] fill-current" />
-                      <span className="text-sm font-semibold text-[#F39C12]">+{achievement.xp} XP</span>
-            </div>
-          </div>
-                )
+                  )
                 })
               )}
-              
+
               <div className="pt-4 border-t border-gray-200/30 dark:border-gray-800/10">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-sm text-muted-foreground">
@@ -408,10 +408,10 @@ export default function Snapshot() {
                   <div className="text-sm font-medium text-[#2ECC71]">
                     {loading ? "..." : `+${safeStats.testsCompleted || 0}% XP`}
                   </div>
-              </div>
-                <Progress 
-                  value={loading ? 0 : Math.max(0, Math.min(100, safeStats.testsCompleted || 0))} 
-                  className="mt-2 h-2" 
+                </div>
+                <Progress
+                  value={loading ? 0 : Math.max(0, Math.min(100, safeStats.testsCompleted || 0))}
+                  className="mt-2 h-2"
                 />
               </div>
             </div>
@@ -430,7 +430,7 @@ export default function Snapshot() {
                 {lang === "fr" ? "À venir" : "Upcoming"}
               </h3>
             </div>
-            
+
             <div className="space-y-4">
               {upcomingEvents.length === 0 ? (
                 <div className="text-center py-8 text-muted-foreground">
@@ -439,71 +439,71 @@ export default function Snapshot() {
                 </div>
               ) : (
                 upcomingEvents.map((event) => (
-                <div 
-                  key={event.id} 
-                  className="p-4 rounded-xl border border-gray-200 dark:border-gray-700/50 hover:shadow-md transition-all duration-300 hover:border-gray-200 dark:border-gray-700"
-                >
-                  <div className="flex items-start justify-between mb-3">
-                    <div className="flex items-center gap-2">
-                      {event.type === "live" ? (
-                        <Video className="h-4 w-4 text-[#E74C3C]" />
-                      ) : (
-                        <Target className="h-4 w-4 text-[#007BFF]" />
+                  <div
+                    key={event.id}
+                    className="p-4 rounded-xl border border-gray-200 dark:border-gray-700/50 hover:shadow-md transition-all duration-300 hover:border-gray-200 dark:border-gray-700"
+                  >
+                    <div className="flex items-start justify-between mb-3">
+                      <div className="flex items-center gap-2">
+                        {event.type === "live" ? (
+                          <Video className="h-4 w-4 text-[#E74C3C]" />
+                        ) : (
+                          <Target className="h-4 w-4 text-[#007BFF]" />
+                        )}
+                        <Badge
+                          variant="outline"
+                          className="text-xs"
+                          style={{
+                            borderColor: event.color + "40",
+                            color: event.color
+                          }}
+                        >
+                          {event.level}
+                        </Badge>
+                      </div>
+                      {event.type === "live" && (
+                        <Badge className="bg-[#E74C3C] text-white text-xs animate-pulse">
+                          LIVE
+                        </Badge>
                       )}
-                      <Badge 
-                        variant="outline" 
-                        className="text-xs"
-                        style={{ 
-                          borderColor: event.color + "40",
-                          color: event.color 
-                        }}
-                      >
-                        {event.level}
-                      </Badge>
                     </div>
-                    {event.type === "live" && (
-                      <Badge className="bg-[#E74C3C] text-white text-xs animate-pulse">
-                        LIVE
-                      </Badge>
-                    )}
-                  </div>
-                  
-                  <h4 className="font-medium text-sm mb-2 leading-tight">
-                    {lang === "fr" ? event.title.fr : event.title.en}
-                  </h4>
-                  
-                  <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
-                    <div className="flex items-center gap-1">
-                      <Clock className="h-3 w-3" />
-                      {event.time}
+
+                    <h4 className="font-medium text-sm mb-2 leading-tight">
+                      {lang === "fr" ? event.title.fr : event.title.en}
+                    </h4>
+
+                    <div className="flex items-center gap-4 text-xs text-muted-foreground mb-3">
+                      <div className="flex items-center gap-1">
+                        <Clock className="h-3 w-3" />
+                        {event.time}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Calendar className="h-3 w-3" />
+                        {lang === "fr" ? event.date.fr : event.date.en}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1">
-                      <Calendar className="h-3 w-3" />
-                      {lang === "fr" ? event.date.fr : event.date.en}
+
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                        <Users className="h-3 w-3" />
+                        {event.participants}/{event.maxParticipants}
+                      </div>
+                      <Progress
+                        value={(event.participants / event.maxParticipants) * 100}
+                        className="w-16 h-1.5"
+                      />
                     </div>
                   </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                      <Users className="h-3 w-3" />
-                      {event.participants}/{event.maxParticipants}
-                    </div>
-                    <Progress 
-                      value={(event.participants / event.maxParticipants) * 100} 
-                      className="w-16 h-1.5" 
-                    />
-                  </div>
-                </div>
                 ))
               )}
-              
+
               <Link href="/live">
                 <Button variant="outline" className="w-full gap-2 mt-4">
                   <ArrowRight className="h-4 w-4" />
                   {lang === "fr" ? "Voir tous les événements" : "View all events"}
                 </Button>
-            </Link>
-          </div>
+              </Link>
+            </div>
           </CardContent>
         </Card>
       </div>

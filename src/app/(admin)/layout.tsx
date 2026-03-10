@@ -80,16 +80,16 @@ function AdminLayoutInner({
     
     // If relative URL starting with /uploads, prepend backend URL
     if (url.startsWith('/uploads')) {
-      return `http://localhost:3001${url}`
+      return `http://localhost:3003${url}`
     }
     
     // If relative URL starting with /, prepend backend URL
     if (url.startsWith('/')) {
-      return `http://localhost:3001${url}`
+      return `http://localhost:3003${url}`
     }
     
     // If no leading slash, prepend /uploads/
-    return `http://localhost:3001/uploads/${url}`
+    return `http://localhost:3003/uploads/${url}`
   }
 
   // Fetch user profile data

@@ -149,7 +149,7 @@ export function useMessaging(options: UseMessagingOptions = {}): MessagingState 
       if (prev.some(m => m.id === message.id)) {
         return prev;
       }
-      return [...prev, message].sort((a, b) => 
+      return [...prev, message].sort((a, b) =>
         new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
       );
     });
@@ -166,16 +166,16 @@ export function useMessaging(options: UseMessagingOptions = {}): MessagingState 
   };
 
   const handleMessageDelivered = (data: { messageId: string; deliveredAt: string }) => {
-    setMessages(prev => prev.map(msg => 
-      msg.id === data.messageId 
+    setMessages(prev => prev.map(msg =>
+      msg.id === data.messageId
         ? { ...msg, deliveredAt: data.deliveredAt }
         : msg
     ));
   };
 
   const handleMessageRead = (data: { messageId: string; readAt: string; readBy: string }) => {
-    setMessages(prev => prev.map(msg => 
-      msg.id === data.messageId 
+    setMessages(prev => prev.map(msg =>
+      msg.id === data.messageId
         ? { ...msg, isRead: true, readAt: data.readAt }
         : msg
     ));
@@ -221,9 +221,9 @@ export function useMessaging(options: UseMessagingOptions = {}): MessagingState 
 
     try {
       setLoading(true);
-      const response = await messageService.getMessages({ roomId });
+      const response = await messageService.getMessages(roomId as any);
       if (response.success && response.data) {
-        setMessages(response.data.messages || []);
+        setMessages((response.data as any).messages || (response.data as any) || []);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load messages');
@@ -364,7 +364,7 @@ export function useMessaging(options: UseMessagingOptions = {}): MessagingState 
   const getMessageStatus = async (messageId: string): Promise<MessageStatus | null> => {
     try {
       const response = await messageService.getMessageStatus(messageId);
-      return response.success ? response.data : null;
+      return response.success ? response.data as any : null;
     } catch (err) {
       console.error('Failed to get message status:', err);
       return null;

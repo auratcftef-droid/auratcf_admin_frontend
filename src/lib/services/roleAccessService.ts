@@ -3,13 +3,13 @@ import { apiClient, ApiResponse } from '@/lib/api-client'
 export type UserRole = 'STUDENT' | 'JUNIOR_MANAGER' | 'SENIOR_MANAGER' | 'ADMIN'
 export type SubscriptionTier = 'FREE' | 'ESSENTIAL' | 'PREMIUM' | 'PRO'
 export type SectionType = 'student' | 'manager' | 'admin'
-export type PermissionType = 
-  | 'view_content' 
-  | 'create_content' 
-  | 'edit_content' 
+export type PermissionType =
+  | 'view_content'
+  | 'create_content'
+  | 'edit_content'
   | 'delete_content'
-  | 'manage_users' 
-  | 'view_analytics' 
+  | 'manage_users'
+  | 'view_analytics'
   | 'export_data'
   | 'moderate_content'
   | 'host_live_sessions'
@@ -106,7 +106,7 @@ export class RoleAccessService {
     {
       role: 'JUNIOR_MANAGER',
       permissions: [
-        'view_content', 'create_content', 'edit_content', 
+        'view_content', 'create_content', 'edit_content',
         'view_analytics', 'host_live_sessions'
       ],
       sectionAccess: ['student', 'manager'],
@@ -168,7 +168,7 @@ export class RoleAccessService {
   ): Promise<AccessCheckResult> {
     try {
       const roleConfig = this.rolePermissions.find(rp => rp.role === userContext.role)
-      
+
       if (!roleConfig) {
         return {
           allowed: false,
@@ -195,7 +195,7 @@ export class RoleAccessService {
       })
 
       if (response.success) {
-        return response.data
+        return response.data as AccessCheckResult
       }
 
       return {
@@ -221,7 +221,7 @@ export class RoleAccessService {
   ): Promise<AccessCheckResult> {
     try {
       const roleConfig = this.rolePermissions.find(rp => rp.role === userContext.role)
-      
+
       if (!roleConfig) {
         return {
           allowed: false,
@@ -261,7 +261,7 @@ export class RoleAccessService {
       })
 
       if (response.success) {
-        return response.data
+        return response.data as AccessCheckResult
       }
 
       return {
@@ -286,7 +286,7 @@ export class RoleAccessService {
   ): Promise<AccessCheckResult> {
     try {
       const roleConfig = this.rolePermissions.find(rp => rp.role === userContext.role)
-      
+
       if (!roleConfig) {
         return {
           allowed: false,
@@ -296,7 +296,7 @@ export class RoleAccessService {
       }
 
       const featureAccess = roleConfig.featureAccess[feature]
-      
+
       // Feature not defined for this role
       if (featureAccess === undefined) {
         return {
@@ -362,7 +362,7 @@ export class RoleAccessService {
     if (!roleConfig) return {}
 
     const featureMap: { [key: string]: boolean } = {}
-    
+
     Object.entries(roleConfig.featureAccess).forEach(([feature, access]) => {
       if (typeof access === 'boolean') {
         featureMap[feature] = access
@@ -381,7 +381,7 @@ export class RoleAccessService {
     const rolesWithAccess = this.rolePermissions
       .filter(rp => rp.sectionAccess.includes(section))
       .map(rp => rp.role)
-    
+
     return rolesWithAccess
   }
 
@@ -392,7 +392,7 @@ export class RoleAccessService {
     const rolesWithPermission = this.rolePermissions
       .filter(rp => rp.permissions.includes(permission))
       .map(rp => rp.role)
-    
+
     return rolesWithPermission
   }
 
@@ -427,7 +427,7 @@ export class RoleAccessService {
 
         // Check permission requirements
         if (allowed && rule.requiredPermissions) {
-          const hasAllPermissions = rule.requiredPermissions.every(perm => 
+          const hasAllPermissions = rule.requiredPermissions.every(perm =>
             userContext.permissions.includes(perm)
           )
           if (!hasAllPermissions) {
@@ -483,23 +483,23 @@ export class RoleAccessService {
           // Time-based conditions (e.g., business hours)
           const currentTime = new Date()
           return this.evaluateTimeCondition(currentTime, condition)
-        
+
         case 'location':
           // Location-based conditions
           return this.evaluateLocationCondition(userContext.sessionData.location, condition)
-        
+
         case 'device':
           // Device-based conditions
           return this.evaluateDeviceCondition(userContext.sessionData.userAgent, condition)
-        
+
         case 'custom':
           // Custom API-based conditions
           const response = await apiClient.post('/auth/evaluate-condition', {
             userContext,
             condition
           })
-          return response.success && response.data.allowed
-        
+          return response.success && (response.data as any).allowed
+
         default:
           return true
       }

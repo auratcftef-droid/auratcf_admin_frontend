@@ -78,7 +78,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
   const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set())
   const [loadedComments, setLoadedComments] = useState<Record<string, any[]>>({})
   const [commentText, setCommentText] = useState<Record<string, string>>({})
-  
+
   // Determine current role
   const currentRole = "admin" // Always admin for admin posts page
 
@@ -86,9 +86,9 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
   const normalizeImageUrl = (url: string | null | undefined): string => {
     if (!url) return ''
     if (url.startsWith('http://') || url.startsWith('https://')) return url
-    if (url.startsWith('/uploads')) return `http://localhost:3001${url}`
-    if (url.startsWith('/')) return `http://localhost:3001${url}`
-    return `http://localhost:3001/uploads/${url}`
+    if (url.startsWith('/uploads')) return `http://localhost:3003${url}`
+    if (url.startsWith('/')) return `http://localhost:3003${url}`
+    return `http://localhost:3003/uploads/${url}`
   }
 
   // Fetch posts from backend
@@ -107,7 +107,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
       })
 
       const postsData = Array.isArray((response.data as any)?.data) ? (response.data as any).data :
-                       Array.isArray(response.data) ? response.data : []
+        Array.isArray(response.data) ? response.data : []
 
       // Ensure all posts have required properties with defaults
       const normalizedPosts = postsData.map((post: any) => ({
@@ -125,7 +125,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
           profileImage: normalizeImageUrl(post.author.profileImage || post.author.profilePicture || '')
         } : undefined
       }))
-      
+
       setPosts(normalizedPosts)
     } catch (err: any) {
       console.error('Failed to fetch posts:', err)
@@ -307,7 +307,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
   const totalViews = posts.reduce((acc, post) => acc + (post.views || 0), 0)
 
   // Filter posts based on search
-  const filteredPosts = posts.filter(post => 
+  const filteredPosts = posts.filter(post =>
     (post.title || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
     (post.content || '').toLowerCase().includes(searchTerm.toLowerCase())
   )
@@ -369,13 +369,13 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
               {t("Retour", "Back")}
             </Button>
             <div>
-            <h1 className="text-2xl font-bold text-foreground">{t("Posts Administrateur", "Admin Posts")}</h1>
-            <p className="text-muted-foreground">{t("Gérez tous les posts de la plateforme", "Manage all platform posts")}</p>
+              <h1 className="text-2xl font-bold text-foreground">{t("Posts Administrateur", "Admin Posts")}</h1>
+              <p className="text-muted-foreground">{t("Gérez tous les posts de la plateforme", "Manage all platform posts")}</p>
             </div>
           </div>
           <div className="flex items-center space-x-3">
-            <Button 
-              onClick={handleRefresh} 
+            <Button
+              onClick={handleRefresh}
               disabled={refreshing}
               variant="outline"
               className="border-border text-foreground bg-background hover:bg-muted"
@@ -486,205 +486,204 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
         ) : (
           <div className="space-y-6">
             {filteredPosts.map((post) => (
-            <Card key={post.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-200 rounded-lg mb-4">
-            <CardHeader>
-              <div className="flex items-start justify-between">
-                <div className="flex items-center space-x-3">
-                  <Avatar className="w-10 h-10 border-2 border-gray-200 dark:border-gray-700">
-                    <AvatarImage 
-                      src={normalizeImageUrl(post.author?.profileImage || post.author?.profilePicture || '')} 
-                      alt={`${post.author?.firstName || ''} ${post.author?.lastName || ''}`.trim() || 'Admin'}
-                      className="object-cover"
-                    />
-                    <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-600 text-white text-sm font-semibold">
-                      {post.author?.firstName?.charAt(0) || post.author?.lastName?.charAt(0) || 'A'}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div>
-                    <div className="flex items-center space-x-2">
-                      <span className="text-foreground font-semibold">
-                        {post.author ? `${post.author.firstName || ''} ${post.author.lastName || ''}`.trim() || post.author.email : 
-                         currentRole === "admin" ? t("Admin", "Admin") : 
-                         currentRole === "senior" ? t("Manager", "Manager") :
-                         currentRole === "content" ? t("Content Manager", "Content Manager") :
-                         t("Junior Manager", "Junior Manager")}
-                      </span>
-                      <Badge variant="outline" className={getPrivacyColor(post.visibility || post.privacy)}>
-                        {(post.visibility || post.privacy || 'PUBLIC').toUpperCase()}
-                      </Badge>
+              <Card key={post.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-200 rounded-lg mb-4">
+                <CardHeader>
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center space-x-3">
+                      <Avatar className="w-10 h-10 border-2 border-gray-200 dark:border-gray-700">
+                        <AvatarImage
+                          src={normalizeImageUrl(post.author?.profileImage || post.author?.profilePicture || '')}
+                          alt={`${post.author?.firstName || ''} ${post.author?.lastName || ''}`.trim() || 'Admin'}
+                          className="object-cover"
+                        />
+                        <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-600 text-white text-sm font-semibold">
+                          {post.author?.firstName?.charAt(0) || post.author?.lastName?.charAt(0) || 'A'}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <div className="flex items-center space-x-2">
+                          <span className="text-foreground font-semibold">
+                            {post.author ? `${post.author.firstName || ''} ${post.author.lastName || ''}`.trim() || post.author.email :
+                              currentRole === "admin" ? t("Admin", "Admin") :
+                                currentRole === "senior" ? t("Manager", "Manager") :
+                                  currentRole === "content" ? t("Content Manager", "Content Manager") :
+                                    t("Junior Manager", "Junior Manager")}
+                          </span>
+                          <Badge variant="outline" className={getPrivacyColor(post.visibility || post.privacy)}>
+                            {(post.visibility || post.privacy || 'PUBLIC').toUpperCase()}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center space-x-1 text-sm text-muted-foreground">
+                          <Calendar className="w-3 h-3" />
+                          <span>{formatDate(post.createdAt || new Date().toISOString())}</span>
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex items-center space-x-1 text-sm text-muted-foreground">
-                      <Calendar className="w-3 h-3" />
-                      <span>{formatDate(post.createdAt || new Date().toISOString())}</span>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="sm" className="text-foreground hover:text-foreground">
+                          <MoreHorizontal className="w-4 h-4" />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end" className="bg-card border-border">
+                        <DropdownMenuItem className="text-foreground hover:bg-muted">
+                          <Edit className="w-4 h-4 mr-2" />
+                          {t("Modifier", "Edit")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem className="text-foreground hover:bg-muted">
+                          <Eye className="w-4 h-4 mr-2" />
+                          {t("Voir", "View")}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          className="text-red-500 hover:bg-muted"
+                          onClick={() => handleDeletePost(post.id)}
+                        >
+                          <Trash2 className="w-4 h-4 mr-2" />
+                          {t("Supprimer", "Delete")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {/* Full Post Content - Facebook Style */}
+                  <div className="space-y-3">
+                    {post.title && (
+                      <h3 className="text-gray-900 dark:text-white text-xl font-bold leading-tight">
+                        {post.title}
+                      </h3>
+                    )}
+                    <div className="text-gray-800 dark:text-gray-200 text-[15px] leading-relaxed whitespace-pre-wrap">
+                      {post.content || post.excerpt || 'No content available'}
                     </div>
                   </div>
-                </div>
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="text-foreground hover:text-foreground">
-                      <MoreHorizontal className="w-4 h-4" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="bg-card border-border">
-                    <DropdownMenuItem className="text-foreground hover:bg-muted">
-                      <Edit className="w-4 h-4 mr-2" />
-                      {t("Modifier", "Edit")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem className="text-foreground hover:bg-muted">
-                      <Eye className="w-4 h-4 mr-2" />
-                      {t("Voir", "View")}
-                    </DropdownMenuItem>
-                    <DropdownMenuItem 
-                      className="text-red-500 hover:bg-muted"
-                      onClick={() => handleDeletePost(post.id)}
-                    >
-                      <Trash2 className="w-4 h-4 mr-2" />
-                      {t("Supprimer", "Delete")}
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {/* Full Post Content - Facebook Style */}
-              <div className="space-y-3">
-                {post.title && (
-                  <h3 className="text-gray-900 dark:text-white text-xl font-bold leading-tight">
-                    {post.title}
-                  </h3>
-                )}
-                <div className="text-gray-800 dark:text-gray-200 text-[15px] leading-relaxed whitespace-pre-wrap">
-                  {post.content || post.excerpt || 'No content available'}
-                </div>
-              </div>
 
-              {/* Post Images - Social Media Style */}
-              {post.images && post.images.length > 0 && (
-                <div className={`grid gap-4 ${post.images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
-                  {post.images.map((image, index) => (
-                    <div key={index} className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 group">
-                    <img
-                        src={normalizeImageUrl(image) || "/placeholder.svg"}
-                      alt={`Post image ${index + 1}`}
-                        className="w-full h-auto max-h-96 object-cover transition-transform duration-500 group-hover:scale-105"
-                        onError={(e) => {
-                          const target = e.target as HTMLImageElement
-                          target.src = "/placeholder.svg"
-                        }}
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                  {/* Post Images - Social Media Style */}
+                  {post.images && post.images.length > 0 && (
+                    <div className={`grid gap-4 ${post.images.length === 1 ? "grid-cols-1" : "grid-cols-2"}`}>
+                      {post.images.map((image, index) => (
+                        <div key={index} className="relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-900 group">
+                          <img
+                            src={normalizeImageUrl(image) || "/placeholder.svg"}
+                            alt={`Post image ${index + 1}`}
+                            className="w-full h-auto max-h-96 object-cover transition-transform duration-500 group-hover:scale-105"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement
+                              target.src = "/placeholder.svg"
+                            }}
+                          />
+                          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-              )}
+                  )}
 
-              {/* Interactive Actions - Facebook Style */}
-              <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-gray-700">
-                <div className="flex items-center gap-1 flex-1">
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleLike(post.id)}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center ${
-                      post.isLiked || userLikedPosts.has(post.id) 
-                        ? 'text-red-600 dark:text-red-400' 
-                        : 'text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400'
-                    }`}
-                  >
-                    <ThumbsUp className={`w-5 h-5 transition-transform duration-150 ${post.isLiked || userLikedPosts.has(post.id) ? 'fill-current' : ''}`} />
-                    <span className="font-medium text-sm">{post.likes || 0}</span>
-                  </Button>
-                  
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleToggleComments(post.id)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center"
-                  >
-                    <MessageCircle className="w-5 h-5" />
-                    <span className="font-medium text-sm">{post.comments || 0}</span>
-                  </Button>
-                  
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => handleShare(post.id)}
-                    className="flex items-center gap-2 px-4 py-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center"
-                  >
-                    <Share2 className="w-5 h-5" />
-                    <span className="font-medium text-sm">{post.shares || 0}</span>
-                  </Button>
-                  
-                  <div className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-400">
-                    <Eye className="w-5 h-5" />
-                    <span className="font-medium text-sm">{post.views || 0}</span>
-                  </div>
-                </div>
-              </div>
+                  {/* Interactive Actions - Facebook Style */}
+                  <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center gap-1 flex-1">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleLike(post.id)}
+                        className={`flex items-center gap-2 px-4 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center ${post.isLiked || userLikedPosts.has(post.id)
+                            ? 'text-red-600 dark:text-red-400'
+                            : 'text-gray-600 dark:text-gray-400 hover:text-red-600 dark:hover:text-red-400'
+                          }`}
+                      >
+                        <ThumbsUp className={`w-5 h-5 transition-transform duration-150 ${post.isLiked || userLikedPosts.has(post.id) ? 'fill-current' : ''}`} />
+                        <span className="font-medium text-sm">{post.likes || 0}</span>
+                      </Button>
 
-              {/* Comments Section - Facebook Style */}
-              {expandedComments.has(post.id) && (
-                <div className="pt-3 border-t border-gray-200 dark:border-gray-700 space-y-3 bg-gray-50 dark:bg-gray-900/50 px-4 py-3">
-                  <h4 className="font-semibold text-gray-900 dark:text-white text-sm">{t("Commentaires", "Comments")}</h4>
-                  
-                  {/* Add Comment */}
-                  <div className="flex items-center space-x-2">
-                    <Avatar className="w-8 h-8">
-                      <AvatarImage src={normalizeImageUrl(user?.profileImage || user?.profilePicture || '')} />
-                      <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-600 text-white text-xs">
-                        {user?.firstName?.charAt(0) || user?.lastName?.charAt(0) || 'U'}
-                      </AvatarFallback>
-                    </Avatar>
-                    <Input
-                      placeholder={t("Ajouter un commentaire...", "Add a comment...")}
-                      value={commentText[post.id] || ''}
-                      onChange={(e) => setCommentText({ ...commentText, [post.id]: e.target.value })}
-                      onKeyPress={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
-                          e.preventDefault()
-                          handleAddComment(post.id)
-                        }
-                      }}
-                      className="flex-1"
-                    />
-                    <Button
-                      size="sm"
-                      onClick={() => handleAddComment(post.id)}
-                      disabled={!commentText[post.id]?.trim()}
-                    >
-                      <Send className="w-4 h-4" />
-                    </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleToggleComments(post.id)}
+                        className="flex items-center gap-2 px-4 py-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center"
+                      >
+                        <MessageCircle className="w-5 h-5" />
+                        <span className="font-medium text-sm">{post.comments || 0}</span>
+                      </Button>
+
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleShare(post.id)}
+                        className="flex items-center gap-2 px-4 py-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center"
+                      >
+                        <Share2 className="w-5 h-5" />
+                        <span className="font-medium text-sm">{post.shares || 0}</span>
+                      </Button>
+
+                      <div className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-400">
+                        <Eye className="w-5 h-5" />
+                        <span className="font-medium text-sm">{post.views || 0}</span>
+                      </div>
+                    </div>
                   </div>
 
-                  {/* Comments List */}
-                  <div className="space-y-3 max-h-96 overflow-y-auto">
-                    {loadedComments[post.id]?.map((comment: any) => (
-                      <div key={comment.id} className="flex items-start space-x-3">
+                  {/* Comments Section - Facebook Style */}
+                  {expandedComments.has(post.id) && (
+                    <div className="pt-3 border-t border-gray-200 dark:border-gray-700 space-y-3 bg-gray-50 dark:bg-gray-900/50 px-4 py-3">
+                      <h4 className="font-semibold text-gray-900 dark:text-white text-sm">{t("Commentaires", "Comments")}</h4>
+
+                      {/* Add Comment */}
+                      <div className="flex items-center space-x-2">
                         <Avatar className="w-8 h-8">
-                          <AvatarImage src={comment.avatar} />
-                          <AvatarFallback className="bg-gray-300 dark:bg-gray-700 text-xs">
-                            {comment.author?.charAt(0) || 'U'}
+                          <AvatarImage src={normalizeImageUrl(user?.profileImage || (user as any)?.profilePicture || '')} />
+                          <AvatarFallback className="bg-gradient-to-r from-blue-500 to-purple-600 text-white text-xs">
+                            {user?.firstName?.charAt(0) || user?.lastName?.charAt(0) || 'U'}
                           </AvatarFallback>
                         </Avatar>
-                        <div className="flex-1">
-                          <div className="flex items-center space-x-2">
-                            <span className="font-semibold text-sm text-foreground">{comment.author}</span>
-                            <span className="text-xs text-muted-foreground">{formatDate(comment.createdAt)}</span>
+                        <Input
+                          placeholder={t("Ajouter un commentaire...", "Add a comment...")}
+                          value={commentText[post.id] || ''}
+                          onChange={(e) => setCommentText({ ...commentText, [post.id]: e.target.value })}
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault()
+                              handleAddComment(post.id)
+                            }
+                          }}
+                          className="flex-1"
+                        />
+                        <Button
+                          size="sm"
+                          onClick={() => handleAddComment(post.id)}
+                          disabled={!commentText[post.id]?.trim()}
+                        >
+                          <Send className="w-4 h-4" />
+                        </Button>
+                      </div>
+
+                      {/* Comments List */}
+                      <div className="space-y-3 max-h-96 overflow-y-auto">
+                        {loadedComments[post.id]?.map((comment: any) => (
+                          <div key={comment.id} className="flex items-start space-x-3">
+                            <Avatar className="w-8 h-8">
+                              <AvatarImage src={comment.avatar} />
+                              <AvatarFallback className="bg-gray-300 dark:bg-gray-700 text-xs">
+                                {comment.author?.charAt(0) || 'U'}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div className="flex-1">
+                              <div className="flex items-center space-x-2">
+                                <span className="font-semibold text-sm text-foreground">{comment.author}</span>
+                                <span className="text-xs text-muted-foreground">{formatDate(comment.createdAt)}</span>
+                              </div>
+                              <p className="text-sm text-foreground mt-1">{comment.content}</p>
+                            </div>
                           </div>
-                          <p className="text-sm text-foreground mt-1">{comment.content}</p>
-                        </div>
-                  </div>
-                    ))}
-                    {(!loadedComments[post.id] || loadedComments[post.id].length === 0) && (
-                      <p className="text-sm text-muted-foreground text-center py-4">
-                        {t("Aucun commentaire", "No comments yet")}
-                      </p>
-                    )}
-                  </div>
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                        ))}
+                        {(!loadedComments[post.id] || loadedComments[post.id].length === 0) && (
+                          <p className="text-sm text-muted-foreground text-center py-4">
+                            {t("Aucun commentaire", "No comments yet")}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
             ))}
           </div>
         )}

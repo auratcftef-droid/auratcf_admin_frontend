@@ -39,7 +39,7 @@ import { fileService, type FolderItem, type FolderFilters, type FilePagination }
 
 interface FolderBrowserProps {
   onFolderSelect?: (folder: FolderItem) => void
-  onFolderOpen?: (folderId: string) => void
+  onFolderOpen?: (folderId?: string) => void
   currentFolderId?: string
   showCreateButton?: boolean
   className?: string
@@ -74,7 +74,7 @@ function CreateFolderDialog({ isOpen, onClose, parentId, onFolderCreated }: Crea
       setError(null)
 
       const response = await fileService.createFolder(name.trim(), parentId, description.trim() || undefined, selectedColor)
-      
+
       if (response.success && response.data) {
         onFolderCreated?.(response.data)
         onClose()
@@ -97,7 +97,7 @@ function CreateFolderDialog({ isOpen, onClose, parentId, onFolderCreated }: Crea
         <DialogHeader>
           <DialogTitle>{t('Créer un nouveau dossier', 'Create New Folder')}</DialogTitle>
         </DialogHeader>
-        
+
         <div className="space-y-4">
           <div>
             <label className="text-sm font-medium">{t('Nom du dossier', 'Folder Name')}</label>
@@ -108,7 +108,7 @@ function CreateFolderDialog({ isOpen, onClose, parentId, onFolderCreated }: Crea
               className="mt-1"
             />
           </div>
-          
+
           <div>
             <label className="text-sm font-medium">{t('Description (optionnel)', 'Description (optional)')}</label>
             <Input
@@ -118,7 +118,7 @@ function CreateFolderDialog({ isOpen, onClose, parentId, onFolderCreated }: Crea
               className="mt-1"
             />
           </div>
-          
+
           <div>
             <label className="text-sm font-medium">{t('Couleur', 'Color')}</label>
             <div className="flex gap-2 mt-2">
@@ -126,22 +126,21 @@ function CreateFolderDialog({ isOpen, onClose, parentId, onFolderCreated }: Crea
                 <button
                   key={color.value}
                   onClick={() => setSelectedColor(color.value)}
-                  className={`w-8 h-8 rounded-full ${color.class} ${
-                    selectedColor === color.value ? 'ring-2 ring-offset-2 ring-primary' : ''
-                  }`}
+                  className={`w-8 h-8 rounded-full ${color.class} ${selectedColor === color.value ? 'ring-2 ring-offset-2 ring-primary' : ''
+                    }`}
                   title={color.name}
                 />
               ))}
             </div>
           </div>
-          
+
           {error && (
             <div className="text-sm text-red-500 flex items-center gap-2">
               <AlertCircle className="h-4 w-4" />
               {error}
             </div>
           )}
-          
+
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={onClose} disabled={isCreating}>
               {t('Annuler', 'Cancel')}
@@ -174,7 +173,7 @@ export default function FolderBrowser({
   className = ""
 }: FolderBrowserProps) {
   const { lang } = useLang()
-  
+
   const [folders, setFolders] = useState<FolderItem[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -202,7 +201,7 @@ export default function FolderBrowser({
       }
 
       const response = await fileService.getFolders(filters, pagination)
-      
+
       if (response.success && response.data) {
         setFolders(response.data.folders)
       } else {
@@ -321,7 +320,7 @@ export default function FolderBrowser({
           <Button variant="ghost" size="sm" onClick={navigateToRoot}>
             <Home className="h-4 w-4" />
           </Button>
-          
+
           {currentFolderId && (
             <Button variant="ghost" size="sm" onClick={navigateToParent}>
               <ArrowLeft className="h-4 w-4" />
@@ -356,7 +355,7 @@ export default function FolderBrowser({
               className="pl-9 w-64"
             />
           </div>
-          
+
           {showCreateButton && (
             <Button onClick={() => setShowCreateDialog(true)}>
               <FolderPlus className="h-4 w-4 mr-2" />
@@ -373,15 +372,15 @@ export default function FolderBrowser({
             {folders.map((folder) => (
               <ContextMenu key={folder.id}>
                 <ContextMenuTrigger>
-                  <Card 
+                  <Card
                     className="cursor-pointer hover:shadow-md transition-shadow"
                     onClick={() => handleFolderClick(folder)}
                     onDoubleClick={() => handleFolderDoubleClick(folder)}
                   >
                     <CardContent className="p-4 text-center">
                       <div className="mb-2">
-                        <Folder 
-                          className="h-12 w-12 mx-auto" 
+                        <Folder
+                          className="h-12 w-12 mx-auto"
                           style={{ color: folder.color || '#3b82f6' }}
                         />
                       </div>
@@ -402,7 +401,7 @@ export default function FolderBrowser({
                     </CardContent>
                   </Card>
                 </ContextMenuTrigger>
-                
+
                 <ContextMenuContent>
                   <ContextMenuItem onClick={() => handleFolderDoubleClick(folder)}>
                     <Folder className="h-4 w-4 mr-2" />
@@ -420,7 +419,7 @@ export default function FolderBrowser({
                     <Share2 className="h-4 w-4 mr-2" />
                     {t("Partager", "Share")}
                   </ContextMenuItem>
-                  <ContextMenuItem 
+                  <ContextMenuItem
                     onClick={() => handleDeleteFolder(folder.id)}
                     className="text-red-600"
                   >
@@ -435,14 +434,14 @@ export default function FolderBrowser({
           <div className="flex flex-col items-center justify-center py-12 text-muted-foreground">
             <Folder className="h-12 w-12 mb-4 opacity-50" />
             <p className="text-center">
-              {searchQuery 
+              {searchQuery
                 ? t("Aucun dossier trouvé", "No folders found")
                 : t("Aucun dossier dans ce répertoire", "No folders in this directory")
               }
             </p>
             {showCreateButton && !searchQuery && (
-              <Button 
-                variant="outline" 
+              <Button
+                variant="outline"
                 onClick={() => setShowCreateDialog(true)}
                 className="mt-4"
               >

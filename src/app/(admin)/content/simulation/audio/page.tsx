@@ -38,7 +38,7 @@ export default function AdminAudioSimulationPage() {
   const [processingStatus, setProcessingStatus] = useState<"idle" | "uploading" | "transcribing" | "extracting" | "complete" | "error">("idle")
   const [audioFile, setAudioFile] = useState<File | null>(null)
   const [extractedQuestions, setExtractedQuestions] = useState<AudioQuestion[]>([])
-  
+
   // Simulation configuration
   const [simulationConfig, setSimulationConfig] = useState({
     title: "",
@@ -99,7 +99,8 @@ export default function AdminAudioSimulationPage() {
         audioUrl: cloudinaryData.secure_url,
       })
 
-      if (!transcriptionResponse.success || !transcriptionResponse.data) {
+      const transcriptionData = transcriptionResponse.data as any
+      if (!transcriptionResponse.success || !transcriptionData) {
         throw new Error("Failed to transcribe audio")
       }
 
@@ -109,14 +110,15 @@ export default function AdminAudioSimulationPage() {
       setProcessingStatus("extracting")
       const extractionResponse = await apiClient.post("/simulations/extract-audio-questions", {
         audioUrl: cloudinaryData.secure_url,
-        transcript: transcriptionResponse.data.transcript,
+        transcript: transcriptionData.transcript,
         simulationType: simulationConfig.type,
         level: simulationConfig.level,
         section: simulationConfig.section,
       })
 
-      if (extractionResponse.success && extractionResponse.data) {
-        setExtractedQuestions(extractionResponse.data.questions || [])
+      const extractionData = extractionResponse.data as any
+      if (extractionResponse.success && extractionData) {
+        setExtractedQuestions(extractionData.questions || [])
         setProcessingStatus("complete")
         setUploadProgress(100)
       } else {

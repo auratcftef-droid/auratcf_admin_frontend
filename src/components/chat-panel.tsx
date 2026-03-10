@@ -13,6 +13,7 @@ interface ChatMessage {
   message: string
   timestamp: Date
   isSystemMessage?: boolean
+  senderProfilePicture?: string
 }
 
 interface ChatPanelProps {
@@ -23,9 +24,9 @@ interface ChatPanelProps {
   isConnected?: boolean
 }
 
-export function ChatPanel({ 
-  onClose, 
-  messages = [], 
+export function ChatPanel({
+  onClose,
+  messages = [],
   currentUserId,
   onSendMessage,
   isConnected = false
@@ -75,8 +76,8 @@ export function ChatPanel({
                 {/* Profile Picture */}
                 <div className="flex-shrink-0">
                   {msg.senderProfilePicture ? (
-                    <img 
-                      src={msg.senderProfilePicture} 
+                    <img
+                      src={msg.senderProfilePicture}
                       alt={msg.senderName}
                       className="w-8 h-8 rounded-full object-cover"
                     />
@@ -100,11 +101,10 @@ export function ChatPanel({
                       {formatTime(msg.timestamp)}
                     </span>
                   </div>
-                  <p className={`text-sm p-3 rounded-lg ${
-                    msg.isSystemMessage 
-                      ? "text-white/60 bg-white/10 italic" 
+                  <p className={`text-sm p-3 rounded-lg ${msg.isSystemMessage
+                      ? "text-white/60 bg-white/10 italic"
                       : "text-white bg-white/10"
-                  }`}>
+                    }`}>
                     {msg.message}
                   </p>
                 </div>
@@ -129,9 +129,9 @@ export function ChatPanel({
             className="flex-1 bg-white/10 border-white/20 text-white placeholder:text-white/60"
             disabled={!isConnected}
           />
-          <Button 
-            type="submit" 
-            size="sm" 
+          <Button
+            type="submit"
+            size="sm"
             className="px-3 bg-white/10 hover:bg-white/20 text-white border-white/20"
             disabled={!isConnected || !message.trim()}
           >
