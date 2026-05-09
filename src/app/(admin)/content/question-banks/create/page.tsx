@@ -173,8 +173,8 @@ export default function CreateQuestionBankPage() {
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Nouvelle Banque VAPI</h1>
-                    <p className="text-muted-foreground mt-1 text-sm">
+                    <h1 className="text-3xl font-bold tracking-tight text-[hsl(var(--foreground))]">Nouvelle Banque VAPI</h1>
+                    <p className="text-[hsl(var(--muted-foreground))] mt-1 text-sm">
                         Alimentez les conversations de l'IA Agent avec des sujets de qualité.
                     </p>
                 </div>
@@ -184,17 +184,17 @@ export default function CreateQuestionBankPage() {
 
                 {/* Left Column - Form & Configuration */}
                 <div className="lg:col-span-1 space-y-6">
-                    <Card className="border-border/50 shadow-sm">
-                        <CardHeader className="bg-muted/20 border-b border-border/50 pb-4">
+                    <Card className="border-[hsl(var(--border))]/50 shadow-sm">
+                        <CardHeader className="bg-[hsl(var(--muted))]/20 border-b border-[hsl(var(--border))]/50 pb-4">
                             <CardTitle className="text-lg flex items-center gap-2">
-                                <Target className="h-5 w-5 text-primary" />
+                                <Target className="h-5 w-5 text-[hsl(var(--foreground))]" />
                                 Ciblage de Simulation
                             </CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-4 pt-6">
 
                             <div className="space-y-3">
-                                <Label className="text-xs font-semibold uppercase text-muted-foreground tracking-wider">Type de Simulation</Label>
+                                <Label className="text-xs font-semibold uppercase text-[hsl(var(--muted-foreground))] tracking-wider">Type de Simulation</Label>
                                 <div className="grid grid-cols-2 gap-2">
                                     <div
                                         onClick={() => { setSimType("VOICE"); setCategory("GENERAL") }}
@@ -220,7 +220,7 @@ export default function CreateQuestionBankPage() {
                                     value={title}
                                     onChange={(e) => setTitle(e.target.value)}
                                     placeholder="Ex: Entrevue Résidence Permanente..."
-                                    className="bg-background"
+                                    className="bg-[hsl(var(--background))]"
                                 />
                             </div>
 
@@ -229,7 +229,7 @@ export default function CreateQuestionBankPage() {
                                     {simType === 'VOICE' ? 'Catégorie de Sujet' : 'Type de Dossier / Sujet'} <span className="text-red-500">*</span>
                                 </Label>
                                 <Select value={category} onValueChange={setCategory}>
-                                    <SelectTrigger className="bg-background">
+                                    <SelectTrigger className="bg-[hsl(var(--background))]">
                                         <SelectValue placeholder="Sélectionnez..." />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -240,7 +240,7 @@ export default function CreateQuestionBankPage() {
                                     </SelectContent>
                                 </Select>
                                 {simType === 'IMMIGRATION' && (
-                                    <p className="text-[11px] text-muted-foreground mt-1 leading-tight">
+                                    <p className="text-[11px] text-[hsl(var(--muted-foreground))] mt-1 leading-tight">
                                         Ce choix informe l'IA des règles d'immigration spécifiques (ex: PEQ, VLS-TS) à appliquer.
                                     </p>
                                 )}
@@ -249,7 +249,7 @@ export default function CreateQuestionBankPage() {
                             <div className="space-y-2">
                                 <Label htmlFor="level">Niveau Ciblé <span className="text-red-500">*</span></Label>
                                 <Select value={level} onValueChange={setLevel}>
-                                    <SelectTrigger className="bg-background">
+                                    <SelectTrigger className="bg-[hsl(var(--background))]">
                                         <SelectValue placeholder="Sélectionnez..." />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -265,7 +265,7 @@ export default function CreateQuestionBankPage() {
                                     value={description}
                                     onChange={(e) => setDescription(e.target.value)}
                                     placeholder="Notes de l'évaluateur..."
-                                    className="bg-background resize-none h-20"
+                                    className="bg-[hsl(var(--background))] resize-none h-20"
                                 />
                             </div>
 
@@ -275,11 +275,11 @@ export default function CreateQuestionBankPage() {
 
                 {/* Right Column - Extraction & Preview */}
                 <div className="lg:col-span-2 space-y-6">
-                    <Card className="border-border/50 shadow-sm h-full flex flex-col">
-                        <CardHeader className="bg-muted/20 border-b border-border/50 pb-4">
+                    <Card className="border-[hsl(var(--border))]/50 shadow-sm h-full flex flex-col">
+                        <CardHeader className="bg-[hsl(var(--muted))]/20 border-b border-[hsl(var(--border))]/50 pb-4">
                             <CardTitle className="text-lg flex items-center justify-between">
                                 <span className="flex items-center gap-2">
-                                    <Brain className="h-5 w-5 text-primary" />
+                                    <Brain className="h-5 w-5 text-[hsl(var(--foreground))]" />
                                     Alimentation des Sujets
                                 </span>
                                 <Badge variant="secondary" className="font-mono">
@@ -291,8 +291,8 @@ export default function CreateQuestionBankPage() {
 
                             <Tabs defaultValue="ai" className="w-full flex-1 flex flex-col">
                                 <TabsList className="grid w-full grid-cols-2 mb-6">
-                                    <TabsTrigger value="ai" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Extraction PDF / IA</TabsTrigger>
-                                    <TabsTrigger value="manual" className="data-[state=active]:bg-background data-[state=active]:shadow-sm">Saisie Manuelle</TabsTrigger>
+                                    <TabsTrigger value="ai" className="data-[state=active]:bg-[hsl(var(--background))] data-[state=active]:shadow-sm">Extraction PDF / IA</TabsTrigger>
+                                    <TabsTrigger value="manual" className="data-[state=active]:bg-[hsl(var(--background))] data-[state=active]:shadow-sm">Saisie Manuelle</TabsTrigger>
                                 </TabsList>
 
                                 <TabsContent value="ai" className="space-y-4 flex-1">
@@ -304,7 +304,7 @@ export default function CreateQuestionBankPage() {
 
                                     <div className="space-y-3">
                                         <Label>Document Source (PDF, TXT)</Label>
-                                        <div className="border-2 border-dashed border-border rounded-lg p-6 hover:bg-muted/10 transition-colors text-center relative">
+                                        <div className="border-2 border-dashed border-[hsl(var(--border))] rounded-lg p-6 hover:bg-[hsl(var(--muted))]/10 transition-colors text-center relative">
                                             <input
                                                 ref={fileInputRef}
                                                 type="file"
@@ -312,16 +312,16 @@ export default function CreateQuestionBankPage() {
                                                 onChange={handleFileUpload}
                                                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
                                             />
-                                            <FileText className="h-8 w-8 mx-auto mb-3 text-muted-foreground/50" />
+                                            <FileText className="h-8 w-8 mx-auto mb-3 text-[hsl(var(--muted-foreground))]/50" />
                                             {uploadedFile ? (
                                                 <div className="flex flex-col items-center gap-1">
-                                                    <span className="text-sm font-semibold text-foreground bg-background px-3 py-1 rounded-full shadow-sm">
+                                                    <span className="text-sm font-semibold text-[hsl(var(--foreground))] bg-[hsl(var(--background))] px-3 py-1 rounded-full shadow-sm">
                                                         {uploadedFile.name}
                                                     </span>
-                                                    <span className="text-xs text-muted-foreground">Cliquez pour modifier</span>
+                                                    <span className="text-xs text-[hsl(var(--muted-foreground))]">Cliquez pour modifier</span>
                                                 </div>
                                             ) : (
-                                                <div className="text-sm text-muted-foreground">
+                                                <div className="text-sm text-[hsl(var(--muted-foreground))]">
                                                     Glissez un fichier ici ou cliquez pour parcourir
                                                 </div>
                                             )}
@@ -334,7 +334,7 @@ export default function CreateQuestionBankPage() {
                                             value={aiPrompt}
                                             onChange={(e) => setAiPrompt(e.target.value)}
                                             placeholder="Ex: 'Extraire uniquement les questions ouvertes pertinentes pour un entretien d'immigration québécoise...'"
-                                            className="bg-background resize-none h-20"
+                                            className="bg-[hsl(var(--background))] resize-none h-20"
                                         />
                                     </div>
 
@@ -358,7 +358,7 @@ export default function CreateQuestionBankPage() {
                                             value={manualInput}
                                             onChange={(e) => setManualInput(e.target.value)}
                                             placeholder="Exemple:&#10;Quelles sont vos motivations pour venir étudier au Canada?&#10;Qui finance vos études cette année?&#10;Avez-vous déjà refusé un permis d'études?"
-                                            className="bg-background flex-1 min-h-[250px] font-mono text-sm leading-relaxed"
+                                            className="bg-[hsl(var(--background))] flex-1 min-h-[250px] font-mono text-sm leading-relaxed"
                                         />
                                     </div>
                                     <Button onClick={handleManualAdd} variant="secondary" className="w-full">
@@ -368,25 +368,25 @@ export default function CreateQuestionBankPage() {
                             </Tabs>
 
                             {extractedQuestions.length > 0 && (
-                                <div className="mt-8 pt-6 border-t border-border">
+                                <div className="mt-8 pt-6 border-t border-[hsl(var(--border))]">
                                     <div className="flex items-center justify-between mb-4">
-                                        <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                                        <h3 className="text-sm font-semibold uppercase tracking-wider text-[hsl(var(--muted-foreground))]">
                                             Aperçu des questions ({extractedQuestions.length})
                                         </h3>
                                         <Button
                                             variant="ghost"
                                             size="sm"
                                             onClick={() => setExtractedQuestions([])}
-                                            className="h-8 text-xs text-red-500 hover:text-red-600 hover:bg-red-50"
+                                            className="h-8 text-xs text-red-500 hover:text-[hsl(var(--destructive))] hover:bg-red-50"
                                         >
                                             Vider
                                         </Button>
                                     </div>
-                                    <div className="bg-muted/30 rounded-lg border border-border/50 max-h-[250px] overflow-y-auto p-4 space-y-3">
+                                    <div className="bg-[hsl(var(--muted))]/30 rounded-lg border border-[hsl(var(--border))]/50 max-h-[250px] overflow-y-auto p-4 space-y-3">
                                         {extractedQuestions.map((q, idx) => (
-                                            <div key={idx} className="flex gap-3 text-sm pb-3 border-b border-border/50 last:border-0 last:pb-0">
-                                                <span className="font-mono text-xs text-muted-foreground mt-0.5">{idx + 1}.</span>
-                                                <div className="text-foreground leading-snug">
+                                            <div key={idx} className="flex gap-3 text-sm pb-3 border-b border-[hsl(var(--border))]/50 last:border-0 last:pb-0">
+                                                <span className="font-mono text-xs text-[hsl(var(--muted-foreground))] mt-0.5">{idx + 1}.</span>
+                                                <div className="text-[hsl(var(--foreground))] leading-snug">
                                                     {typeof q === 'string' ? q : (q.questionText || q.question || q.text || JSON.stringify(q))}
                                                 </div>
                                             </div>

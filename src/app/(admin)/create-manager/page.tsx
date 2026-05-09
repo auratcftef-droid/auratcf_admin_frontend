@@ -9,17 +9,17 @@ import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 import { ArrowLeft, User, Crown, Eye, EyeOff, Save, Loader2, AlertCircle, CheckCircle, History } from "lucide-react"
-import { toast } from "@/hooks/use-toast"
+import { useToast } from "@/hooks/shared"
 
 export default function AdminCreateManagerPage() {
   const { t } = useLanguage()
   const { user, isAuthenticated, isAdmin } = useAuth()
   const router = useRouter()
-  const [isCreating, setIsCreating] = useState(false)
+    const [isCreating, setIsCreating] = useState(false)
   const [showPassword, setShowPassword] = useState(false)
   const [showSuccessDialog, setShowSuccessDialog] = useState(false)
   const [createdManager, setCreatedManager] = useState<any>(null)
@@ -160,7 +160,7 @@ export default function AdminCreateManagerPage() {
   }
 
   return (
-    <div className="min-h-screen p-6 bg-background">
+    <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -168,23 +168,23 @@ export default function AdminCreateManagerPage() {
             <Button
               variant="ghost"
               onClick={() => router.back()}
-              className="text-foreground hover:text-foreground"
+              className="text-[hsl(var(--foreground))] hover:text-[hsl(var(--foreground))]"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               {t("Retour", "Back")}
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">
+              <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">
                 {t("Créer un Manager", "Create Manager")}
               </h1>
-              <p className="text-foreground/80 mt-1">
+              <p className="text-[hsl(var(--foreground))]/80 mt-1">
                 {t("Créez un nouveau manager avec des permissions spécifiques", "Create a new manager with specific permissions")}
               </p>
             </div>
           </div>
           <Button
             variant="outline"
-            className="border-gray-200 dark:border-gray-700 bg-transparent"
+            className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent"
             onClick={() => router.push("/admin/create-manager/history")}
           >
             <History className="w-4 h-4 mr-2" />
@@ -203,12 +203,12 @@ export default function AdminCreateManagerPage() {
         )}
 
         {/* Manager Form */}
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardHeader>
-            <CardTitle className="text-foreground">
+            <CardTitle className="text-[hsl(var(--foreground))]">
               {t("Informations du Manager", "Manager Information")}
             </CardTitle>
-            <CardDescription className="text-foreground/80">
+            <CardDescription className="text-[hsl(var(--foreground))]/80">
               {t("Remplissez les informations du nouveau manager", "Fill in the new manager's information")}
             </CardDescription>
           </CardHeader>
@@ -216,33 +216,33 @@ export default function AdminCreateManagerPage() {
             {/* Name Fields */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-2">
-                <Label className="text-foreground">
+                <Label className="text-[hsl(var(--foreground))]">
                   {t("Prénom", "First Name")} *
                 </Label>
                 <Input
                   value={formData.firstName}
                   onChange={(e) => handleInputChange("firstName", e.target.value)}
                   placeholder={t("Entrez le prénom", "Enter first name")}
-                  className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-foreground"
+                  className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--muted)/0.5)] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-foreground">
+                <Label className="text-[hsl(var(--foreground))]">
                   {t("Nom", "Last Name")} *
                 </Label>
                 <Input
                   value={formData.lastName}
                   onChange={(e) => handleInputChange("lastName", e.target.value)}
                   placeholder={t("Entrez le nom", "Enter last name")}
-                  className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-foreground"
+                  className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--muted)/0.5)] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                 />
               </div>
             </div>
 
             {/* Email */}
             <div className="space-y-2">
-              <Label className="text-foreground">
+              <Label className="text-[hsl(var(--foreground))]">
                 {t("Email", "Email")} *
               </Label>
               <Input
@@ -250,13 +250,13 @@ export default function AdminCreateManagerPage() {
                 onChange={(e) => handleInputChange("email", e.target.value)}
                 placeholder={t("Entrez l'email", "Enter email")}
                 type="email"
-                className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-foreground"
+                className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--muted)/0.5)] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
               />
             </div>
 
             {/* Phone */}
             <div className="space-y-2">
-              <Label className="text-foreground">
+              <Label className="text-[hsl(var(--foreground))]">
                 {t("Numéro de téléphone", "Phone Number")}
               </Label>
               <Input
@@ -264,29 +264,29 @@ export default function AdminCreateManagerPage() {
                 onChange={(e) => handleInputChange("phone", e.target.value)}
                 placeholder={t("Entrez le numéro", "Enter phone number")}
                 type="tel"
-                className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-foreground"
+                className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--muted)/0.5)] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
               />
             </div>
 
             {/* Role */}
             <div className="space-y-2">
-              <Label className="text-foreground">
+              <Label className="text-[hsl(var(--foreground))]">
                 {t("Rôle", "Role")} *
               </Label>
               <Select
                 value={formData.role}
                 onValueChange={(value) => handleInputChange("role", value)}
               >
-                <SelectTrigger className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-foreground">
+                <SelectTrigger className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--muted)/0.5)] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                   <SelectValue placeholder={t("Sélectionner un rôle", "Select a role")} />
                 </SelectTrigger>
-                <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                   <SelectItem value="junior_manager">
                     <div className="flex items-center space-x-2">
-                      <User className="w-4 h-4 text-green-500" />
+                      <User className="w-4 h-4 text-[hsl(var(--success))]" />
                       <div>
                         <p className="font-medium">{t("Junior Manager", "Junior Manager")}</p>
-                        <p className="text-xs text-foreground/70">
+                        <p className="text-xs text-[hsl(var(--foreground))]/70">
                           {t("Création de cours basiques", "Basic course creation")}
                         </p>
                       </div>
@@ -297,7 +297,7 @@ export default function AdminCreateManagerPage() {
                       <Crown className="w-4 h-4 text-purple-500" />
                       <div>
                         <p className="font-medium">{t("Senior Manager", "Senior Manager")}</p>
-                        <p className="text-xs text-foreground/70">
+                        <p className="text-xs text-[hsl(var(--foreground))]/70">
                           {t("Accès complet avec gestion d'équipe", "Full access with team management")}
                         </p>
                       </div>
@@ -309,7 +309,7 @@ export default function AdminCreateManagerPage() {
 
             {/* Password */}
             <div className="space-y-2">
-              <Label className="text-foreground">
+              <Label className="text-[hsl(var(--foreground))]">
                 {t("Mot de passe", "Password")} *
               </Label>
               <div className="flex items-center space-x-2">
@@ -318,25 +318,25 @@ export default function AdminCreateManagerPage() {
                   onChange={(e) => handleInputChange("password", e.target.value)}
                   placeholder={t("Entrez le mot de passe (min. 8 caractères)", "Enter password (min. 8 characters)")}
                   type={showPassword ? "text" : "password"}
-                  className="bg-white dark:bg-gray-900 border-gray-200 dark:border-gray-700 text-foreground"
+                  className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--muted)/0.5)] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                 />
                 <Button
                   variant="outline"
                   size="sm"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="border-gray-200 dark:border-gray-700 bg-transparent"
+                  className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </Button>
               </div>
-              <p className="text-xs text-foreground/70">
+              <p className="text-xs text-[hsl(var(--foreground))]/70">
                 {t("Le mot de passe doit contenir au moins 8 caractères", "Password must be at least 8 characters long")}
               </p>
             </div>
 
             {/* Role Preview */}
             {formData.role && (
-              <div className="p-4 rounded-lg border border-gray-200 dark:border-gray-700 bg-muted">
+              <div className="p-4 rounded-lg border border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-[hsl(var(--muted))]">
                 {(() => {
                   const roleInfo = getRoleInfo(formData.role)
                   const Icon = roleInfo.Icon
@@ -346,8 +346,8 @@ export default function AdminCreateManagerPage() {
                         <Icon className="w-5 h-5" />
                       </div>
                       <div>
-                        <p className="font-medium text-foreground">{roleInfo.label}</p>
-                        <p className="text-sm text-foreground/70">{roleInfo.description}</p>
+                        <p className="font-medium text-[hsl(var(--foreground))]">{roleInfo.label}</p>
+                        <p className="text-sm text-[hsl(var(--foreground))]/70">{roleInfo.description}</p>
                       </div>
                     </div>
                   )
@@ -356,11 +356,11 @@ export default function AdminCreateManagerPage() {
             )}
 
             {/* Actions */}
-            <div className="flex items-center justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
+            <div className="flex items-center justify-between pt-6 border-t border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
               <Button
                 variant="outline"
                 onClick={() => router.back()}
-                className="border-gray-200 dark:border-gray-700 bg-transparent"
+                className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent"
               >
                 {t("Annuler", "Cancel")}
               </Button>
@@ -375,7 +375,7 @@ export default function AdminCreateManagerPage() {
                   !formData.password ||
                   formData.password.length < 8
                 }
-                className="bg-blue-600 hover:bg-blue-700 text-white"
+                className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white"
               >
                 {isCreating ? (
                   <>
@@ -396,34 +396,34 @@ export default function AdminCreateManagerPage() {
 
       {/* Success Dialog */}
       <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
-        <DialogContent className="bg-card border-gray-200 dark:border-gray-700">
+        <DialogContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <DialogHeader>
-            <DialogTitle className="text-foreground flex items-center space-x-2">
-              <CheckCircle className="w-5 h-5 text-green-500" />
+            <DialogTitle className="text-[hsl(var(--foreground))] flex items-center space-x-2">
+              <CheckCircle className="w-5 h-5 text-[hsl(var(--success))]" />
               <span>{t("Manager créé avec succès", "Manager created successfully")}</span>
             </DialogTitle>
-            <DialogDescription className="text-foreground/80">
+            <DialogDescription className="text-[hsl(var(--foreground))]/80">
               {t("Conservez ces identifiants pour l'accès du manager", "Keep these credentials for the manager login")}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <div className="p-3 rounded-lg bg-muted">
-              <Label className="text-sm text-foreground/70">{t("Email", "Email")}</Label>
-              <p className="text-foreground font-mono">{createdManager?.email || formData.email}</p>
+            <div className="p-3 rounded-lg bg-[hsl(var(--muted))]">
+              <Label className="text-sm text-[hsl(var(--foreground))]/70">{t("Email", "Email")}</Label>
+              <p className="text-[hsl(var(--foreground))] font-mono">{createdManager?.email || formData.email}</p>
             </div>
-            <div className="p-3 rounded-lg bg-muted">
-              <Label className="text-sm text-foreground/70">{t("Mot de passe", "Password")}</Label>
-              <p className="text-foreground font-mono">{createdManager?.password || formData.password}</p>
+            <div className="p-3 rounded-lg bg-[hsl(var(--muted))]">
+              <Label className="text-sm text-[hsl(var(--foreground))]/70">{t("Mot de passe", "Password")}</Label>
+              <p className="text-[hsl(var(--foreground))] font-mono">{createdManager?.password || formData.password}</p>
             </div>
             {(() => {
               const roleInfo = getRoleInfo(createdManager?.role || formData.role)
               const Icon = roleInfo.Icon
               return (
-                <div className="p-3 rounded-lg bg-muted">
-                  <Label className="text-sm text-foreground/70">{t("Rôle", "Role")}</Label>
+                <div className="p-3 rounded-lg bg-[hsl(var(--muted))]">
+                  <Label className="text-sm text-[hsl(var(--foreground))]/70">{t("Rôle", "Role")}</Label>
                   <div className="flex items-center space-x-2 mt-1">
                     <Icon className="w-4 h-4" />
-                    <p className="text-foreground">{roleInfo.label}</p>
+                    <p className="text-[hsl(var(--foreground))]">{roleInfo.label}</p>
                   </div>
                 </div>
               )
@@ -433,13 +433,13 @@ export default function AdminCreateManagerPage() {
             <Button
               variant="outline"
               onClick={() => router.push("/admin/create-manager/history")}
-              className="border-gray-200 dark:border-gray-700 bg-transparent"
+              className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent"
             >
               {t("Voir l'historique", "View History")}
             </Button>
             <Button
               onClick={() => setShowSuccessDialog(false)}
-              className="bg-blue-600 hover:bg-blue-700 text-white"
+              className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white"
             >
               {t("OK", "OK")}
             </Button>

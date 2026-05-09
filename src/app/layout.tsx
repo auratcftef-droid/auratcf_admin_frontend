@@ -1,9 +1,9 @@
 import type React from "react"
 import "./globals.css"
-import { ThemeProvider } from "@/components/theme-provider"
-import { LanguageProvider } from "@/components/language-provider"
+import { ThemeProvider } from "@/components/shared/providers/theme-provider"
+import { LanguageProvider } from "@/components/shared/providers/language-provider"
 import { AuthProvider } from "@/contexts/AuthContext"
-import ErrorBoundary from "@/components/error-boundary"
+import ErrorBoundary from "@/components/shared/providers/error-boundary"
 import { Toaster } from "sonner"
 
 export const dynamic = 'force-dynamic'

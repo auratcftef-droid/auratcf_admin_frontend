@@ -4,7 +4,7 @@ import React from 'react'
 import { useRouter } from 'next/navigation'
 import { MessageCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useMessagingRoute } from '@/hooks/useMessagingRoute'
+import { useMessagingRoute } from '@/hooks/messaging'
 
 interface MessageIconProps {
   contactId?: string

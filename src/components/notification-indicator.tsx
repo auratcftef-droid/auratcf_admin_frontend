@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react"
 import { Bell } from "lucide-react"
-import MessengerIcon from "./icons/messenger-icon"
+import MessengerIcon from "@/components/lib/icons/messenger-icon"
 import MessageIcon from "./MessageIcon"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -16,9 +16,9 @@ import {
 } from "@/components/ui/dropdown-menu"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import apiClient from "@/lib/api-client"
-import { useLang } from "@/components/language-provider"
+import { useLang } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
-import { useMessagingRoute } from "@/hooks/useMessagingRoute"
+import { useMessagingRoute } from "@/hooks/messaging"
 import { formatDistanceToNow } from "date-fns"
 import { fr, enUS } from "date-fns/locale"
 
@@ -290,7 +290,7 @@ export default function NotificationIndicator({ type }: NotificationIndicatorPro
               <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
             </div>
           ) : notifications.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
+            <div className="text-center py-8 text-[hsl(var(--muted-foreground))]">
               <div className="mb-2">
                 {type === 'notifications' ? (
                   <Bell className="w-8 h-8 mx-auto opacity-50" />
@@ -326,13 +326,13 @@ export default function NotificationIndicator({ type }: NotificationIndicatorPro
                         {notification.title}
                       </h4>
                       {!notification.isRead && (
-                        <div className="w-2 h-2 bg-blue-600 rounded-full flex-shrink-0"></div>
+                        <div className="w-2 h-2 bg-[hsl(var(--primary))] rounded-full flex-shrink-0"></div>
                       )}
                     </div>
-                    <p className="text-xs text-muted-foreground line-clamp-2 mb-1">
+                    <p className="text-xs text-[hsl(var(--muted-foreground))] line-clamp-2 mb-1">
                       {notification.message}
                     </p>
-                    <p className="text-xs text-muted-foreground">
+                    <p className="text-xs text-[hsl(var(--muted-foreground))]">
                       {formatDate(notification.createdAt)}
                     </p>
                   </div>
@@ -346,7 +346,7 @@ export default function NotificationIndicator({ type }: NotificationIndicatorPro
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem 
-              className="text-center text-sm text-primary cursor-pointer"
+              className="text-center text-sm text-[hsl(var(--foreground))] cursor-pointer"
               onClick={() => {
                 const url = type === 'notifications' ? '/notifications' : getMessagingRoute()
                 window.location.href = url

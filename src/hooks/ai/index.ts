@@ -1,0 +1,1 @@
+export { useFloatingAiAssistant } from './useFloatingAiAssistant'

@@ -19,7 +19,7 @@ import {
   Plus,
   Loader2
 } from 'lucide-react';
-import { useLanguage } from '@/components/language-provider';
+import { useLanguage } from '@/components/shared/providers/language-provider';
 import { useAuth } from '@/contexts/AuthContext';
 import { apiClient } from '@/lib/api-client';
 import axios from 'axios';
@@ -108,7 +108,7 @@ export default function AdminSimulationBuilderPage() {
 
   useEffect(() => {
     if (!isAuthenticated || !isAdmin) {
-      router.push("/admin/login");
+      router.push("/");
     }
   }, [isAuthenticated, isAdmin, router]);
 
@@ -233,7 +233,7 @@ export default function AdminSimulationBuilderPage() {
 
       if ((response as any).success) {
         alert(t("✅ Simulation créée avec succès et uploadée sur Cloudinary!", "✅ Simulation created successfully and uploaded to Cloudinary!"))
-        router.push("/admin/content")
+        router.push("/content")
       } else {
         throw new Error((response as any).message || "Failed to create simulation")
       }
@@ -371,7 +371,7 @@ export default function AdminSimulationBuilderPage() {
               )}
             </p>
           </div>
-          <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/20">
+          <Badge variant="outline" className="bg-[hsl(var(--primary))]/10 text-blue-500 border-[hsl(var(--primary))]/20">
             {t("Administrateur", "Administrator")}
           </Badge>
         </div>
@@ -754,7 +754,7 @@ export default function AdminSimulationBuilderPage() {
                 {extractionStatus === "complete" && (
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-sm">
-                      <span className="text-green-500 flex items-center gap-2">
+                      <span className="text-[hsl(var(--success))] flex items-center gap-2">
                         <CheckCircle className="h-4 w-4" />
                         {t("Extraction terminée!", "Extraction complete!")}
                       </span>
@@ -782,7 +782,7 @@ export default function AdminSimulationBuilderPage() {
             ) : (
               <>
                 {/* Summary Card */}
-                <Card className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border-blue-500/20">
+                <Card className="bg-gradient-to-r from-blue-500/10 to-purple-500/10 border-[hsl(var(--primary))]/20">
                   <CardContent className="pt-6">
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
@@ -866,7 +866,7 @@ export default function AdminSimulationBuilderPage() {
                                     size="sm"
                                     variant="outline"
                                     onClick={() => deleteQuestion(question.id)}
-                                    className="text-red-500 hover:text-red-600 border-red-500/20 hover:bg-red-500/10"
+                                    className="text-red-500 hover:text-[hsl(var(--destructive))] border-red-500/20 hover:bg-red-500/10"
                                   >
                                     {t("Supprimer", "Delete")}
                                   </Button>

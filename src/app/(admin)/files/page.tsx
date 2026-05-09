@@ -19,8 +19,8 @@ import {
   Plus,
   FileText
 } from "lucide-react"
-import { useLang } from "@/components/language-provider"
-import { useAuth } from "@/hooks/useAuth"
+import { useLang } from "@/components/shared/providers/language-provider"
+import { useAuth } from "@/contexts/AuthContext"
 import EnhancedFileBrowser from "@/components/enhanced-file-browser"
 import FileManagerDashboard from "@/components/file-manager-dashboard"
 import FileUploadWidget from "@/components/file-upload-widget"
@@ -64,7 +64,7 @@ export default function AdminFilesPage() {
       <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold">{t("Gestionnaire de fichiers", "File Manager")}</h1>
-          <p className="text-muted-foreground">
+          <p className="text-[hsl(var(--muted-foreground))]">
             {t("Gérez tous vos fichiers et documents", "Manage all your files and documents")}
           </p>
         </div>
@@ -188,7 +188,7 @@ export default function AdminFilesPage() {
                   <label className="text-sm font-medium">
                     {t("Limite de taille par fichier", "File size limit")}
                   </label>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
                     {t("Taille maximale autorisée par fichier", "Maximum allowed file size")}
                   </p>
                   <p className="text-lg font-semibold mt-2">100 MB</p>
@@ -198,7 +198,7 @@ export default function AdminFilesPage() {
                   <label className="text-sm font-medium">
                     {t("Limite de stockage total", "Total storage limit")}
                   </label>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
                     {t("Espace de stockage total disponible", "Total available storage space")}
                   </p>
                   <p className="text-lg font-semibold mt-2">10 GB</p>
@@ -215,19 +215,19 @@ export default function AdminFilesPage() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-sm">{t("Images", "Images")}</span>
-                    <span className="text-xs text-muted-foreground">JPG, PNG, GIF</span>
+                    <span className="text-xs text-[hsl(var(--muted-foreground))]">JPG, PNG, GIF</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm">{t("Documents", "Documents")}</span>
-                    <span className="text-xs text-muted-foreground">PDF, DOC, DOCX</span>
+                    <span className="text-xs text-[hsl(var(--muted-foreground))]">PDF, DOC, DOCX</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm">{t("Vidéos", "Videos")}</span>
-                    <span className="text-xs text-muted-foreground">MP4, AVI, MOV</span>
+                    <span className="text-xs text-[hsl(var(--muted-foreground))]">MP4, AVI, MOV</span>
                   </div>
                   <div className="flex items-center justify-between">
                     <span className="text-sm">{t("Audio", "Audio")}</span>
-                    <span className="text-xs text-muted-foreground">MP3, WAV, OGG</span>
+                    <span className="text-xs text-[hsl(var(--muted-foreground))]">MP3, WAV, OGG</span>
                   </div>
                 </div>
               </CardContent>
@@ -243,20 +243,20 @@ export default function AdminFilesPage() {
                   <label className="text-sm font-medium">
                     {t("Analyse antivirus", "Virus scanning")}
                   </label>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
                     {t("Tous les fichiers sont analysés automatiquement", "All files are automatically scanned")}
                   </p>
-                  <p className="text-sm text-green-600 mt-2">✓ {t("Activé", "Enabled")}</p>
+                  <p className="text-sm text-[hsl(var(--success))] mt-2">✓ {t("Activé", "Enabled")}</p>
                 </div>
                 
                 <div>
                   <label className="text-sm font-medium">
                     {t("Chiffrement", "Encryption")}
                   </label>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
                     {t("Les fichiers sont chiffrés au repos", "Files are encrypted at rest")}
                   </p>
-                  <p className="text-sm text-green-600 mt-2">✓ {t("Activé", "Enabled")}</p>
+                  <p className="text-sm text-[hsl(var(--success))] mt-2">✓ {t("Activé", "Enabled")}</p>
                 </div>
               </CardContent>
             </Card>
@@ -271,17 +271,17 @@ export default function AdminFilesPage() {
                   <label className="text-sm font-medium">
                     {t("Sauvegarde automatique", "Automatic backup")}
                   </label>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
                     {t("Sauvegarde quotidienne vers le cloud", "Daily backup to cloud storage")}
                   </p>
-                  <p className="text-sm text-green-600 mt-2">✓ {t("Activé", "Enabled")}</p>
+                  <p className="text-sm text-[hsl(var(--success))] mt-2">✓ {t("Activé", "Enabled")}</p>
                 </div>
                 
                 <div>
                   <label className="text-sm font-medium">
                     {t("Rétention", "Retention")}
                   </label>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
                     {t("Durée de conservation des sauvegardes", "Backup retention period")}
                   </p>
                   <p className="text-lg font-semibold mt-2">30 {t("jours", "days")}</p>

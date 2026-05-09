@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useLanguage } from "@/components/language-provider"
-import { useTheme } from "@/components/theme-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
+import { useTheme } from "@/components/shared/providers/theme-provider"
 import {
   ArrowLeft,
   Search,
@@ -106,7 +106,7 @@ export default function ContentHistoryPage() {
           type: "application/pdf",
           size: 5242880,
           level: "C1",
-          subscription: "Pro+",
+          subscription: "Pro",
           category: "TCF/TEF",
           uploadDate: "2024-01-08T09:15:00Z",
           status: "draft",
@@ -170,7 +170,7 @@ export default function ContentHistoryPage() {
         return theme === "light"
           ? "bg-orange-100 text-orange-800 border-orange-200"
           : "bg-orange-500/10 text-orange-400 border-orange-500/20"
-      case "Pro+":
+      case "Pro":
         return theme === "light"
           ? "bg-purple-100 text-purple-800 border-purple-200"
           : "bg-purple-500/10 text-purple-400 border-purple-500/20"
@@ -271,7 +271,7 @@ export default function ContentHistoryPage() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               <div className="relative">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                 <Input
                   placeholder={t("Rechercher...", "Search...")}
                   value={searchTerm}
@@ -311,7 +311,7 @@ export default function ContentHistoryPage() {
                   <SelectItem value="Gratuit">Gratuit</SelectItem>
                   <SelectItem value="Essentiel">Essentiel</SelectItem>
                   <SelectItem value="Premium">Premium</SelectItem>
-                  <SelectItem value="Pro+">Pro+</SelectItem>
+                  <SelectItem value="Pro">Pro</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -379,7 +379,7 @@ export default function ContentHistoryPage() {
                           theme === "light" ? "bg-gray-100" : "bg-gray-700",
                         )}
                       >
-                        <FileIcon className="w-6 h-6 text-gray-500" />
+                        <FileIcon className="w-6 h-6 text-[hsl(var(--foreground))]0" />
                       </div>
 
                       <div className="flex-1 min-w-0">
@@ -448,7 +448,7 @@ export default function ContentHistoryPage() {
                         variant="ghost"
                         size="sm"
                         onClick={() => handleDelete(file.id)}
-                        className="text-red-500 hover:text-red-600 hover:bg-red-50"
+                        className="text-red-500 hover:text-[hsl(var(--destructive))] hover:bg-red-50"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>

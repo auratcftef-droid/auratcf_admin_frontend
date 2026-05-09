@@ -63,10 +63,10 @@ const Gallery4 = ({
                                 {tag}
                             </span>
                         )}
-                        <h2 className="text-[clamp(1.75rem,3vw,2.25rem)] font-bold leading-[1.2] tracking-[-0.01em] text-gray-900 dark:text-white">
+                        <h2 className="text-[clamp(1.75rem,3vw,2.25rem)] font-bold leading-[1.2] tracking-[-0.01em] text-[hsl(var(--foreground))] dark:text-white">
                             {title}
                         </h2>
-                        <p className="max-w-2xl text-lg text-gray-500 dark:text-gray-400 leading-relaxed">{description}</p>
+                        <p className="max-w-2xl text-lg text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] leading-relaxed">{description}</p>
                     </div>
                     <div className="hidden shrink-0 gap-2 md:flex">
                         <Button
@@ -125,7 +125,7 @@ const Gallery4 = ({
                                             <div className="mb-2 pt-4 text-3xl font-bold md:mb-3 md:pt-4 lg:pt-4">
                                                 {item.title}
                                             </div>
-                                            <div className="mb-4 text-base text-gray-200 line-clamp-3 md:mb-6 lg:mb-6">
+                                            <div className="mb-4 text-base text-[hsl(var(--muted-foreground))] line-clamp-3 md:mb-6 lg:mb-6">
                                                 {item.description}
                                             </div>
                                         </div>

@@ -6,7 +6,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 import {
@@ -200,7 +200,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
         level: post.level || 'B1',
         subscription: post.targetTier === 'FREE' ? 'Gratuit' :
                      post.targetTier === 'ESSENTIAL' ? 'Essentiel' :
-                     post.targetTier === 'PREMIUM' ? 'Premium' : 'Pro+',
+                     post.targetTier === 'PREMIUM' ? 'Premium' : 'Pro',
         category: post.category || 'Général',
         uploadDate: post.createdAt || new Date().toISOString(),
         createdAt: post.createdAt,
@@ -238,7 +238,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
         level: content.level || 'B1',
         subscription: content.targetTier === 'FREE' ? 'Gratuit' :
                      content.targetTier === 'ESSENTIAL' ? 'Essentiel' :
-                     content.targetTier === 'PREMIUM' ? 'Premium' : 'Pro+',
+                     content.targetTier === 'PREMIUM' ? 'Premium' : 'Pro',
         category: content.category || 'Contenu Manager',
         uploadDate: content.createdAt || new Date().toISOString(),
         createdAt: content.createdAt,
@@ -331,7 +331,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
         return "bg-blue-500/10 text-blue-400 border-blue-500/20"
       case "Premium":
         return "bg-orange-500/10 text-orange-400 border-orange-500/20"
-      case "Pro+":
+      case "Pro":
         return "bg-purple-500/10 text-purple-400 border-purple-500/20"
       default:
         return "bg-gray-500/10 text-gray-400 border-gray-500/20"
@@ -444,10 +444,10 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
   // Loading state
   if (loading || !currentManager) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-[hsl(var(--background))] flex items-center justify-center">
         <div className="flex flex-col items-center space-y-4">
           <RefreshCw className="w-8 h-8 animate-spin text-blue-500" />
-          <div className="text-foreground">Loading feed data...</div>
+          <div className="text-[hsl(var(--foreground))]">Loading feed data...</div>
         </div>
       </div>
     )
@@ -456,16 +456,16 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
   // Error state
   if (error && feedItems.length === 0) {
     return (
-      <div className="min-h-screen p-6 bg-background">
+      <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
         <div className="max-w-4xl mx-auto">
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-12 text-center">
               <div className="w-16 h-16 mx-auto mb-4 bg-red-500/10 rounded-full flex items-center justify-center">
                 <AlertCircle className="w-8 h-8 text-red-500" />
               </div>
-              <h2 className="text-2xl font-bold mb-2 text-foreground">Error Loading Feed</h2>
-              <p className="text-muted-foreground mb-4">{error}</p>
-              <Button onClick={handleRefresh} className="bg-blue-600 hover:bg-blue-700 text-white">
+              <h2 className="text-2xl font-bold mb-2 text-[hsl(var(--foreground))]">Error Loading Feed</h2>
+              <p className="text-[hsl(var(--muted-foreground))] mb-4">{error}</p>
+              <Button onClick={handleRefresh} className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
                 <RefreshCw className="w-4 h-4 mr-2" />
                 Try Again
               </Button>
@@ -481,15 +481,15 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
     const RoleIcon = roleInfo.icon
 
     return (
-      <div className="min-h-screen p-6 bg-background">
+      <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
         <div className="max-w-4xl mx-auto">
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-12 text-center">
               <div className="w-16 h-16 mx-auto mb-4 bg-red-500/10 rounded-full flex items-center justify-center">
                 <Rss className="w-8 h-8 text-red-500" />
               </div>
-              <h2 className="text-2xl font-bold mb-2 text-foreground">{t("Accès restreint", "Access Restricted")}</h2>
-              <p className="text-muted-foreground mb-4">
+              <h2 className="text-2xl font-bold mb-2 text-[hsl(var(--foreground))]">{t("Accès restreint", "Access Restricted")}</h2>
+              <p className="text-[hsl(var(--muted-foreground))] mb-4">
                 {t(
                   "Votre rôle ne vous permet pas d'accéder au feed personnel.",
                   "Your role does not allow access to personal feed.",
@@ -516,7 +516,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
         {/* Modern Header */}
         <div className="relative">
           <div className="absolute inset-0 bg-gradient-to-r from-blue-600/10 via-purple-600/10 to-pink-600/10 rounded-3xl blur-3xl"></div>
-          <div className="relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 rounded-2xl p-8">
+          <div className="relative bg-[hsl(var(--background))]/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 rounded-2xl p-8">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-6">
                 <div className="relative">
@@ -524,7 +524,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
                     <Rss className="w-8 h-8 text-white" />
                   </div>
                   <div className="absolute -top-1 -right-1 w-6 h-6 bg-green-500 rounded-full flex items-center justify-center">
-                    <div className="w-2 h-2 bg-white rounded-full animate-pulse"></div>
+                    <div className="w-2 h-2 bg-[hsl(var(--background))] rounded-full animate-pulse"></div>
                   </div>
                 </div>
                 <div>
@@ -557,7 +557,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
                   onClick={handleRefresh} 
                   disabled={refreshing}
                   variant="outline"
-                  className="border-slate-200 dark:border-slate-700 bg-white/50 dark:bg-slate-800/50 backdrop-blur-sm hover:bg-white dark:hover:bg-slate-800"
+                  className="border-slate-200 dark:border-slate-700 bg-[hsl(var(--background))]/50 dark:bg-slate-800/50 backdrop-blur-sm hover:bg-[hsl(var(--background))] dark:hover:bg-slate-800"
                 >
                   <RefreshCw className={cn("w-4 h-4 mr-2", refreshing && "animate-spin")} />
                   {t("Actualiser", "Refresh")}
@@ -585,7 +585,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
         <div className="grid grid-cols-1 md:grid-cols-5 gap-6">
           <div className="group relative">
             <div className="absolute inset-0 bg-gradient-to-r from-blue-500/20 to-cyan-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <Card className="relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-blue-300/50 dark:hover:border-blue-600/50 transition-all duration-300 hover:shadow-xl">
+            <Card className="relative bg-[hsl(var(--background))]/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-blue-300/50 dark:hover:border-blue-600/50 transition-all duration-300 hover:shadow-xl">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <div className="w-14 h-14 bg-gradient-to-br from-blue-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg">
@@ -605,7 +605,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
 
           <div className="group relative">
             <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/20 to-green-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <Card className="relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-emerald-300/50 dark:hover:border-emerald-600/50 transition-all duration-300 hover:shadow-xl">
+            <Card className="relative bg-[hsl(var(--background))]/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-emerald-300/50 dark:hover:border-emerald-600/50 transition-all duration-300 hover:shadow-xl">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <div className="w-14 h-14 bg-gradient-to-br from-emerald-500 to-green-500 rounded-xl flex items-center justify-center shadow-lg">
@@ -622,7 +622,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
 
           <div className="group relative">
             <div className="absolute inset-0 bg-gradient-to-r from-red-500/20 to-pink-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <Card className="relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-red-300/50 dark:hover:border-red-600/50 transition-all duration-300 hover:shadow-xl">
+            <Card className="relative bg-[hsl(var(--background))]/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-red-300/50 dark:hover:border-red-600/50 transition-all duration-300 hover:shadow-xl">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <div className="w-14 h-14 bg-gradient-to-br from-red-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg">
@@ -639,7 +639,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
 
           <div className="group relative">
             <div className="absolute inset-0 bg-gradient-to-r from-yellow-500/20 to-orange-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <Card className="relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-yellow-300/50 dark:hover:border-yellow-600/50 transition-all duration-300 hover:shadow-xl">
+            <Card className="relative bg-[hsl(var(--background))]/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-yellow-300/50 dark:hover:border-yellow-600/50 transition-all duration-300 hover:shadow-xl">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <div className="w-14 h-14 bg-gradient-to-br from-yellow-500 to-orange-500 rounded-xl flex items-center justify-center shadow-lg">
@@ -656,7 +656,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
 
           <div className="group relative">
             <div className="absolute inset-0 bg-gradient-to-r from-purple-500/20 to-indigo-500/20 rounded-2xl blur opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <Card className="relative bg-white/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-purple-300/50 dark:hover:border-purple-600/50 transition-all duration-300 hover:shadow-xl">
+            <Card className="relative bg-[hsl(var(--background))]/80 dark:bg-slate-800/80 backdrop-blur-xl border border-white/20 dark:border-slate-700/50 hover:border-purple-300/50 dark:hover:border-purple-600/50 transition-all duration-300 hover:shadow-xl">
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-indigo-500 rounded-xl flex items-center justify-center shadow-lg">
@@ -675,7 +675,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
         {/* Modern Filters */}
         <div className="relative">
           <div className="absolute inset-0 bg-gradient-to-r from-slate-100/50 via-blue-50/50 to-indigo-100/50 dark:from-slate-800/50 dark:via-slate-700/50 dark:to-slate-800/50 rounded-2xl blur"></div>
-          <Card className="relative bg-white/90 dark:bg-slate-800/90 backdrop-blur-xl border border-white/30 dark:border-slate-700/30">
+          <Card className="relative bg-[hsl(var(--background))]/90 dark:bg-slate-800/90 backdrop-blur-xl border border-white/30 dark:border-slate-700/30">
             <CardContent className="p-6">
               <div className="flex flex-col lg:flex-row gap-6">
                 <div className="flex-1">
@@ -685,16 +685,16 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
                       placeholder={t("Rechercher dans votre contenu...", "Search your content...")}
                       value={searchQuery}
                       onChange={(e) => setSearchQuery(e.target.value)}
-                      className="pl-12 h-12 bg-white/80 dark:bg-slate-700/80 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/50 transition-all duration-200"
+                      className="pl-12 h-12 bg-[hsl(var(--background))]/80 dark:bg-slate-700/80 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 rounded-xl focus:ring-2 focus:ring-[hsl(var(--primary))]/20 focus:border-[hsl(var(--primary))]/50 transition-all duration-200"
                     />
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Select value={sortBy} onValueChange={setSortBy}>
-                    <SelectTrigger className="w-44 h-12 bg-white/80 dark:bg-slate-700/80 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500/50 transition-all duration-200">
+                    <SelectTrigger className="w-44 h-12 bg-[hsl(var(--background))]/80 dark:bg-slate-700/80 border-slate-200 dark:border-slate-600 text-slate-900 dark:text-white rounded-xl focus:ring-2 focus:ring-[hsl(var(--primary))]/20 focus:border-[hsl(var(--primary))]/50 transition-all duration-200">
                       <SelectValue />
                     </SelectTrigger>
-                    <SelectContent className="bg-white/95 dark:bg-slate-800/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl">
+                    <SelectContent className="bg-[hsl(var(--background))]/95 dark:bg-slate-800/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 rounded-xl shadow-xl">
                       <SelectItem value="recent" className="text-slate-900 dark:text-white hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg">
                         {t("Plus récent", "Most Recent")}
                       </SelectItem>
@@ -710,92 +710,92 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
                     </SelectContent>
                   </Select>
                 <Select value={filterLevel} onValueChange={setFilterLevel}>
-                  <SelectTrigger className="w-32 bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="w-32 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                    <SelectItem value="all" className="text-foreground hover:bg-muted">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                    <SelectItem value="all" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Tous niveaux", "All Levels")}
                     </SelectItem>
-                    <SelectItem value="A1" className="text-foreground hover:bg-muted">
+                    <SelectItem value="A1" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       A1
                     </SelectItem>
-                    <SelectItem value="A2" className="text-foreground hover:bg-muted">
+                    <SelectItem value="A2" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       A2
                     </SelectItem>
-                    <SelectItem value="B1" className="text-foreground hover:bg-muted">
+                    <SelectItem value="B1" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       B1
                     </SelectItem>
-                    <SelectItem value="B2" className="text-foreground hover:bg-muted">
+                    <SelectItem value="B2" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       B2
                     </SelectItem>
-                    <SelectItem value="C1" className="text-foreground hover:bg-muted">
+                    <SelectItem value="C1" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       C1
                     </SelectItem>
-                    <SelectItem value="C2" className="text-foreground hover:bg-muted">
+                    <SelectItem value="C2" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       C2
                     </SelectItem>
                   </SelectContent>
                 </Select>
                 <Select value={filterSubscription} onValueChange={setFilterSubscription}>
-                  <SelectTrigger className="w-36 bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="w-36 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                    <SelectItem value="all" className="text-foreground hover:bg-muted">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                    <SelectItem value="all" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Tous plans", "All Plans")}
                     </SelectItem>
-                    <SelectItem value="Gratuit" className="text-foreground hover:bg-muted">
+                    <SelectItem value="Gratuit" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       Gratuit
                     </SelectItem>
-                    <SelectItem value="Essentiel" className="text-foreground hover:bg-muted">
+                    <SelectItem value="Essentiel" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       Essentiel
                     </SelectItem>
-                    <SelectItem value="Premium" className="text-foreground hover:bg-muted">
+                    <SelectItem value="Premium" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       Premium
                     </SelectItem>
-                    <SelectItem value="Pro+" className="text-foreground hover:bg-muted">
-                      Pro+
+                    <SelectItem value="Pro" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
+                      Pro
                     </SelectItem>
                   </SelectContent>
                 </Select>
                 <Select value={filterContentType} onValueChange={setFilterContentType}>
-                  <SelectTrigger className="w-32 bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="w-32 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                    <SelectItem value="all" className="text-foreground hover:bg-muted">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                    <SelectItem value="all" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Tous types", "All Types")}
                     </SelectItem>
-                    <SelectItem value="post" className="text-foreground hover:bg-muted">
+                    <SelectItem value="post" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Post", "Post")}
                     </SelectItem>
-                    <SelectItem value="course" className="text-foreground hover:bg-muted">
+                    <SelectItem value="course" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Cours", "Course")}
                     </SelectItem>
-                    <SelectItem value="test" className="text-foreground hover:bg-muted">
+                    <SelectItem value="test" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Test", "Test")}
                     </SelectItem>
-                    <SelectItem value="video" className="text-foreground hover:bg-muted">
+                    <SelectItem value="video" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Vidéo", "Video")}
                     </SelectItem>
-                    <SelectItem value="document" className="text-foreground hover:bg-muted">
+                    <SelectItem value="document" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Document", "Document")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
                 <Select value={filterSource} onValueChange={setFilterSource}>
-                  <SelectTrigger className="w-36 bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="w-36 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                    <SelectItem value="all" className="text-foreground hover:bg-muted">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                    <SelectItem value="all" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Toutes sources", "All Sources")}
                     </SelectItem>
-                    <SelectItem value="posts" className="text-foreground hover:bg-muted">
+                    <SelectItem value="posts" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Posts Publics", "Public Posts")}
                     </SelectItem>
-                    <SelectItem value="content" className="text-foreground hover:bg-muted">
+                    <SelectItem value="content" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                       {t("Contenu Manager", "Manager Content")}
                     </SelectItem>
                   </SelectContent>
@@ -808,19 +808,19 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
         {/* Feed Items */}
         <div className="space-y-4">
           {filteredAndSortedItems.length === 0 ? (
-            <Card className="bg-card border-gray-200 dark:border-gray-700">
+            <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
               <CardContent className="p-12 text-center">
-                <Rss className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                <h3 className="text-xl font-semibold mb-2 text-foreground">
+                <Rss className="w-16 h-16 mx-auto mb-4 text-[hsl(var(--muted-foreground))]" />
+                <h3 className="text-xl font-semibold mb-2 text-[hsl(var(--foreground))]">
                   {t("Aucun contenu trouvé", "No Content Found")}
                 </h3>
-                <p className="text-muted-foreground mb-6">
+                <p className="text-[hsl(var(--muted-foreground))] mb-6">
                   {t(
                     "Commencez à créer des posts pour voir votre feed personnel",
                     "Start creating posts to see your personal feed",
                   )}
                 </p>
-                <Button onClick={handleCreateNew} className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Button onClick={handleCreateNew} className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
                   <Plus className="w-4 h-4 mr-2" />
                   {t("Créer votre premier post", "Create Your First Post")}
                 </Button>
@@ -834,19 +834,19 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
               return (
                 <Card
                   key={item.id}
-                  className="bg-card border-gray-200 dark:border-gray-700 hover:border-muted-foreground/20 transition-colors"
+                  className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] hover:border-muted-foreground/20 transition-colors"
                 >
                   <CardContent className="p-6">
                     <div className="flex items-start space-x-4">
-                      <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center flex-shrink-0">
-                        <ContentIcon className="w-8 h-8 text-muted-foreground" />
+                      <div className="w-16 h-16 bg-[hsl(var(--muted))] rounded-lg flex items-center justify-center flex-shrink-0">
+                        <ContentIcon className="w-8 h-8 text-[hsl(var(--muted-foreground))]" />
                       </div>
 
                       <div className="flex-1 min-w-0">
                         <div className="flex items-start justify-between mb-2">
                           <div className="flex-1">
-                            <h3 className="text-lg font-semibold text-foreground mb-1 line-clamp-1">{item.title}</h3>
-                            <p className="text-sm text-foreground mb-3 line-clamp-2">{item.description}</p>
+                            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-1 line-clamp-1">{item.title}</h3>
+                            <p className="text-sm text-[hsl(var(--foreground))] mb-3 line-clamp-2">{item.description}</p>
                           </div>
                           <div className="flex items-center space-x-2 ml-4">
                             <Button
@@ -869,7 +869,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
                         </div>
 
                         <div className="flex items-center space-x-3 mb-4">
-                          <Badge variant="outline" className="text-xs text-foreground">
+                          <Badge variant="outline" className="text-xs text-[hsl(var(--foreground))]">
                             {item.level}
                           </Badge>
                           <Badge
@@ -898,17 +898,17 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
                             {item.source === 'posts' ? t("Post Public", "Public Post") : t("Contenu Manager", "Manager Content")}
                           </Badge>
                           {item.author && (
-                            <span className="text-xs text-muted-foreground">
+                            <span className="text-xs text-[hsl(var(--muted-foreground))]">
                               par {item.author.firstName} {item.author.lastName}
                             </span>
                           )}
-                          <span className="text-xs text-muted-foreground">
+                          <span className="text-xs text-[hsl(var(--muted-foreground))]">
                             {new Date(item.uploadDate || item.createdAt || Date.now()).toLocaleDateString()}
                           </span>
                         </div>
 
                         <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-6 text-sm text-muted-foreground">
+                          <div className="flex items-center space-x-6 text-sm text-[hsl(var(--muted-foreground))]">
                             <div className="flex items-center space-x-1">
                               <Eye className="w-4 h-4" />
                               <span>{item.views}</span>
@@ -937,7 +937,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
                             <Button
                               variant="outline"
                               size="sm"
-                              className="border-gray-200 dark:border-gray-700 bg-transparent text-foreground"
+                              className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent text-[hsl(var(--foreground))]"
                             >
                               <BarChart3 className="w-4 h-4 mr-2" />
                               {t("Stats", "Stats")}
@@ -945,7 +945,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
                             <Button
                               variant="outline"
                               size="sm"
-                              className="border-gray-200 dark:border-gray-700 bg-transparent text-foreground"
+                              className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent text-[hsl(var(--foreground))]"
                             >
                               <Share2 className="w-4 h-4 mr-2" />
                               {t("Partager", "Share")}
@@ -963,17 +963,17 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
 
         {/* Quick Actions */}
         {filteredAndSortedItems.length > 0 && (
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-6">
-              <h3 className="text-lg font-semibold text-foreground mb-4">{t("Actions rapides", "Quick Actions")}</h3>
+              <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-4">{t("Actions rapides", "Quick Actions")}</h3>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <Button onClick={handleCreateNew} className="bg-blue-600 hover:bg-blue-700 text-white justify-start">
+                <Button onClick={handleCreateNew} className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white justify-start">
                   <Plus className="w-4 h-4 mr-2" />
                   {t("Créer nouveau post", "Create New Post")}
                 </Button>
                 <Button
                   variant="outline"
-                  className="border-gray-200 dark:border-gray-700 bg-transparent justify-start text-foreground hover:bg-muted"
+                  className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent justify-start text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
                   onClick={() => router.push("/admin/analytics/stats")}
                 >
                   <BarChart3 className="w-4 h-4 mr-2" />
@@ -981,7 +981,7 @@ export default function AdminFeedPage({ role: propRole }: ManagerFeedPageProps =
                 </Button>
                 <Button
                   variant="outline"
-                  className="border-gray-200 dark:border-gray-700 bg-transparent justify-start text-foreground hover:bg-muted"
+                  className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent justify-start text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
                   onClick={() => router.push("/admin/analytics/audience")}
                 >
                   <Users className="w-4 h-4 mr-2" />

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
@@ -161,15 +161,15 @@ export default function AdminAudioSimulationPage() {
   }
 
   return (
-    <div className="min-h-screen p-6 bg-background">
+    <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">
+            <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">
               {t("Créateur de Simulation Audio", "Audio Simulation Builder")}
             </h1>
-            <p className="text-muted-foreground mt-1">
+            <p className="text-[hsl(var(--muted-foreground))] mt-1">
               {t(
                 "Créez des simulations de compréhension orale avec extraction AI",
                 "Create listening comprehension simulations with AI extraction",
@@ -309,14 +309,14 @@ export default function AdminAudioSimulationPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
-                  <Headphones className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                  <Headphones className="h-12 w-12 mx-auto text-[hsl(var(--muted-foreground))] mb-4" />
                   <Label htmlFor="audio-upload" className="cursor-pointer">
                     <div className="text-lg font-medium mb-2">
                       {audioFile
                         ? audioFile.name
                         : t("Cliquez pour télécharger un fichier audio", "Click to upload an audio file")}
                     </div>
-                    <div className="text-sm text-muted-foreground">
+                    <div className="text-sm text-[hsl(var(--muted-foreground))]">
                       {t("MP3, WAV, OGG - max 100MB", "MP3, WAV, OGG - max 100MB")}
                     </div>
                   </Label>
@@ -352,7 +352,7 @@ export default function AdminAudioSimulationPage() {
                           </span>
                         )}
                         {processingStatus === "complete" && (
-                          <span className="text-green-500 flex items-center gap-2">
+                          <span className="text-[hsl(var(--success))] flex items-center gap-2">
                             <CheckCircle className="h-4 w-4" />
                             {t("Extraction terminée!", "Extraction complete!")}
                           </span>
@@ -378,7 +378,7 @@ export default function AdminAudioSimulationPage() {
                       {t("Traitement IA Audio", "AI Audio Processing")}
                     </CardTitle>
                   </CardHeader>
-                  <CardContent className="text-sm space-y-1 text-muted-foreground">
+                  <CardContent className="text-sm space-y-1 text-[hsl(var(--muted-foreground))]">
                     <p>1. {t("Transcription automatique de l'audio", "Automatic audio transcription")}</p>
                     <p>2. {t("Analyse du contenu et du contexte", "Content and context analysis")}</p>
                     <p>3. {t("Génération de questions pertinentes", "Relevant question generation")}</p>
@@ -400,7 +400,7 @@ export default function AdminAudioSimulationPage() {
               </CardHeader>
               <CardContent>
                 {extractedQuestions.length === 0 ? (
-                  <div className="text-center py-8 text-muted-foreground">
+                  <div className="text-center py-8 text-[hsl(var(--muted-foreground))]">
                     <Headphones className="h-12 w-12 mx-auto mb-4 opacity-50" />
                     <p>{t("Aucune question extraite", "No questions extracted")}</p>
                     <p className="text-sm">
@@ -410,10 +410,10 @@ export default function AdminAudioSimulationPage() {
                 ) : (
                   <div className="space-y-4">
                     <div className="text-center py-4 bg-green-500/5 border border-green-500/20 rounded-lg">
-                      <p className="text-lg font-medium text-green-600">
+                      <p className="text-lg font-medium text-[hsl(var(--success))]">
                         {extractedQuestions.length} {t("questions générées", "questions generated")}
                       </p>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
                         {t("Prêt à sauvegarder", "Ready to save")}
                       </p>
                     </div>

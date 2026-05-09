@@ -15,7 +15,6 @@ interface Participant {
   hasHandRaised: boolean
   isHost: boolean
   role: "ADMIN" | "SENIOR_MANAGER" | "JUNIOR_MANAGER" | "STUDENT"
-  profilePicture?: string
 }
 
 interface ParticipantsPanelProps {
@@ -28,9 +27,9 @@ interface ParticipantsPanelProps {
   onLowerHand?: (participantId: string) => void
 }
 
-export function ParticipantsPanel({
-  onClose,
-  participants = [],
+export function ParticipantsPanel({ 
+  onClose, 
+  participants = [], 
   currentUserRole = "STUDENT",
   onMuteParticipant,
   onPinParticipant,
@@ -57,8 +56,8 @@ export function ParticipantsPanel({
       <div className="p-4 border-b border-border">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-          <Input
-            placeholder="Search participants..."
+          <Input 
+            placeholder="Search participants..." 
             className="pl-9"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
@@ -74,18 +73,18 @@ export function ParticipantsPanel({
                 key={participant.id}
                 className="flex items-center justify-between p-2 rounded-lg hover:bg-muted transition-colors group"
               >
-                <div className="flex items-center gap-3 flex-1 min-w-0">
-                  {participant.profilePicture ? (
-                    <img
-                      src={participant.profilePicture}
-                      alt={participant.name}
-                      className="w-8 h-8 rounded-full object-cover flex-shrink-0"
-                    />
-                  ) : (
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
-                      <span className="text-xs font-medium text-primary">{participant.name.charAt(0)}</span>
-                    </div>
-                  )}
+              <div className="flex items-center gap-3 flex-1 min-w-0">
+                {participant.profilePicture ? (
+                  <img 
+                    src={participant.profilePicture} 
+                    alt={participant.name}
+                    className="w-8 h-8 rounded-full object-cover flex-shrink-0"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <span className="text-xs font-medium text-primary">{participant.name.charAt(0)}</span>
+                  </div>
+                )}
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-medium text-foreground truncate">{participant.name}</span>
@@ -127,7 +126,7 @@ export function ParticipantsPanel({
                             Lower hand
                           </DropdownMenuItem>
                         )}
-                        <DropdownMenuItem
+                        <DropdownMenuItem 
                           className="text-destructive"
                           onClick={() => onRemoveParticipant?.(participant.id)}
                         >

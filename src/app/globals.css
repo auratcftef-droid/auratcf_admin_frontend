@@ -2,6 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Remove excessive hover effects but keep interactivity */
+* {
+  transition: none !important;
+}
+
+/* Remove only the annoying hover effects */
+*:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Keep proper cursors for interactive elements */
+button:hover, Button:hover, [class*="button"]:hover, [class*="Button"]:hover,
+a:hover, [role="button"]:hover, input:hover, textarea:hover, select:hover {
+  cursor: pointer !important;
+}
+
+/* Remove focus outlines for cleaner look */
+*:focus {
+  outline: none !important;
+}
+
+/* Remove specific annoying hover classes */
+.hover\:scale-110:hover {
+  transform: none !important;
+}
+
+.hover\:shadow-xl:hover {
+  box-shadow: none !important;
+}
+
+.group:hover .group-hover\:scale-110 {
+  transform: none !important;
+}
+
+.group:hover .group-hover\:opacity-100 {
+  opacity: inherit !important;
+}
+
 :root {
   --background: 0 0% 100%;
   --foreground: 222.2 84% 4.9%;
@@ -12,7 +51,8 @@
   --popover: 0 0% 100%;
   --popover-foreground: 222.2 84% 4.9%;
 
-  --primary: 221.2 83.2% 53.3%;
+  /* Aura brand blue (#0078C8) */
+  --primary: 204 100% 39%;
   --primary-foreground: 210 40% 98%;
 
   --secondary: 210 40% 96.1%;
@@ -29,40 +69,41 @@
 
   --border: 214.3 31.8% 91.4%;
   --input: 214.3 31.8% 91.4%;
-  --ring: 221.2 83.2% 53.3%;
+  --ring: 204 100% 39%;
 
   --radius: 0.5rem;
   --aura-green: #2ECC71;
 }
 
 .dark {
-  --background: 222.2 84% 4.9%;
-  --foreground: 210 40% 98%;
+  /* Neutral darks (reduce the "blue cast" while keeping brand accents) */
+  --background: 225 18% 7%;
+  --foreground: 210 20% 96%;
 
-  --card: 222.2 84% 4.9%;
-  --card-foreground: 210 40% 98%;
+  --card: 225 18% 9%;
+  --card-foreground: 210 20% 96%;
 
-  --popover: 222.2 84% 4.9%;
-  --popover-foreground: 210 40% 98%;
+  --popover: 225 18% 9%;
+  --popover-foreground: 210 20% 96%;
 
-  --primary: 217.2 91.2% 59.8%;
-  --primary-foreground: 222.2 47.4% 11.2%;
+  --primary: 204 100% 55%;
+  --primary-foreground: 225 18% 7%;
 
-  --secondary: 217.2 32.6% 17.5%;
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 225 14% 13%;
+  --secondary-foreground: 210 20% 96%;
 
-  --muted: 217.2 32.6% 17.5%;
-  --muted-foreground: 215 20.2% 65.1%;
+  --muted: 225 14% 13%;
+  --muted-foreground: 215 10% 68%;
 
-  --accent: 217.2 32.6% 17.5%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 225 14% 13%;
+  --accent-foreground: 210 20% 96%;
 
   --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
 
-  --border: 217.2 32.6% 17.5%;
-  --input: 217.2 32.6% 17.5%;
-  --ring: 224.3 76.3% 48%;
+  --border: 225 12% 18%;
+  --input: 225 12% 18%;
+  --ring: 204 100% 55%;
 }
 
 @layer base {
@@ -70,20 +111,20 @@
     @apply border-border;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground overflow-x-hidden;
   }
 }
 
 /* Zuyd Card Style Utilities */
 @layer components {
   .zuyd-card {
-    @apply bg-card rounded-lg border border-gray-100 shadow-zuyd-sm transition-all duration-300;
+    @apply bg-card rounded-lg border border-border shadow-zuyd-sm transition-all duration-300;
   }
   .zuyd-card:hover {
     @apply border-zuyd-blue/30 shadow-zuyd-hover -translate-y-1;
   }
   .zuyd-card-header {
-    @apply border-b border-gray-50 flex items-center justify-between;
+    @apply border-b border-border flex items-center justify-between;
     border-top: 4px solid var(--zuyd-color, #0078C8);
   }
 }

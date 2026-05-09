@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 import { ArrowLeft, History, User, Crown, Trash2, Edit, Save, X, Eye, EyeOff, RefreshCw, Loader2, Search, Plus } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { toast } from "@/hooks/use-toast"
+import { useToast } from "@/hooks/shared"
 
 interface Manager {
   id: string | number
@@ -37,7 +37,7 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
   const { t } = useLanguage()
   const { user, isAuthenticated, isAdmin } = useAuth()
   const router = useRouter()
-  const [query, setQuery] = useState("")
+    const [query, setQuery] = useState("")
   const [roleFilter, setRoleFilter] = useState<string>("all")
   const [managers, setManagers] = useState<Manager[]>([])
   const [editing, setEditing] = useState<Manager | null>(null)
@@ -289,7 +289,7 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
   }
 
   return (
-    <div className="min-h-screen p-6 bg-background">
+    <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -297,24 +297,24 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
             <Button 
               variant="ghost" 
               onClick={() => router.back()} 
-              className="text-muted-foreground hover:text-foreground"
+              className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               {t("Retour", "Back")}
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-foreground flex items-center">
+              <h1 className="text-2xl font-bold text-[hsl(var(--foreground))] flex items-center">
                 <History className="w-5 h-5 mr-2" /> 
                 {t("Historique des Managers", "Managers History")}
               </h1>
-              <p className="text-muted-foreground">
+              <p className="text-[hsl(var(--muted-foreground))]">
                 {t("Gérer tous les managers créés et leurs identifiants", "Manage all created managers and their credentials")}
               </p>
             </div>
           </div>
           <Button
             onClick={() => router.push("/admin/create-manager")}
-            className="bg-blue-600 hover:bg-blue-700 text-white"
+            className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white"
           >
             <Plus className="w-4 h-4 mr-2" />
             {t("Créer un Manager", "Create Manager")}
@@ -322,28 +322,28 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
         </div>
 
         {/* Filters */}
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardContent className="p-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label className="text-foreground">{t("Rechercher", "Search")}</Label>
+                <Label className="text-[hsl(var(--foreground))]">{t("Rechercher", "Search")}</Label>
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                   <Input
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder={t("Rechercher par nom ou email...", "Search by name or email...")}
-                    className="bg-white dark:bg-input border-gray-200 dark:border-gray-700 text-foreground pl-10"
+                    className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))] pl-10"
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-foreground">{t("Filtrer par rôle", "Filter by role")}</Label>
+                <Label className="text-[hsl(var(--foreground))]">{t("Filtrer par rôle", "Filter by role")}</Label>
                 <Select value={roleFilter} onValueChange={setRoleFilter}>
-                  <SelectTrigger className="bg-white dark:bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue placeholder={t("Tous les rôles", "All roles")} />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <SelectItem value="all">{t("Tous les managers", "All managers")}</SelectItem>
                     <SelectItem value="senior">{t("Senior Managers", "Senior Managers")}</SelectItem>
                     <SelectItem value="junior">{t("Junior Managers", "Junior Managers")}</SelectItem>
@@ -367,7 +367,7 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
         {loading ? (
           <div className="flex items-center justify-center py-20">
             <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-            <span className="ml-3 text-lg text-foreground">
+            <span className="ml-3 text-lg text-[hsl(var(--foreground))]">
               {t("Chargement des managers...", "Loading managers...")}
             </span>
           </div>
@@ -377,12 +377,12 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
               const badge = roleBadge(manager.role)
               const Icon = badge.Icon
               return (
-                <Card key={manager.id} className="bg-card border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+                <Card key={manager.id} className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] hover:shadow-lg transition-shadow">
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
-                        <CardTitle className="text-foreground text-lg">{manager.name}</CardTitle>
-                        <CardDescription className="text-muted-foreground mt-1">{manager.email}</CardDescription>
+                        <CardTitle className="text-[hsl(var(--foreground))] text-lg">{manager.name}</CardTitle>
+                        <CardDescription className="text-[hsl(var(--muted-foreground))] mt-1">{manager.email}</CardDescription>
                       </div>
                       <Badge variant="outline" className={badge.color}>
                         <Icon className="w-3 h-3 mr-1" /> 
@@ -391,16 +391,16 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-3">
-                    <div className="text-sm text-foreground/70">
+                    <div className="text-sm text-[hsl(var(--foreground))]/70">
                       <p><strong>{t("Téléphone", "Phone")}:</strong> {(manager.phone && manager.phone.trim()) ? manager.phone : t("Non renseigné", "Not provided")}</p>
                       <p><strong>{t("Date de création", "Created")}:</strong> {manager.joinDate}</p>
                       <p><strong>{t("Statut", "Status")}:</strong> {manager.status}</p>
                     </div>
-                    <div className="flex items-center space-x-2 pt-2 border-t border-gray-200 dark:border-gray-700">
+                    <div className="flex items-center space-x-2 pt-2 border-t border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                       <Button 
                         variant="outline" 
                         size="sm"
-                        className="flex-1 border-gray-200 dark:border-gray-700 bg-transparent" 
+                        className="flex-1 border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent" 
                         onClick={() => startEditing(manager)}
                       >
                         <Edit className="w-4 h-4 mr-1" /> 
@@ -425,8 +425,8 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
               )
             })}
             {filtered.length === 0 && (
-              <Card className="bg-card border-gray-200 dark:border-gray-700 col-span-full">
-                <CardContent className="p-8 text-center text-muted-foreground">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] col-span-full">
+                <CardContent className="p-8 text-center text-[hsl(var(--muted-foreground))]">
                   {t("Aucun manager trouvé", "No managers found")}
                 </CardContent>
               </Card>
@@ -437,12 +437,12 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
 
       {/* Edit Dialog */}
       <Dialog open={!!editing} onOpenChange={(open) => !open && cancelEditing()}>
-        <DialogContent className="bg-card border-gray-200 dark:border-gray-700 max-w-2xl">
+        <DialogContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] max-w-2xl">
           <DialogHeader>
-            <DialogTitle className="text-foreground">
+            <DialogTitle className="text-[hsl(var(--foreground))]">
               {t("Modifier les identifiants", "Edit Credentials")}
             </DialogTitle>
-            <DialogDescription className="text-foreground/70">
+            <DialogDescription className="text-[hsl(var(--foreground))]/70">
               {t("Modifiez les informations du manager", "Edit manager information")}
             </DialogDescription>
           </DialogHeader>
@@ -450,50 +450,50 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Prénom", "First Name")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Prénom", "First Name")}</Label>
                   <Input
-                    className="bg-white dark:bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     value={editing.firstName || ""}
                     onChange={(e) => setEditing({ ...editing, firstName: e.target.value })}
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Nom", "Last Name")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Nom", "Last Name")}</Label>
                   <Input
-                    className="bg-white dark:bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     value={editing.lastName || ""}
                     onChange={(e) => setEditing({ ...editing, lastName: e.target.value })}
                   />
                 </div>
               </div>
               <div className="space-y-2">
-                <Label className="text-foreground">Email</Label>
+                <Label className="text-[hsl(var(--foreground))]">Email</Label>
                 <Input
-                  className="bg-white dark:bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   value={editing.email || ""}
                   onChange={(e) => setEditing({ ...editing, email: e.target.value })}
                   type="email"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-foreground">{t("Numéro de téléphone", "Phone Number")}</Label>
+                <Label className="text-[hsl(var(--foreground))]">{t("Numéro de téléphone", "Phone Number")}</Label>
                 <Input
-                  className="bg-white dark:bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   value={editing.phone || ""}
                   onChange={(e) => setEditing({ ...editing, phone: e.target.value })}
                   type="tel"
                 />
               </div>
               <div className="space-y-2">
-                <Label className="text-foreground">
+                <Label className="text-[hsl(var(--foreground))]">
                   {t("Nouveau mot de passe", "New Password")} 
-                  <span className="text-xs text-muted-foreground ml-2">
+                  <span className="text-xs text-[hsl(var(--muted-foreground))] ml-2">
                     {t("(laisser vide pour ne pas changer)", "(leave empty to keep unchanged)")}
                   </span>
                 </Label>
                 <div className="flex items-center space-x-2">
                   <Input
-                    className="bg-white dark:bg-input border-gray-200 dark:border-gray-700 text-foreground flex-1"
+                    className="bg-[hsl(var(--background))] dark:bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))] flex-1"
                     type={showPassword ? "text" : "password"}
                     value={editingPassword}
                     onChange={(e) => setEditingPassword(e.target.value)}
@@ -502,7 +502,7 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
                   <Button 
                     variant="outline" 
                     size="sm"
-                    className="border-gray-200 dark:border-gray-700 bg-transparent" 
+                    className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent" 
                     onClick={() => setShowPassword(!showPassword)}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -510,7 +510,7 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
                   <Button 
                     variant="outline" 
                     size="sm"
-                    className="border-gray-200 dark:border-gray-700 bg-transparent" 
+                    className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent" 
                     onClick={generateStrongPassword}
                   >
                     <RefreshCw className="w-4 h-4" />
@@ -522,11 +522,11 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
                   </p>
                 )}
               </div>
-              <div className="flex items-center justify-between pt-4 border-t border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between pt-4 border-t border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <Button 
                   variant="outline" 
                   onClick={cancelEditing}
-                  className="border-gray-200 dark:border-gray-700 bg-transparent"
+                  className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent"
                 >
                   <X className="w-4 h-4 mr-1" /> 
                   {t("Annuler", "Cancel")}
@@ -534,7 +534,7 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
                 <Button 
                   onClick={saveManager}
                   disabled={isSaving || !editing.firstName || !editing.lastName || !editing.email || (editingPassword.length > 0 && editingPassword.length < 8)}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white"
                 >
                   {isSaving ? (
                     <>

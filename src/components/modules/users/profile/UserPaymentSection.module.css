@@ -1,0 +1,246 @@
+.subscriptionSection {
+  margin-bottom: 24px;
+}
+
+.sectionTitle {
+  font-size: 16px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  margin: 0 0 16px 0;
+}
+
+.subscriptionCard {
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  padding: 16px;
+  background: hsl(var(--muted) / 0.2);
+}
+
+.subscriptionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.planInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.planName {
+  font-size: 18px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  margin: 0;
+}
+
+.statusBadge {
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.statusBadge.active {
+  background: hsl(142, 71%, 45% / 0.1);
+  color: hsl(142, 71%, 45%);
+}
+
+.statusBadge.expired {
+  background: hsl(0, 84%, 60% / 0.1);
+  color: hsl(0, 84%, 60%);
+}
+
+.statusBadge.cancelled {
+  background: hsl(var(--muted) / 0.3);
+  color: hsl(var(--muted-foreground));
+}
+
+.planPricing {
+  text-align: right;
+}
+
+.amount {
+  font-size: 20px;
+  font-weight: 700;
+  color: hsl(var(--foreground));
+}
+
+.billingInfo {
+  border-top: 1px solid hsl(var(--border));
+  padding-top: 12px;
+}
+
+.billingItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: hsl(var(--muted-foreground));
+}
+
+.billingLabel {
+  color: hsl(var(--muted-foreground));
+}
+
+.paymentStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: hsl(var(--muted) / 0.2);
+}
+
+.statIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--primary));
+}
+
+.statInfo {
+  flex: 1;
+}
+
+.statValue {
+  font-size: 18px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  margin: 0 0 2px 0;
+  line-height: 1;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+  margin: 0;
+  line-height: 1.2;
+}
+
+.transactionsSection {
+  border-top: 1px solid hsl(var(--border));
+  padding-top: 16px;
+}
+
+.transactionList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.transactionItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 12px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 6px;
+  background: hsl(var(--card));
+}
+
+.transactionInfo {
+  flex: 1;
+  min-width: 0;
+}
+
+.transactionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.transactionDescription {
+  font-size: 14px;
+  font-weight: 500;
+  color: hsl(var(--foreground));
+  flex: 1;
+}
+
+.paymentStatus {
+  font-size: 11px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.paymentStatus.completed {
+  background: hsl(142, 71%, 45% / 0.1);
+  color: hsl(142, 71%, 45%);
+}
+
+.paymentStatus.pending {
+  background: hsl(45, 93%, 47% / 0.1);
+  color: hsl(45, 93%, 47%);
+}
+
+.paymentStatus.failed {
+  background: hsl(0, 84%, 60% / 0.1);
+  color: hsl(0, 84%, 60%);
+}
+
+.transactionMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  color: hsl(var(--muted-foreground));
+}
+
+.transactionDate,
+.paymentMethod,
+.invoiceId {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.transactionAmount {
+  text-align: right;
+  margin-left: 12px;
+}
+
+.transactionAmount .amount {
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+@media (max-width: 768px) {
+  .paymentStats {
+    grid-template-columns: 1fr;
+  }
+  
+  .subscriptionHeader {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  
+  .planPricing {
+    text-align: left;
+  }
+  
+  .transactionItem {
+    flex-direction: column;
+    gap: 8px;
+  }
+  
+  .transactionAmount {
+    margin-left: 0;
+    text-align: left;
+  }
+}

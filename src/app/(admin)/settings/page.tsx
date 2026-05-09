@@ -24,7 +24,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Switch } from "@/components/ui/switch"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 import Link from "next/link"
@@ -213,18 +213,18 @@ export default function AdminSettingsPage() {
   ]
 
   return (
-    <div className="p-6 space-y-6 bg-background text-foreground min-h-screen">
+    <div className="p-6 space-y-6 bg-[hsl(var(--background))] text-[hsl(var(--foreground))] min-h-screen">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">
+          <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">
             {t("Paramètres d'administration", "Administration Settings")}
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-[hsl(var(--muted-foreground))] mt-1">
             {t("Configurez les paramètres de la plateforme", "Configure platform settings")}
           </p>
         </div>
-        <Button onClick={handleSave} disabled={isSaving} className="bg-green-600 hover:bg-green-700">
+        <Button onClick={handleSave} disabled={isSaving} className="bg-[hsl(var(--success))] hover:bg-green-700">
           {isSaving ? (
             <>
               <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
@@ -242,13 +242,13 @@ export default function AdminSettingsPage() {
       {/* Error Message */}
       {error && (
         <div className="p-4 bg-red-50 border border-red-200 rounded-lg flex items-center space-x-3">
-          <AlertCircle className="w-5 h-5 text-red-600" />
+          <AlertCircle className="w-5 h-5 text-[hsl(var(--destructive))]" />
           <div>
             <p className="text-red-800 font-medium">{error}</p>
           </div>
           <button
             onClick={() => setError(null)}
-            className="ml-auto text-red-600 hover:text-red-800"
+            className="ml-auto text-[hsl(var(--destructive))] hover:text-red-800"
           >
             <X className="w-4 h-4" />
           </button>
@@ -258,13 +258,13 @@ export default function AdminSettingsPage() {
       {/* Success Message */}
       {success && (
         <div className="p-4 bg-green-50 border border-green-200 rounded-lg flex items-center space-x-3">
-          <CheckCircle className="w-5 h-5 text-green-600" />
+          <CheckCircle className="w-5 h-5 text-[hsl(var(--success))]" />
           <div>
             <p className="text-green-800 font-medium">{success}</p>
           </div>
           <button
             onClick={() => setSuccess(null)}
-            className="ml-auto text-green-600 hover:text-green-800"
+            className="ml-auto text-[hsl(var(--success))] hover:text-green-800"
           >
             <X className="w-4 h-4" />
           </button>
@@ -274,14 +274,14 @@ export default function AdminSettingsPage() {
       {/* Loading State */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
-          <span className="ml-2 text-muted-foreground">{t("Chargement des paramètres...", "Loading settings...")}</span>
+          <Loader2 className="w-8 h-8 animate-spin text-[hsl(var(--muted-foreground))]" />
+          <span className="ml-2 text-[hsl(var(--muted-foreground))]">{t("Chargement des paramètres...", "Loading settings...")}</span>
         </div>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         {/* Sidebar Navigation */}
         <div className="lg:col-span-1">
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-4">
               <nav className="space-y-2">
                 {tabs.map((tab) => {
@@ -311,9 +311,9 @@ export default function AdminSettingsPage() {
           {/* General Settings */}
           {activeTab === "general" && (
             <div className="space-y-6">
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center">
+                  <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                     <Settings className="w-5 h-5 mr-2" />
                     {t("Paramètres généraux", "General Settings")}
                   </CardTitle>
@@ -321,20 +321,20 @@ export default function AdminSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Nom de la plateforme", "Platform Name")}
                       </label>
                       <Input
                         defaultValue="AURA.CA"
-                        className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                       />
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Langue par défaut", "Default Language")}
                       </label>
                       <Select defaultValue="fr">
-                        <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                        <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -345,12 +345,12 @@ export default function AdminSettingsPage() {
                     </div>
                   </div>
                   <div>
-                    <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                    <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                       {t("Description de la plateforme", "Platform Description")}
                     </label>
                     <Textarea
                       defaultValue="Plateforme d'apprentissage du français avec préparation aux examens TCF et TEF"
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                       rows={3}
                     />
                   </div>
@@ -362,9 +362,9 @@ export default function AdminSettingsPage() {
           {/* User Management Settings */}
           {activeTab === "users" && (
             <div className="space-y-6">
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center">
+                  <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                     <Users className="w-5 h-5 mr-2" />
                     {t("Gestion des utilisateurs", "User Management")}
                   </CardTitle>
@@ -372,10 +372,10 @@ export default function AdminSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-foreground font-medium">
+                      <h4 className="text-[hsl(var(--foreground))] font-medium">
                         {t("Inscription automatique", "Auto Registration")}
                       </h4>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
                         {t(
                           "Permettre aux utilisateurs de s'inscrire automatiquement",
                           "Allow users to register automatically",
@@ -386,8 +386,8 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-foreground font-medium">{t("Vérification email", "Email Verification")}</h4>
-                      <p className="text-sm text-muted-foreground">
+                      <h4 className="text-[hsl(var(--foreground))] font-medium">{t("Vérification email", "Email Verification")}</h4>
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
                         {t("Exiger la vérification de l'email", "Require email verification")}
                       </p>
                     </div>
@@ -395,16 +395,16 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Limite d'utilisateurs", "User Limit")}
                       </label>
-                      <Input type="number" defaultValue="10000" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                      <Input type="number" defaultValue="10000" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Période d'essai (jours)", "Trial Period (days)")}
                       </label>
-                      <Input type="number" defaultValue="1" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                      <Input type="number" defaultValue="1" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                     </div>
                   </div>
                 </CardContent>
@@ -415,9 +415,9 @@ export default function AdminSettingsPage() {
           {/* Content Management Settings */}
           {activeTab === "content" && (
             <div className="space-y-6">
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center">
+                  <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                     <FileText className="w-5 h-5 mr-2" />
                     {t("Gestion du contenu", "Content Management")}
                   </CardTitle>
@@ -425,8 +425,8 @@ export default function AdminSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-foreground font-medium">{t("Modération automatique", "Auto Moderation")}</h4>
-                      <p className="text-sm text-muted-foreground">
+                      <h4 className="text-[hsl(var(--foreground))] font-medium">{t("Modération automatique", "Auto Moderation")}</h4>
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
                         {t("Modération automatique du contenu utilisateur", "Automatic user content moderation")}
                       </p>
                     </div>
@@ -434,18 +434,18 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Taille max fichier (MB)", "Max File Size (MB)")}
                       </label>
-                      <Input type="text" defaultValue="Illimité" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                      <Input type="text" defaultValue="Illimité" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Formats autorisés", "Allowed Formats")}
                       </label>
                       <Input
                         defaultValue="jpg, png, pdf, mp3, mp4"
-                        className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                       />
                     </div>
                   </div>
@@ -457,9 +457,9 @@ export default function AdminSettingsPage() {
           {/* Billing Settings */}
           {activeTab === "billing" && (
             <div className="space-y-6">
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center">
+                  <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                     <CreditCard className="w-5 h-5 mr-2" />
                     {t("Paramètres de facturation", "Billing Settings")}
                   </CardTitle>
@@ -467,11 +467,11 @@ export default function AdminSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Devise", "Currency")}
                       </label>
                       <Select defaultValue="cfa">
-                        <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                        <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -482,32 +482,32 @@ export default function AdminSettingsPage() {
                       </Select>
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Taxe (%)", "Tax Rate (%)")}
                       </label>
-                      <Input type="number" defaultValue="18" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                      <Input type="number" defaultValue="18" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                     </div>
                   </div>
                   <div className="space-y-3">
-                    <h4 className="text-foreground font-medium">
+                    <h4 className="text-[hsl(var(--foreground))] font-medium">
                       {t("Prix des abonnements (CFA)", "Subscription Prices (CFA)")}
                     </h4>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
-                        <label className="text-xs text-muted-foreground mb-1 block">Essentiel</label>
-                        <Input defaultValue="4500" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                        <label className="text-xs text-[hsl(var(--muted-foreground))] mb-1 block">Essentiel</label>
+                        <Input defaultValue="4500" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                       </div>
                       <div>
-                        <label className="text-xs text-muted-foreground mb-1 block">Premium</label>
-                        <Input defaultValue="8500" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                        <label className="text-xs text-[hsl(var(--muted-foreground))] mb-1 block">Premium</label>
+                        <Input defaultValue="8500" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                       </div>
                       <div>
-                        <label className="text-xs text-muted-foreground mb-1 block">Pro+</label>
-                        <Input defaultValue="14500" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                        <label className="text-xs text-[hsl(var(--muted-foreground))] mb-1 block">Pro+</label>
+                        <Input defaultValue="14500" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                       </div>
                       <div>
-                        <label className="text-xs text-muted-foreground mb-1 block">AURA.CA</label>
-                        <Input defaultValue="25000" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                        <label className="text-xs text-[hsl(var(--muted-foreground))] mb-1 block">AURA.CA</label>
+                        <Input defaultValue="25000" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                       </div>
                     </div>
                   </div>
@@ -519,9 +519,9 @@ export default function AdminSettingsPage() {
           {/* Notification Settings */}
           {activeTab === "notifications" && (
             <div className="space-y-6">
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center">
+                  <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                     <Bell className="w-5 h-5 mr-2" />
                     {t("Paramètres de notification", "Notification Settings")}
                   </CardTitle>
@@ -529,8 +529,8 @@ export default function AdminSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-foreground font-medium">{t("Notifications email", "Email Notifications")}</h4>
-                      <p className="text-sm text-muted-foreground">
+                      <h4 className="text-[hsl(var(--foreground))] font-medium">{t("Notifications email", "Email Notifications")}</h4>
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
                         {t("Envoyer des notifications par email", "Send email notifications")}
                       </p>
                     </div>
@@ -538,8 +538,8 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-foreground font-medium">{t("Notifications push", "Push Notifications")}</h4>
-                      <p className="text-sm text-muted-foreground">
+                      <h4 className="text-[hsl(var(--foreground))] font-medium">{t("Notifications push", "Push Notifications")}</h4>
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
                         {t("Notifications push dans le navigateur", "Browser push notifications")}
                       </p>
                     </div>
@@ -547,20 +547,20 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Email expéditeur", "Sender Email")}
                       </label>
                       <Input
                         type="email"
                         defaultValue="noreply@tcf-tef.com"
-                        className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                       />
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Nom expéditeur", "Sender Name")}
                       </label>
-                      <Input defaultValue="TCF-TEF Platform" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                      <Input defaultValue="TCF-TEF Platform" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                     </div>
                   </div>
                 </CardContent>
@@ -571,9 +571,9 @@ export default function AdminSettingsPage() {
           {/* Security Settings */}
           {activeTab === "security" && (
             <div className="space-y-6">
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center">
+                  <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                     <Shield className="w-5 h-5 mr-2" />
                     {t("Paramètres de sécurité", "Security Settings")}
                   </CardTitle>
@@ -581,10 +581,10 @@ export default function AdminSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-foreground font-medium">
+                      <h4 className="text-[hsl(var(--foreground))] font-medium">
                         {t("Authentification à deux facteurs", "Two-Factor Authentication")}
                       </h4>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
                         {t("Exiger 2FA pour les administrateurs", "Require 2FA for administrators")}
                       </p>
                     </div>
@@ -592,16 +592,16 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Durée de session (heures)", "Session Duration (hours)")}
                       </label>
-                      <Input type="number" defaultValue="8" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                      <Input type="number" defaultValue="8" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Tentatives de connexion max", "Max Login Attempts")}
                       </label>
-                      <Input type="number" defaultValue="5" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" />
+                      <Input type="number" defaultValue="5" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" />
                     </div>
                   </div>
                 </CardContent>
@@ -612,9 +612,9 @@ export default function AdminSettingsPage() {
           {/* System Settings */}
           {activeTab === "system" && (
             <div className="space-y-6">
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center">
+                  <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                     <Server className="w-5 h-5 mr-2" />
                     {t("Paramètres système", "System Settings")}
                   </CardTitle>
@@ -622,8 +622,8 @@ export default function AdminSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-foreground font-medium">{t("Mode maintenance", "Maintenance Mode")}</h4>
-                      <p className="text-sm text-muted-foreground">
+                      <h4 className="text-[hsl(var(--foreground))] font-medium">{t("Mode maintenance", "Maintenance Mode")}</h4>
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
                         {t("Activer le mode maintenance", "Enable maintenance mode")}
                       </p>
                     </div>
@@ -631,18 +631,18 @@ export default function AdminSettingsPage() {
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Version de l'API", "API Version")}
                       </label>
-                      <Input defaultValue="v2.1.0" className="bg-input border-gray-200 dark:border-gray-700 text-foreground" readOnly />
+                      <Input defaultValue="v2.1.0" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]" readOnly />
                     </div>
                     <div>
-                      <label className="text-sm font-medium text-muted-foreground mb-2 block">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))] mb-2 block">
                         {t("Dernière sauvegarde", "Last Backup")}
                       </label>
                       <Input
                         defaultValue="2024-01-15 14:30:00"
-                        className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                         readOnly
                       />
                     </div>
@@ -650,14 +650,14 @@ export default function AdminSettingsPage() {
                   <div className="flex space-x-4">
                     <Button
                       variant="outline"
-                      className="border-gray-200 dark:border-gray-700 text-muted-foreground hover:bg-muted hover:text-foreground bg-transparent"
+                      className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))] bg-transparent"
                     >
                       <Database className="w-4 h-4 mr-2" />
                       {t("Sauvegarder", "Backup Now")}
                     </Button>
                     <Button
                       variant="outline"
-                      className="border-gray-200 dark:border-gray-700 text-muted-foreground hover:bg-muted hover:text-foreground bg-transparent"
+                      className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--muted-foreground))] hover:bg-[hsl(var(--muted))] hover:text-[hsl(var(--foreground))] bg-transparent"
                     >
                       <RefreshCw className="w-4 h-4 mr-2" />
                       {t("Redémarrer", "Restart System")}
@@ -671,9 +671,9 @@ export default function AdminSettingsPage() {
           {/* History Settings */}
           {activeTab === "history" && (
             <div className="space-y-6">
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center">
+                  <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                     <History className="w-5 h-5 mr-2" />
                     {t("Historique du contenu", "Content History")}
                   </CardTitle>
@@ -681,31 +681,31 @@ export default function AdminSettingsPage() {
                 <CardContent className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-foreground font-medium">
+                      <h4 className="text-[hsl(var(--foreground))] font-medium">
                         {t("Gestion de l'historique", "History Management")}
                       </h4>
-                      <p className="text-sm text-muted-foreground">
+                      <p className="text-sm text-[hsl(var(--muted-foreground))]">
                         {t("Visualisez et gérez tout le contenu téléchargé", "View and manage all uploaded content")}
                       </p>
                     </div>
                     <Link href="/admin/settings/history">
-                      <Button className="bg-blue-600 hover:bg-blue-700">
+                      <Button className="bg-[hsl(var(--primary))] hover:bg-blue-700">
                         <History className="w-4 h-4 mr-2" />
                         {t("Voir l'historique", "View History")}
                       </Button>
                     </Link>
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                    <div className="p-4 rounded-lg bg-card">
-                      <h5 className="text-foreground font-medium">{t("Fichiers totaux", "Total Files")}</h5>
+                    <div className="p-4 rounded-lg bg-[hsl(var(--card))]">
+                      <h5 className="text-[hsl(var(--foreground))] font-medium">{t("Fichiers totaux", "Total Files")}</h5>
                       <p className="text-2xl font-bold text-blue-400 mt-1">1,247</p>
                     </div>
-                    <div className="p-4 rounded-lg bg-card">
-                      <h5 className="text-foreground font-medium">{t("Taille totale", "Total Size")}</h5>
+                    <div className="p-4 rounded-lg bg-[hsl(var(--card))]">
+                      <h5 className="text-[hsl(var(--foreground))] font-medium">{t("Taille totale", "Total Size")}</h5>
                       <p className="text-2xl font-bold text-green-400 mt-1">15.6 GB</p>
                     </div>
-                    <div className="p-4 rounded-lg bg-card">
-                      <h5 className="text-foreground font-medium">{t("Ce mois", "This Month")}</h5>
+                    <div className="p-4 rounded-lg bg-[hsl(var(--card))]">
+                      <h5 className="text-[hsl(var(--foreground))] font-medium">{t("Ce mois", "This Month")}</h5>
                       <p className="text-2xl font-bold text-purple-400 mt-1">89</p>
                     </div>
                   </div>

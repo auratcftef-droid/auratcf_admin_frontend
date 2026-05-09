@@ -84,6 +84,62 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
     }
   }, [])
 
+  // HTTP-based presence tracking (heartbeat)
+  useEffect(() => {
+    if (!user || typeof window === 'undefined') return
+
+    const sendHeartbeat = async () => {
+      try {
+        await apiClient.post('/presence/heartbeat', {
+          status: 'online'
+        })
+      } catch (error) {
+        // Silently fail - heartbeat is non-critical
+        console.debug('Heartbeat failed:', error)
+      }
+    }
+
+    // Send heartbeat immediately when user is detected
+    sendHeartbeat()
+
+    // Set up periodic heartbeat every 30 seconds
+    const heartbeatInterval = setInterval(sendHeartbeat, 30000)
+
+    // Send heartbeat on user interactions (optional - more responsive)
+    const handleActivity = () => {
+      // Throttle to avoid too many calls
+      const now = Date.now()
+      if (!(window as any).lastHeartbeat || now - (window as any).lastHeartbeat > 10000) {
+        sendHeartbeat()
+        ;(window as any).lastHeartbeat = now
+      }
+    }
+
+    // Track user interactions
+    const events = ['mousedown', 'keypress', 'scroll', 'touchstart']
+    events.forEach(event => {
+      document.addEventListener(event, handleActivity, { passive: true })
+    })
+
+    // Mark user as offline when page unloads
+    const handleUnload = () => {
+      // Use sendBeacon for reliable delivery during unload
+      const data = new FormData()
+      data.append('status', 'offline')
+      navigator.sendBeacon('/presence/offline', data)
+    }
+
+    window.addEventListener('beforeunload', handleUnload)
+
+    return () => {
+      clearInterval(heartbeatInterval)
+      events.forEach(event => {
+        document.removeEventListener(event, handleActivity)
+      })
+      window.removeEventListener('beforeunload', handleUnload)
+    }
+  }, [user])
+
   // Helper: Update cookies to sync with session state
   const updateAuthCookies = (userData: User | null) => {
     if (typeof document === 'undefined') return
@@ -119,26 +175,18 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const refreshTokenIfNeeded = async (): Promise<boolean> => {
     try {
       const session = SessionManager.getCurrentSession()
-      if (!session || !session.refreshToken) {
-        console.log('No session or refresh token available')
-        return false
-      }
+      if (!session || !session.refreshToken) return false
 
-      // Check if token needs refresh
-      if (!shouldRefreshToken(session)) {
-        console.log('Token still valid, no refresh needed')
-        return true
-      }
+      // Check if token needs refresh (expires in less than 5 minutes)
+      const expiresIn = (session.expiresAt || 0) - Date.now()
+      if (expiresIn > 5 * 60 * 1000) return true
 
-      console.log('Token expiring soon, refreshing...')
-      
-      // Call refresh endpoint
+      console.log('🔄 Token expiring soon, refreshing...')
       const response = await apiClient.post<{tokens: {accessToken: string, refreshToken: string}}>('/auth/refresh', {
         refreshToken: session.refreshToken
       })
 
       if (response.success && response.data?.tokens) {
-        // Update session with new tokens
         const newSession = {
           ...session,
           accessToken: response.data.tokens.accessToken,
@@ -146,122 +194,84 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           expiresAt: Date.now() + (15 * 60 * 1000),
           lastActivity: Date.now()
         }
-        
         await SessionManager.saveSession(newSession)
-        console.log('Token refreshed successfully')
         return true
-      } else {
-        console.error('Token refresh failed:', response.error)
-        return false
       }
-    } catch (error) {
-      console.error('Token refresh error:', error)
+      
+      // If server is unreachable, don't return false (which triggers logout)
+      if (response.error?.code === 'NETWORK_ERROR' || response.error?.code === 'ERR_NETWORK') {
+        console.log('📡 Network error during refresh, keeping existing session')
+        return true // Optimistically assume valid so we don't logout
+      }
+
+      return false
+    } catch (error: any) {
+      console.error('❌ Token refresh error:', error)
       return false
     }
+
   }
 
   const checkAuthStatus = async () => {
-    // Set a timeout to prevent infinite loading
-    const timeoutId = setTimeout(() => {
-      console.warn('Auth check timeout - setting loading to false')
-      setLoading(false)
-    }, 10000) // 10 second timeout
-
     try {
-      setError(null)
-
-      // Check if we're in browser environment
+      // 1. Initial browser check
       if (typeof window === 'undefined') {
-        clearTimeout(timeoutId)
-        setUser(null)
         setLoading(false)
         return
       }
 
-      // Get stored user and session
       const storedUser = localStorage.getItem('user')
       const session = SessionManager.getCurrentSession()
 
       if (!storedUser || !session) {
-        console.log('No stored user or session found')
-        clearTimeout(timeoutId)
         setUser(null)
         setLoading(false)
         updateAuthCookies(null)
         return
       }
 
-      try {
-        const userData = JSON.parse(storedUser)
-        console.log('Found stored user:', userData.email, 'Role:', userData.role)
-
-        // Try to refresh token if needed
-        const tokenValid = await refreshTokenIfNeeded()
-        
-        if (!tokenValid) {
-          console.log('Token refresh failed, attempting verification...')
-        }
-
-        // Validate session with backend
-        try {
-          const verifyResponse = await apiClient.get('/auth/verify')
-          
-          if (verifyResponse.success) {
-            console.log('Session validated successfully')
-            clearTimeout(timeoutId)
-            setUser(userData)
-            updateAuthCookies(userData)
-            setLoading(false)
-            return
-          }
-        } catch (verifyError: any) {
-          console.error('Session verification failed:', verifyError?.response?.status)
-          
-          // If 401 or network error, session is invalid - clear everything
-          if (verifyError?.response?.status === 401 || verifyError?.code === 'ERR_NETWORK' || verifyError?.code === 'ECONNABORTED') {
-            console.log('Unauthorized - clearing session')
-            clearTimeout(timeoutId)
-            await SessionManager.clearSession()
-            localStorage.removeItem('user')
-            setUser(null)
-            updateAuthCookies(null)
-            setLoading(false)
-            return
-          }
-          
-          // For other errors, try to refresh token one more time
-          const refreshed = await refreshTokenIfNeeded()
-          if (refreshed) {
-            console.log('Token refreshed after verification failure')
-            setUser(userData)
-            updateAuthCookies(userData)
-            setLoading(false)
-            return
-          }
-          
-          // If refresh also fails, clear session
-          console.log('Both verification and refresh failed - clearing session')
-          await SessionManager.clearSession()
-          localStorage.removeItem('user')
-          setUser(null)
-          updateAuthCookies(null)
-          setLoading(false)
-          return
-        }
-      } catch (parseError) {
-        console.error('Failed to parse stored user:', parseError)
-        clearTimeout(timeoutId)
-        localStorage.removeItem('user')
-        await SessionManager.clearSession()
-        setUser(null)
-        updateAuthCookies(null)
-        setLoading(false)
+      // 2. Fast-path: Set user immediately from storage for UI responsiveness
+      const userData = JSON.parse(storedUser)
+      setUser(userData)
+      updateAuthCookies(userData)
+      
+      // Also ensure apiClient has the tokens from the session if they exist
+      if (session.accessToken) {
+        apiClient.setTokens({ 
+          accessToken: session.accessToken, 
+          refreshToken: session.refreshToken || '' 
+        })
       }
-    } catch (error: any) {
-      console.error('Auth check failed:', error)
-      clearTimeout(timeoutId)
+      
+      // 3. Background validation (streamlined)
+      const tokenValid = await refreshTokenIfNeeded()
+      
+      // Only hit the verify endpoint if tokens are fresh or refresh succeeded
+      if (tokenValid) {
+        apiClient.get('/auth/verify').then(res => {
+          // Only logout if the server explicitly says the token is invalid (401)
+          if (!res.success && res.error?.code !== 'NETWORK_ERROR' && res.error?.code !== 'ERR_NETWORK') {
+            console.warn('⚠️ Background verification failed, clearing session')
+            logout()
+          }
+        }).catch(() => {
+          // Network errors during background verify shouldn't necessarily boot the user
+          console.log('📡 Background verification skipped due to network')
+        })
+      } else {
+        // Refresh failed, local token might be dead
+        console.log('🔒 Token refresh failed, logging out')
+        // In the admin app, if refresh fails, we should stay on the current page if possible
+        // or redirect to / but NEVER to an invalid path
+        await logout()
+      }
+
+    } catch (error) {
+      console.error('❌ Auth check failed:', error)
       setUser(null)
-      updateAuthCookies(null)
+      setLoading(false)
+    } finally {
+      // Logic for speed: clearing loading state once we have a "best guess" user
       setLoading(false)
     }
   }
@@ -335,7 +345,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         return { success: false, error: networkError }
       }
 
-      const errorMessage = error.response?.data?.error?.message || error.message || 'Login failed'
+      let errorMessage = error.response?.data?.error?.message || error.message || 'Login failed'
+      
+      // Sanitize technical errors
+      if (errorMessage.includes('prisma') || errorMessage.includes('database') || errorMessage.includes('connection')) {
+        errorMessage = 'Impossible de se connecter à la base de données. / Unable to connect to the database.'
+      }
+      
       setError(errorMessage)
       return { success: false, error: errorMessage }
     } finally {
@@ -441,15 +457,13 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
       if (typeof document !== 'undefined') {
         // Redirect based on user role (use the stored role, not the cleared user)
-        if (userRoleBeforeClear === 'ADMIN') {
-          window.location.href = '/admin/login'
-        } else if (userRoleBeforeClear === 'SENIOR_MANAGER' || userRoleBeforeClear === 'JUNIOR_MANAGER') {
-          window.location.href = '/manager'
+        // In the admin app, managers and admins stay on the admin domain
+        if (userRoleBeforeClear === 'ADMIN' || userRoleBeforeClear === 'SENIOR_MANAGER' || userRoleBeforeClear === 'JUNIOR_MANAGER') {
+          window.location.href = '/'
         } else {
-          // Students and regular users go to /connexion
-          // Keep hasAccount=1 so user gets redirected to /connexion next time
-          // This preserves the "user has an account" state even after logout
-          window.location.href = '/connexion'
+          // This case should ideally not be reached in the admin app
+          // but if somehow a student logs in, redirect them to the student app root
+          window.location.href = '/'
         }
       }
     }

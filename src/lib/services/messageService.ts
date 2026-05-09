@@ -247,6 +247,18 @@ class MessageService {
   }
 
   /**
+   * Create or get existing conversation with a user
+   */
+  async createOrGetConversation(contactId: string): Promise<ApiResponse<{ conversationId: string }>> {
+    try {
+      return await apiClient.post('/messages/conversations', { contactId })
+    } catch (error: any) {
+      console.error('Failed to create/get conversation:', error)
+      throw error
+    }
+  }
+
+  /**
    * Get user's contacts
    */
   async getContacts(): Promise<ApiResponse<Contact[]>> {

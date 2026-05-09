@@ -19,9 +19,22 @@ import {
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
+import useSWR from 'swr'
+import { EmeraldLoader } from "@/components/shared/utils/EmeraldLoader"
+
+const fetcher = (url: string) => apiClient.get(url).then(res => res)
+import {
+  Pagination,
+  PaginationContent,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination"
 import {
   Search,
   Plus,
@@ -65,6 +78,14 @@ export default function SubscriptionBilling() {
     monthlyGrowth: 0,
     churnRate: 0
   })
+  
+  // Pagination & Filter State for Payments
+  const [paymentsPage, setPaymentsPage] = useState(1)
+  const [paymentsLimit, setPaymentsLimit] = useState(10)
+  const [paymentsSearch, setPaymentsSearch] = useState("")
+  const [paymentsStatus, setPaymentsStatus] = useState("all")
+  const [paymentsType, setPaymentsType] = useState("all")
+
   const [isCreateBannerOpen, setIsCreateBannerOpen] = useState(false)
   const [selectedPlan, setSelectedPlan] = useState<any>(null)
   const [activeTab, setActiveTab] = useState("overview")
@@ -93,56 +114,59 @@ export default function SubscriptionBilling() {
     color: 'blue'
   })
 
-  // Load subscription data from backend
+  // Load subscription data from backend via SWR
+  const { data: plansResponse, isLoading: plansLoading } = useSWR(
+    isAuthenticated && isAdmin ? '/admin/subscription-plans' : null,
+    fetcher
+  )
+
+  const { data: subscriptionsResponse, isLoading: subscriptionsLoading } = useSWR(
+    isAuthenticated && isAdmin ? '/subscriptions?limit=50' : null,
+    fetcher
+  )
+
+  const { data: analyticsResponse, isLoading: analyticsLoading } = useSWR(
+    isAuthenticated && isAdmin ? '/admin/subscription-analytics' : null,
+    fetcher
+  )
+
+  // New Paginated Payments Fetching
+  const paymentsQuery = new URLSearchParams({
+    page: paymentsPage.toString(),
+    limit: paymentsLimit.toString(),
+    ...(paymentsSearch && { search: paymentsSearch }),
+    ...(paymentsStatus !== 'all' && { status: paymentsStatus }),
+    ...(paymentsType !== 'all' && { type: paymentsType })
+  }).toString()
+
+  const { data: paymentsResponse, isLoading: paymentsLoading } = useSWR(
+    isAuthenticated && isAdmin ? `/admin/payments?${paymentsQuery}` : null,
+    fetcher
+  )
+
   useEffect(() => {
-    const loadSubscriptionData = async () => {
-      if (!isAuthenticated || !isAdmin) return
-
-      try {
-        setLoading(true)
-        setError(null)
-
-        // Load subscription plans
-        const plansResponse = await apiClient.get('/admin/subscription-plans')
-        if (plansResponse.success && plansResponse.data) {
-          const plansData = (plansResponse.data as any).plans || plansResponse.data
-          setPlans(Array.isArray(plansData) ? plansData : [])
-        }
-
-        // Load active subscriptions
-        const subscriptionsResponse = await apiClient.get('/subscriptions')
-        if (subscriptionsResponse.success && subscriptionsResponse.data) {
-          setSubscriptions(Array.isArray(subscriptionsResponse.data) ? subscriptionsResponse.data : [])
-        }
-
-        // Load subscription analytics
-        const analyticsResponse = await apiClient.get('/admin/subscription-analytics')
-        if (analyticsResponse.success && analyticsResponse.data) {
-          setStats({
-            totalRevenue: (analyticsResponse.data as any)?.totalRevenue || 0,
-            activeSubscriptions: (analyticsResponse.data as any)?.activeSubscriptions || 0,
-            monthlyGrowth: (analyticsResponse.data as any)?.monthlyGrowth || 0,
-            churnRate: (analyticsResponse.data as any)?.churnRate || 0
-          })
-        }
-
-        // Load promotional banners - this endpoint may not exist yet, so we'll skip it for now
-        // const bannersResponse = await apiClient.get('/admin/subscription-banners')
-        // if (bannersResponse.success && bannersResponse.data) {
-        //   setBanners(Array.isArray(bannersResponse.data) ? bannersResponse.data : [])
-        // }
-        setBanners([])
-
-      } catch (error) {
-        console.error('Error loading subscription data:', error)
-        setError(t("Erreur lors du chargement des données", "Error loading data"))
-      } finally {
-        setLoading(false)
-      }
+    if (plansResponse?.success && plansResponse?.data) {
+      const plansData = (plansResponse.data as any).plans || plansResponse.data
+      setPlans(Array.isArray(plansData) ? plansData : [])
     }
+  }, [plansResponse])
 
-    loadSubscriptionData()
-  }, [isAuthenticated, isAdmin, t])
+  useEffect(() => {
+    if (subscriptionsResponse?.success && subscriptionsResponse?.data) {
+      setSubscriptions(Array.isArray(subscriptionsResponse.data) ? subscriptionsResponse.data : [])
+    }
+  }, [subscriptionsResponse])
+
+  useEffect(() => {
+    if (analyticsResponse?.success && analyticsResponse?.data) {
+      setStats({
+        totalRevenue: (analyticsResponse.data as any)?.totalRevenue || 0,
+        activeSubscriptions: (analyticsResponse.data as any)?.activeSubscriptions || 0,
+        monthlyGrowth: (analyticsResponse.data as any)?.monthlyGrowth || 0,
+        churnRate: (analyticsResponse.data as any)?.churnRate || 0
+      })
+    }
+  }, [analyticsResponse])
 
   // Create new subscription plan
   const handleSaveCreatePlan = async () => {
@@ -243,7 +267,16 @@ export default function SubscriptionBilling() {
 
   const subscriptionPlans: any[] = plans
 
-  const recentTransactions: any[] = subscriptions.slice(0, 10)
+  const recentTransactions: any[] = paymentsResponse?.success && Array.isArray(paymentsResponse.data) 
+    ? paymentsResponse.data 
+    : []
+
+  const paymentsPagination = (paymentsResponse?.success ? (paymentsResponse as any).pagination : null) || {
+    total: 0,
+    page: 1,
+    limit: 10,
+    totalPages: 0
+  }
 
   const subscriptionAnalytics = {
     totalRevenue: stats.totalRevenue || 0,
@@ -403,81 +436,85 @@ export default function SubscriptionBilling() {
     setIsViewPlanOpen(true)
   }
 
+  if (plansLoading || subscriptionsLoading || analyticsLoading) {
+    return <EmeraldLoader message={t("Chargement des abonnements...", "Loading subscriptions...")} />
+  }
+
   return (
-    <div className="p-6 space-y-6 bg-background min-h-screen">
+    <div className="p-6 space-y-6 bg-[hsl(var(--background))] min-h-screen">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">
+          <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">
             {t("Gestion des Abonnements", "Subscription Management")}
           </h1>
-          <p className="text-muted-foreground mt-1">
+          <p className="text-[hsl(var(--muted-foreground))] mt-1">
             {t("Gérez les plans d'abonnement et la facturation", "Manage subscription plans and billing")}
           </p>
         </div>
         <Dialog open={isCreatePlanOpen} onOpenChange={setIsCreatePlanOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Button className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
               <Plus className="w-4 h-4 mr-2" />
               {t("Nouveau plan", "New Plan")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-card border-gray-200 dark:border-gray-700 text-foreground max-w-4xl">
+          <DialogContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))] max-w-4xl">
             <DialogHeader>
               <DialogTitle>{t("Créer un nouveau plan d'abonnement", "Create New Subscription Plan")}</DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogDescription className="text-[hsl(var(--muted-foreground))]">
                 {t("Définissez les caractéristiques du nouveau plan", "Define the characteristics of the new plan")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-6 py-4 max-h-[70vh] overflow-y-auto">
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Nom du plan", "Plan Name")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Nom du plan", "Plan Name")}</Label>
                   <Input
                     value={createPlanFormData.name}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, name: e.target.value })}
                     placeholder={t("Ex: Premium Plus", "Ex: Premium Plus")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Nom (EN)", "Name (EN)")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Nom (EN)", "Name (EN)")}</Label>
                   <Input
                     value={createPlanFormData.nameEn}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, nameEn: e.target.value })}
                     placeholder={t("Ex: Premium Plus", "Ex: Premium Plus")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Prix (CFA)", "Price (CFA)")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Prix (CFA)", "Price (CFA)")}</Label>
                   <Input
                     type="number"
                     value={createPlanFormData.price}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, price: e.target.value })}
                     placeholder="9500"
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Description", "Description")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Description", "Description")}</Label>
                   <Textarea
                     value={createPlanFormData.description}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, description: e.target.value })}
                     placeholder={t("Décrivez les avantages de ce plan...", "Describe the benefits of this plan...")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Description (EN)", "Description (EN)")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Description (EN)", "Description (EN)")}</Label>
                   <Textarea
                     value={createPlanFormData.descriptionEn}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, descriptionEn: e.target.value })}
                     placeholder={t("Describe the benefits...", "Describe the benefits...")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
               </div>
@@ -488,10 +525,10 @@ export default function SubscriptionBilling() {
                     value={createPlanFormData.billingCycle}
                     onValueChange={(val) => setCreatePlanFormData({ ...createPlanFormData, billingCycle: val })}
                   >
-                    <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                    <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                       <SelectValue placeholder={t("Sélectionner la durée", "Select duration")} />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                    <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                       <SelectItem value="monthly">{t("Mensuel", "Monthly")}</SelectItem>
                       <SelectItem value="quarterly">{t("Trimestriel", "Quarterly")}</SelectItem>
                       <SelectItem value="yearly">{t("Annuel", "Yearly")}</SelectItem>
@@ -499,15 +536,15 @@ export default function SubscriptionBilling() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Niveau (Tier)", "Tier Level")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Niveau (Tier)", "Tier Level")}</Label>
                   <Select
                     value={createPlanFormData.tier}
                     onValueChange={(val) => setCreatePlanFormData({ ...createPlanFormData, tier: val })}
                   >
-                    <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                    <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                       <SelectValue placeholder={t("Sélectionner le tier", "Select tier")} />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                    <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                       <SelectItem value="FREE">FREE</SelectItem>
                       <SelectItem value="ESSENTIAL">ESSENTIAL</SelectItem>
                       <SelectItem value="PREMIUM">PREMIUM</SelectItem>
@@ -518,7 +555,7 @@ export default function SubscriptionBilling() {
               </div>
 
               <div className="space-y-3">
-                <Label className="text-foreground flex items-center">
+                <Label className="text-[hsl(var(--foreground))] flex items-center">
                   <BookOpen className="w-4 h-4 mr-2" />
                   {t("Niveaux de langue éligibles", "Eligible Language Levels")}
                 </Label>
@@ -535,9 +572,9 @@ export default function SubscriptionBilling() {
                             : current.filter((l: string) => l !== level);
                           setCreatePlanFormData({ ...createPlanFormData, eligibleLevels: next });
                         }}
-                        className="border-gray-200 dark:border-gray-700"
+                        className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]"
                       />
-                      <Label htmlFor={`level-${level}`} className="text-foreground">
+                      <Label htmlFor={`level-${level}`} className="text-[hsl(var(--foreground))]">
                         {level} -{" "}
                         {level === "A1"
                           ? t("Débutant", "Beginner")
@@ -558,75 +595,75 @@ export default function SubscriptionBilling() {
 
               <div className="grid grid-cols-2 gap-4 border-t pt-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Simulations Totales max", "Max Total Simulations")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Simulations Totales max", "Max Total Simulations")}</Label>
                   <Input
                     type="number"
                     value={createPlanFormData.maxSimulations}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxSimulations: e.target.value })}
                     placeholder={t("Ex: 100 (ou -1 pour illimité)", "Ex: 100 (or -1 for unlimited)")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
-                  <p className="text-xs text-muted-foreground">{t("Cible l'ancienne version", "Backwards compatibility")}</p>
+                  <p className="text-xs text-[hsl(var(--muted-foreground))]">{t("Cible l'ancienne version", "Backwards compatibility")}</p>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Tests max", "Max Tests")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Tests max", "Max Tests")}</Label>
                   <Input
                     type="number"
                     value={createPlanFormData.maxTests}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxTests: e.target.value })}
                     placeholder={t("10 (ou -1 pour illimité)", "10 (or -1 for unlimited)")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Simulations Vocales", "Voice Simulations")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Simulations Vocales", "Voice Simulations")}</Label>
                   <Input
                     type="number"
                     value={createPlanFormData.maxVoiceSims}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxVoiceSims: e.target.value })}
                     placeholder={t("Illimité si vide", "Unlimited if empty")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Simulations Immigration", "Immigration Simulations")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Simulations Immigration", "Immigration Simulations")}</Label>
                   <Input
                     type="number"
                     value={createPlanFormData.maxImmSims}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxImmSims: e.target.value })}
                     placeholder={t("Illimité si vide", "Unlimited if empty")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Simulations TCF/TEF", "TCF/TEF Simulations")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Simulations TCF/TEF", "TCF/TEF Simulations")}</Label>
                   <Input
                     type="number"
                     value={createPlanFormData.maxTcfTefSims}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxTcfTefSims: e.target.value })}
                     placeholder={t("Illimité si vide", "Unlimited if empty")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Sessions live par mois", "Live Sessions per Month")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Sessions live par mois", "Live Sessions per Month")}</Label>
                   <Input
                     type="number"
                     value={createPlanFormData.maxLiveSessions}
                     onChange={(e) => setCreatePlanFormData({ ...createPlanFormData, maxLiveSessions: e.target.value })}
                     placeholder={t("8 (ou -1 pour illimité)", "8 (or -1 for unlimited)")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-foreground">{t("Niveau de support", "Support Level")}</Label>
+                <Label className="text-[hsl(var(--foreground))]">{t("Niveau de support", "Support Level")}</Label>
                 <Select>
-                  <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue placeholder={t("Sélectionner le niveau", "Select level")} />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <SelectItem value="community">
                       <div className="flex items-center">
                         <MessageSquare className="w-4 h-4 mr-2" />
@@ -662,7 +699,7 @@ export default function SubscriptionBilling() {
                     checked={createPlanFormData.isActive}
                     onCheckedChange={(checked) => setCreatePlanFormData({ ...createPlanFormData, isActive: !!checked })}
                   />
-                  <Label htmlFor="isActive" className="text-foreground">{t("Plan Actif", "Plan Active")}</Label>
+                  <Label htmlFor="isActive" className="text-[hsl(var(--foreground))]">{t("Plan Actif", "Plan Active")}</Label>
                 </div>
                 <div className="flex items-center space-x-2">
                   <Checkbox
@@ -670,12 +707,12 @@ export default function SubscriptionBilling() {
                     checked={createPlanFormData.isPopular}
                     onCheckedChange={(checked) => setCreatePlanFormData({ ...createPlanFormData, isPopular: !!checked })}
                   />
-                  <Label htmlFor="isPopular" className="text-foreground">{t("Populaire (Badge)", "Popular (Badge)")}</Label>
+                  <Label htmlFor="isPopular" className="text-[hsl(var(--foreground))]">{t("Populaire (Badge)", "Popular (Badge)")}</Label>
                 </div>
               </div>
 
               <div className="space-y-4 border-t pt-4">
-                <Label className="text-foreground flex items-center">
+                <Label className="text-[hsl(var(--foreground))] flex items-center">
                   <Settings className="w-4 h-4 mr-2" />
                   {t("Fonctionnalités incluses", "Included Features")}
                 </Label>
@@ -702,7 +739,7 @@ export default function SubscriptionBilling() {
                     </div>
                     <ul className="space-y-1 mt-2">
                       {createPlanFormData.features.map((f: string, i: number) => (
-                        <li key={i} className="flex items-center justify-between text-sm bg-muted p-1 rounded px-2">
+                        <li key={i} className="flex items-center justify-between text-sm bg-[hsl(var(--muted))] p-1 rounded px-2">
                           <span>{f}</span>
                           <button onClick={() => setCreatePlanFormData({
                             ...createPlanFormData,
@@ -734,7 +771,7 @@ export default function SubscriptionBilling() {
                     </div>
                     <ul className="space-y-1 mt-2">
                       {createPlanFormData.featuresEn.map((f: string, i: number) => (
-                        <li key={i} className="flex items-center justify-between text-sm bg-muted p-1 rounded px-2">
+                        <li key={i} className="flex items-center justify-between text-sm bg-[hsl(var(--muted))] p-1 rounded px-2">
                           <span>{f}</span>
                           <button onClick={() => setCreatePlanFormData({
                             ...createPlanFormData,
@@ -748,13 +785,13 @@ export default function SubscriptionBilling() {
               </div>
 
               <div className="flex justify-end space-x-2 pt-4">
-                <Button variant="outline" onClick={() => setIsCreatePlanOpen(false)} className="border-gray-200 dark:border-gray-700">
+                <Button variant="outline" onClick={() => setIsCreatePlanOpen(false)} className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                   {t("Annuler", "Cancel")}
                 </Button>
                 <Button
                   onClick={handleSaveCreatePlan}
                   disabled={isSaving}
-                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                  className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white"
                 >
                   {isSaving ? (
                     <>
@@ -771,12 +808,12 @@ export default function SubscriptionBilling() {
         </Dialog>
 
         <Dialog open={isEditPlanOpen} onOpenChange={setIsEditPlanOpen}>
-          <DialogContent className="bg-card border-gray-200 dark:border-gray-700 text-foreground max-w-4xl">
+          <DialogContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))] max-w-4xl">
             <DialogHeader>
               <DialogTitle>
                 {t("Modifier le plan", "Edit Plan")}: {selectedPlan?.name}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogDescription className="text-[hsl(var(--muted-foreground))]">
                 {t("Modifiez les paramètres du plan d'abonnement", "Modify subscription plan settings")}
               </DialogDescription>
             </DialogHeader>
@@ -784,40 +821,40 @@ export default function SubscriptionBilling() {
               <div className="space-y-6 py-4 max-h-[70vh] overflow-y-auto">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Nom du plan", "Plan Name")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Nom du plan", "Plan Name")}</Label>
                     <Input
                       value={editPlanFormData.name}
                       onChange={(e) => setEditPlanFormData({ ...editPlanFormData, name: e.target.value })}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Nom (EN)", "Name (EN)")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Nom (EN)", "Name (EN)")}</Label>
                     <Input
                       value={editPlanFormData.nameEn}
                       onChange={(e) => setEditPlanFormData({ ...editPlanFormData, nameEn: e.target.value })}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Prix (CFA)", "Price (CFA)")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Prix (CFA)", "Price (CFA)")}</Label>
                     <Input
                       type="number"
                       value={editPlanFormData.price}
                       onChange={(e) => setEditPlanFormData({ ...editPlanFormData, price: e.target.value })}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Couleur", "Color")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Couleur", "Color")}</Label>
                     <Select
                       value={editPlanFormData.color}
                       onValueChange={(val) => setEditPlanFormData({ ...editPlanFormData, color: val })}
                     >
-                      <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                      <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                         <SelectValue placeholder={t("Choisir une couleur", "Choose color")} />
                       </SelectTrigger>
-                      <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                      <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                         <SelectItem value="green">🟢 {t("Vert", "Green")}</SelectItem>
                         <SelectItem value="blue">🔵 {t("Bleu", "Blue")}</SelectItem>
                         <SelectItem value="orange">🟠 {t("Orange", "Orange")}</SelectItem>
@@ -830,34 +867,34 @@ export default function SubscriptionBilling() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Description", "Description")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Description", "Description")}</Label>
                     <Textarea
                       value={editPlanFormData.description}
                       onChange={(e) => setEditPlanFormData({ ...editPlanFormData, description: e.target.value })}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Description (EN)", "Description (EN)")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Description (EN)", "Description (EN)")}</Label>
                     <Textarea
                       value={editPlanFormData.descriptionEn}
                       onChange={(e) => setEditPlanFormData({ ...editPlanFormData, descriptionEn: e.target.value })}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Tier", "Tier")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Tier", "Tier")}</Label>
                     <Select
                       value={editPlanFormData.tier}
                       onValueChange={(val) => setEditPlanFormData({ ...editPlanFormData, tier: val })}
                     >
-                      <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                      <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                         <SelectValue placeholder={t("Tier", "Tier")} />
                       </SelectTrigger>
-                      <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                      <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                         <SelectItem value="FREE">FREE</SelectItem>
                         <SelectItem value="ESSENTIAL">ESSENTIAL</SelectItem>
                         <SelectItem value="PREMIUM">PREMIUM</SelectItem>
@@ -866,15 +903,15 @@ export default function SubscriptionBilling() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Cycle", "Cycle")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Cycle", "Cycle")}</Label>
                     <Select
                       value={editPlanFormData.billingCycle}
                       onValueChange={(val) => setEditPlanFormData({ ...editPlanFormData, billingCycle: val })}
                     >
-                      <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                      <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                         <SelectValue placeholder={t("Cycle", "Cycle")} />
                       </SelectTrigger>
-                      <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                      <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                         <SelectItem value="monthly">{t("Mensuel", "Monthly")}</SelectItem>
                         <SelectItem value="quarterly">{t("Trimestriel", "Quarterly")}</SelectItem>
                         <SelectItem value="yearly">{t("Annuel", "Yearly")}</SelectItem>
@@ -884,7 +921,7 @@ export default function SubscriptionBilling() {
                 </div>
 
                 <div className="space-y-3">
-                  <Label className="text-foreground flex items-center">
+                  <Label className="text-[hsl(var(--foreground))] flex items-center">
                     <BookOpen className="w-4 h-4 mr-2" />
                     {t("Niveaux éligibles", "Eligible Levels")}
                   </Label>
@@ -900,9 +937,9 @@ export default function SubscriptionBilling() {
                               : editPlanFormData.eligibleLevels.filter((l: string) => l !== level);
                             setEditPlanFormData({ ...editPlanFormData, eligibleLevels: newLevels });
                           }}
-                          className="border-gray-200 dark:border-gray-700"
+                          className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]"
                         />
-                        <Label htmlFor={`edit-level-${level}`} className="text-foreground">
+                        <Label htmlFor={`edit-level-${level}`} className="text-[hsl(var(--foreground))]">
                           {level}
                         </Label>
                       </div>
@@ -912,7 +949,7 @@ export default function SubscriptionBilling() {
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Simulations Totales max", "Max Total Simulations")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Simulations Totales max", "Max Total Simulations")}</Label>
                     <Input
                       type="number"
                       value={editPlanFormData.maxSimulations !== undefined && editPlanFormData.maxSimulations !== null
@@ -928,12 +965,12 @@ export default function SubscriptionBilling() {
                         });
                       }}
                       placeholder={t("Ex: 25 (ou -1 pour illimité)", "Ex: 25 (or -1 for unlimited)")}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
-                    <p className="text-xs text-muted-foreground">{t("Compatible ancienne version", "Backwards compatibility")}</p>
+                    <p className="text-xs text-[hsl(var(--muted-foreground))]">{t("Compatible ancienne version", "Backwards compatibility")}</p>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Simulations Vocales", "Voice Simulations")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Simulations Vocales", "Voice Simulations")}</Label>
                     <Input
                       type="number"
                       value={editPlanFormData.maxVoiceSims !== undefined && editPlanFormData.maxVoiceSims !== null
@@ -949,11 +986,11 @@ export default function SubscriptionBilling() {
                         });
                       }}
                       placeholder={t("Illimité si vide", "Unlimited if empty")}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Simulations Immigration", "Immigration Simulations")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Simulations Immigration", "Immigration Simulations")}</Label>
                     <Input
                       type="number"
                       value={editPlanFormData.maxImmSims !== undefined && editPlanFormData.maxImmSims !== null
@@ -969,11 +1006,11 @@ export default function SubscriptionBilling() {
                         });
                       }}
                       placeholder={t("Illimité si vide", "Unlimited if empty")}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Simulations TCF/TEF", "TCF/TEF Simulations")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Simulations TCF/TEF", "TCF/TEF Simulations")}</Label>
                     <Input
                       type="number"
                       value={editPlanFormData.maxTcfTefSims !== undefined && editPlanFormData.maxTcfTefSims !== null
@@ -989,11 +1026,11 @@ export default function SubscriptionBilling() {
                         });
                       }}
                       placeholder={t("Illimité si vide", "Unlimited if empty")}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Sessions live", "Live Sessions")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Sessions live", "Live Sessions")}</Label>
                     <Input
                       type="number"
                       value={editPlanFormData.maxLiveSessions !== undefined && editPlanFormData.maxLiveSessions !== null
@@ -1009,11 +1046,11 @@ export default function SubscriptionBilling() {
                         });
                       }}
                       placeholder={t("Illimité si vide", "Unlimited if empty")}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-foreground">{t("Tests max", "Max Tests")}</Label>
+                    <Label className="text-[hsl(var(--foreground))]">{t("Tests max", "Max Tests")}</Label>
                     <Input
                       type="number"
                       value={editPlanFormData.maxTests !== undefined && editPlanFormData.maxTests !== null
@@ -1029,7 +1066,7 @@ export default function SubscriptionBilling() {
                         });
                       }}
                       placeholder={t("Illimité si vide", "Unlimited if empty")}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                 </div>
@@ -1043,14 +1080,14 @@ export default function SubscriptionBilling() {
                       setSelectedPlan(null)
                     }}
                     disabled={isSaving}
-                    className="border-gray-200 dark:border-gray-700"
+                    className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]"
                   >
                     {t("Annuler", "Cancel")}
                   </Button>
                   <Button
                     onClick={handleSaveEditPlan}
                     disabled={isSaving}
-                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white"
                   >
                     {isSaving ? (
                       <>
@@ -1069,12 +1106,12 @@ export default function SubscriptionBilling() {
 
         {/* View Plan Details Dialog */}
         <Dialog open={isViewPlanOpen} onOpenChange={setIsViewPlanOpen}>
-          <DialogContent className="bg-card border-gray-200 dark:border-gray-700 text-foreground max-w-4xl">
+          <DialogContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))] max-w-4xl">
             <DialogHeader>
               <DialogTitle>
                 {t("Détails du plan", "Plan Details")}: {selectedPlan?.name}
               </DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogDescription className="text-[hsl(var(--muted-foreground))]">
                 {t("Informations complètes sur le plan d'abonnement", "Complete information about the subscription plan")}
               </DialogDescription>
             </DialogHeader>
@@ -1082,58 +1119,58 @@ export default function SubscriptionBilling() {
               <div className="space-y-6 py-4 max-h-[70vh] overflow-y-auto">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   {/* Basic Information */}
-                  <Card className="bg-muted border-gray-200 dark:border-gray-700">
+                  <Card className="bg-[hsl(var(--muted))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <CardHeader>
-                      <CardTitle className="text-foreground">{t("Informations de base", "Basic Information")}</CardTitle>
+                      <CardTitle className="text-[hsl(var(--foreground))]">{t("Informations de base", "Basic Information")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div>
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Nom", "Name")}</Label>
-                        <p className="text-foreground font-medium">{selectedPlan.name}</p>
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Nom", "Name")}</Label>
+                        <p className="text-[hsl(var(--foreground))] font-medium">{selectedPlan.name}</p>
                       </div>
                       <div>
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Nom (EN)", "Name (EN)")}</Label>
-                        <p className="text-foreground">{selectedPlan.nameEn || t("Non défini", "Not defined")}</p>
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Nom (EN)", "Name (EN)")}</Label>
+                        <p className="text-[hsl(var(--foreground))]">{selectedPlan.nameEn || t("Non défini", "Not defined")}</p>
                       </div>
                       <div>
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Niveau", "Tier")}</Label>
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Niveau", "Tier")}</Label>
                         <Badge variant="outline" className={getPlanColor(selectedPlan.tier)}>
                           {selectedPlan.tier}
                         </Badge>
                       </div>
                       <div>
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Prix", "Price")}</Label>
-                        <p className="text-foreground font-bold text-lg">
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Prix", "Price")}</Label>
+                        <p className="text-[hsl(var(--foreground))] font-bold text-lg">
                           {selectedPlan.price === 0 ? t("Gratuit", "Free") : `${selectedPlan.price.toLocaleString()} ${selectedPlan.currency}`}
                         </p>
                       </div>
                       <div>
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Cycle de facturation", "Billing Cycle")}</Label>
-                        <p className="text-foreground">{selectedPlan.billingCycle}</p>
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Cycle de facturation", "Billing Cycle")}</Label>
+                        <p className="text-[hsl(var(--foreground))]">{selectedPlan.billingCycle}</p>
                       </div>
                     </CardContent>
                   </Card>
 
                   {/* Features and Limitations */}
-                  <Card className="bg-muted border-gray-200 dark:border-gray-700">
+                  <Card className="bg-[hsl(var(--muted))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <CardHeader>
-                      <CardTitle className="text-foreground">{t("Fonctionnalités", "Features")}</CardTitle>
+                      <CardTitle className="text-[hsl(var(--foreground))]">{t("Fonctionnalités", "Features")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div>
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Fonctionnalités", "Features")}</Label>
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Fonctionnalités", "Features")}</Label>
                         <ul className="list-disc list-inside space-y-1 mt-2">
                           {selectedPlan.features?.map((feature: string, index: number) => (
-                            <li key={index} className="text-foreground text-sm">{feature}</li>
+                            <li key={index} className="text-[hsl(var(--foreground))] text-sm">{feature}</li>
                           ))}
                         </ul>
                       </div>
                       {selectedPlan.featuresEn && selectedPlan.featuresEn.length > 0 && (
                         <div>
-                          <Label className="text-sm font-medium text-muted-foreground">{t("Fonctionnalités (EN)", "Features (EN)")}</Label>
+                          <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Fonctionnalités (EN)", "Features (EN)")}</Label>
                           <ul className="list-disc list-inside space-y-1 mt-2">
                             {selectedPlan.featuresEn.map((feature: string, index: number) => (
-                              <li key={index} className="text-foreground text-sm">{feature}</li>
+                              <li key={index} className="text-[hsl(var(--foreground))] text-sm">{feature}</li>
                             ))}
                           </ul>
                         </div>
@@ -1144,33 +1181,33 @@ export default function SubscriptionBilling() {
 
                 {/* Limits and Statistics */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Card className="bg-muted border-gray-200 dark:border-gray-700">
+                  <Card className="bg-[hsl(var(--muted))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <CardHeader>
-                      <CardTitle className="text-foreground">{t("Limites", "Limits")}</CardTitle>
+                      <CardTitle className="text-[hsl(var(--foreground))]">{t("Limites", "Limits")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div>
-                          <Label className="text-sm font-medium text-muted-foreground">{t("Simulations max", "Max Simulations")}</Label>
-                          <p className="text-foreground font-medium">
+                          <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Simulations max", "Max Simulations")}</Label>
+                          <p className="text-[hsl(var(--foreground))] font-medium">
                             {selectedPlan.maxSimulations === -1 ? t("Illimité", "Unlimited") : selectedPlan.maxSimulations}
                           </p>
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-muted-foreground">{t("Sessions live max", "Max Live Sessions")}</Label>
-                          <p className="text-foreground font-medium">
+                          <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Sessions live max", "Max Live Sessions")}</Label>
+                          <p className="text-[hsl(var(--foreground))] font-medium">
                             {selectedPlan.maxLiveSessions === -1 ? t("Illimité", "Unlimited") : selectedPlan.maxLiveSessions}
                           </p>
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-muted-foreground">{t("Cours max", "Max Courses")}</Label>
-                          <p className="text-foreground font-medium">
+                          <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Cours max", "Max Courses")}</Label>
+                          <p className="text-[hsl(var(--foreground))] font-medium">
                             {selectedPlan.maxCourses === -1 ? t("Illimité", "Unlimited") : selectedPlan.maxCourses}
                           </p>
                         </div>
                         <div>
-                          <Label className="text-sm font-medium text-muted-foreground">{t("Tests max", "Max Tests")}</Label>
-                          <p className="text-foreground font-medium">
+                          <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Tests max", "Max Tests")}</Label>
+                          <p className="text-[hsl(var(--foreground))] font-medium">
                             {selectedPlan.maxTests === -1 ? t("Illimité", "Unlimited") : selectedPlan.maxTests}
                           </p>
                         </div>
@@ -1178,29 +1215,29 @@ export default function SubscriptionBilling() {
                     </CardContent>
                   </Card>
 
-                  <Card className="bg-muted border-gray-200 dark:border-gray-700">
+                  <Card className="bg-[hsl(var(--muted))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <CardHeader>
-                      <CardTitle className="text-foreground">{t("Statistiques", "Statistics")}</CardTitle>
+                      <CardTitle className="text-[hsl(var(--foreground))]">{t("Statistiques", "Statistics")}</CardTitle>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div>
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Abonnés actifs", "Active Subscribers")}</Label>
-                        <p className="text-foreground font-bold text-2xl">{(selectedPlan.subscribers || 0).toLocaleString()}</p>
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Abonnés actifs", "Active Subscribers")}</Label>
+                        <p className="text-[hsl(var(--foreground))] font-bold text-2xl">{(selectedPlan.subscribers || 0).toLocaleString()}</p>
                       </div>
                       <div>
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Revenus mensuels", "Monthly Revenue")}</Label>
-                        <p className="text-foreground font-bold text-lg">
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Revenus mensuels", "Monthly Revenue")}</Label>
+                        <p className="text-[hsl(var(--foreground))] font-bold text-lg">
                           {selectedPlan.revenue === 0 ? "0" : `${(selectedPlan.revenue / 1000000).toFixed(1)}M`} {selectedPlan.currency}
                         </p>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Statut", "Status")}</Label>
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Statut", "Status")}</Label>
                         <Badge variant={selectedPlan.isActive ? "default" : "secondary"}>
                           {selectedPlan.isActive ? t("Actif", "Active") : t("Inactif", "Inactive")}
                         </Badge>
                       </div>
                       <div className="flex items-center space-x-2">
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Populaire", "Popular")}</Label>
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Populaire", "Popular")}</Label>
                         <Badge variant={selectedPlan.isPopular ? "default" : "outline"}>
                           {selectedPlan.isPopular ? t("Oui", "Yes") : t("Non", "No")}
                         </Badge>
@@ -1210,27 +1247,27 @@ export default function SubscriptionBilling() {
                 </div>
 
                 {/* Description */}
-                <Card className="bg-muted border-gray-200 dark:border-gray-700">
+                <Card className="bg-[hsl(var(--muted))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                   <CardHeader>
-                    <CardTitle className="text-foreground">{t("Description", "Description")}</CardTitle>
+                    <CardTitle className="text-[hsl(var(--foreground))]">{t("Description", "Description")}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-foreground">{selectedPlan.description}</p>
+                    <p className="text-[hsl(var(--foreground))]">{selectedPlan.description}</p>
                     {selectedPlan.descriptionEn && (
                       <div className="mt-4">
-                        <Label className="text-sm font-medium text-muted-foreground">{t("Description (EN)", "Description (EN)")}</Label>
-                        <p className="text-foreground mt-2">{selectedPlan.descriptionEn}</p>
+                        <Label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Description (EN)", "Description (EN)")}</Label>
+                        <p className="text-[hsl(var(--foreground))] mt-2">{selectedPlan.descriptionEn}</p>
                       </div>
                     )}
                   </CardContent>
                 </Card>
 
                 <div className="flex justify-end space-x-2 pt-4">
-                  <Button variant="outline" onClick={() => setIsViewPlanOpen(false)} className="border-gray-200 dark:border-gray-700">
+                  <Button variant="outline" onClick={() => setIsViewPlanOpen(false)} className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     {t("Fermer", "Close")}
                   </Button>
                   <Button
-                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white"
                     onClick={() => {
                       setIsViewPlanOpen(false)
                       handleEditPlan(selectedPlan)
@@ -1247,43 +1284,43 @@ export default function SubscriptionBilling() {
         {/* Create Banner Dialog */}
         <Dialog open={isCreateBannerOpen} onOpenChange={setIsCreateBannerOpen}>
           <DialogTrigger asChild>
-            <Button className="bg-green-600 hover:bg-green-700 text-white ml-2">
+            <Button className="bg-[hsl(var(--success))] hover:bg-green-700 text-white ml-2">
               <Plus className="w-4 h-4 mr-2" />
               {t("Nouvelle bannière", "New Banner")}
             </Button>
           </DialogTrigger>
-          <DialogContent className="bg-card border-gray-200 dark:border-gray-700 text-foreground max-w-2xl">
+          <DialogContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))] max-w-2xl">
             <DialogHeader>
               <DialogTitle>{t("Créer une bannière promotionnelle", "Create Promotion Banner")}</DialogTitle>
-              <DialogDescription className="text-muted-foreground">
+              <DialogDescription className="text-[hsl(var(--muted-foreground))]">
                 {t("Créez des bannières pour promouvoir des offres et des réductions", "Create banners to promote offers and discounts")}
               </DialogDescription>
             </DialogHeader>
             <div className="space-y-6 py-4">
               <div className="space-y-2">
-                <Label className="text-foreground">{t("Titre de la bannière", "Banner Title")}</Label>
+                <Label className="text-[hsl(var(--foreground))]">{t("Titre de la bannière", "Banner Title")}</Label>
                 <Input
                   placeholder={t("Ex: Réduction de 50% sur Premium", "Ex: 50% off Premium")}
-                  className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label className="text-foreground">{t("Description", "Description")}</Label>
+                <Label className="text-[hsl(var(--foreground))]">{t("Description", "Description")}</Label>
                 <Textarea
                   placeholder={t("Décrivez l'offre promotionnelle...", "Describe the promotional offer...")}
-                  className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Type de réduction", "Discount Type")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Type de réduction", "Discount Type")}</Label>
                   <Select>
-                    <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                    <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                       <SelectValue placeholder={t("Sélectionner le type", "Select type")} />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                    <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                       <SelectItem value="percentage">{t("Pourcentage", "Percentage")}</SelectItem>
                       <SelectItem value="fixed">{t("Montant fixe", "Fixed Amount")}</SelectItem>
                       <SelectItem value="free">{t("Gratuit", "Free")}</SelectItem>
@@ -1291,39 +1328,39 @@ export default function SubscriptionBilling() {
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Valeur de la réduction", "Discount Value")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Valeur de la réduction", "Discount Value")}</Label>
                   <Input
                     type="number"
                     placeholder="50"
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Date de début", "Start Date")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Date de début", "Start Date")}</Label>
                   <Input
                     type="date"
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Date de fin", "End Date")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Date de fin", "End Date")}</Label>
                   <Input
                     type="date"
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-foreground">{t("Couleur de la bannière", "Banner Color")}</Label>
+                <Label className="text-[hsl(var(--foreground))]">{t("Couleur de la bannière", "Banner Color")}</Label>
                 <Select>
-                  <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue placeholder={t("Choisir une couleur", "Choose color")} />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <SelectItem value="red">🔴 {t("Rouge", "Red")}</SelectItem>
                     <SelectItem value="blue">🔵 {t("Bleu", "Blue")}</SelectItem>
                     <SelectItem value="green">🟢 {t("Vert", "Green")}</SelectItem>
@@ -1334,17 +1371,17 @@ export default function SubscriptionBilling() {
               </div>
 
               <div className="flex items-center space-x-2">
-                <Checkbox id="isActive" className="border-gray-200 dark:border-gray-700" />
-                <Label htmlFor="isActive" className="text-foreground">
+                <Checkbox id="isActive" className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]" />
+                <Label htmlFor="isActive" className="text-[hsl(var(--foreground))]">
                   {t("Bannière active", "Banner Active")}
                 </Label>
               </div>
 
               <div className="flex justify-end space-x-2 pt-4">
-                <Button variant="outline" onClick={() => setIsCreateBannerOpen(false)} className="border-gray-200 dark:border-gray-700">
+                <Button variant="outline" onClick={() => setIsCreateBannerOpen(false)} className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                   {t("Annuler", "Cancel")}
                 </Button>
-                <Button className="bg-green-600 hover:bg-green-700 text-white">
+                <Button className="bg-[hsl(var(--success))] hover:bg-green-700 text-white">
                   {t("Créer la bannière", "Create Banner")}
                 </Button>
               </div>
@@ -1355,33 +1392,33 @@ export default function SubscriptionBilling() {
 
       {/* Revenue Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card className="bg-card border-gray-200 dark:border-gray-700 shadow-sm">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
               {t("Revenus Totaux", "Total Revenue")}
             </CardTitle>
-            <DollarSign className="h-4 w-4 text-green-500" />
+            <DollarSign className="h-4 w-4 text-[hsl(var(--success))]" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">
+            <div className="text-2xl font-bold text-[hsl(var(--foreground))]">
               {(subscriptionAnalytics.totalRevenue / 1000000).toFixed(1)}M CFA
             </div>
-            <p className="text-xs text-green-500 flex items-center mt-1">
+            <p className="text-xs text-[hsl(var(--success))] flex items-center mt-1">
               <TrendingUp className="w-3 h-3 mr-1" />+{subscriptionAnalytics.monthlyGrowth}%{" "}
               {t("ce mois", "this month")}
             </p>
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-gray-200 dark:border-gray-700 shadow-sm">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
               {t("Abonnés Actifs", "Active Subscribers")}
             </CardTitle>
             <Users className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">
+            <div className="text-2xl font-bold text-[hsl(var(--foreground))]">
               {(subscriptionAnalytics.totalSubscribers || 0).toLocaleString()}
             </div>
             <p className="text-xs text-blue-500 flex items-center mt-1">
@@ -1391,15 +1428,15 @@ export default function SubscriptionBilling() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-gray-200 dark:border-gray-700 shadow-sm">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
               {t("ARPU Moyen", "Average ARPU")}
             </CardTitle>
             <CreditCard className="h-4 w-4 text-purple-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">
+            <div className="text-2xl font-bold text-[hsl(var(--foreground))]">
               {(subscriptionAnalytics.averageRevenuePerUser || 0).toLocaleString()} CFA
             </div>
             <p className="text-xs text-purple-500 flex items-center mt-1">
@@ -1409,15 +1446,15 @@ export default function SubscriptionBilling() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-gray-200 dark:border-gray-700 shadow-sm">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">
+            <CardTitle className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
               {t("Taux de Désabonnement", "Churn Rate")}
             </CardTitle>
             <AlertCircle className="h-4 w-4 text-yellow-500" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-foreground">{subscriptionAnalytics.churnRate}%</div>
+            <div className="text-2xl font-bold text-[hsl(var(--foreground))]">{subscriptionAnalytics.churnRate}%</div>
             <p className="text-xs text-yellow-500 flex items-center mt-1">
               <TrendingUp className="w-3 h-3 mr-1" />
               -0.8% {t("ce mois", "this month")}
@@ -1428,31 +1465,31 @@ export default function SubscriptionBilling() {
 
       {/* Subscription Management Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-card border border-gray-200 dark:border-gray-700">
+        <TabsList className="bg-[hsl(var(--card))] border border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <TabsTrigger
             value="overview"
-            className="data-[state=active]:bg-muted text-muted-foreground data-[state=active]:text-foreground"
+            className="data-[state=active]:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] data-[state=active]:text-[hsl(var(--foreground))]"
           >
             <CreditCard className="w-4 h-4 mr-2" />
             {t("Vue d'ensemble", "Overview")}
           </TabsTrigger>
           <TabsTrigger
             value="plans"
-            className="data-[state=active]:bg-muted text-muted-foreground data-[state=active]:text-foreground"
+            className="data-[state=active]:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] data-[state=active]:text-[hsl(var(--foreground))]"
           >
             <Users className="w-4 h-4 mr-2" />
             {t("Plans d'abonnement", "Subscription Plans")}
           </TabsTrigger>
           <TabsTrigger
             value="banners"
-            className="data-[state=active]:bg-muted text-muted-foreground data-[state=active]:text-foreground"
+            className="data-[state=active]:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] data-[state=active]:text-[hsl(var(--foreground))]"
           >
             <Zap className="w-4 h-4 mr-2" />
             {t("Bannières", "Banners")}
           </TabsTrigger>
           <TabsTrigger
             value="transactions"
-            className="data-[state=active]:bg-muted text-muted-foreground data-[state=active]:text-foreground"
+            className="data-[state=active]:bg-[hsl(var(--muted))] text-[hsl(var(--muted-foreground))] data-[state=active]:text-[hsl(var(--foreground))]"
           >
             <DollarSign className="w-4 h-4 mr-2" />
             {t("Transactions", "Transactions")}
@@ -1462,12 +1499,12 @@ export default function SubscriptionBilling() {
         <TabsContent value="overview">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             {/* Subscription Plans Overview */}
-            <Card className="bg-card border-gray-200 dark:border-gray-700 shadow-sm">
+            <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
               <CardHeader>
-                <CardTitle className="text-foreground">
+                <CardTitle className="text-[hsl(var(--foreground))]">
                   {t("Répartition des Abonnements", "Subscription Distribution")}
                 </CardTitle>
-                <CardDescription className="text-muted-foreground">
+                <CardDescription className="text-[hsl(var(--muted-foreground))]">
                   {t("Distribution des utilisateurs par plan", "User distribution by plan")}
                 </CardDescription>
               </CardHeader>
@@ -1477,33 +1514,33 @@ export default function SubscriptionBilling() {
                     {subscriptionPlans.map((plan) => (
                       <div
                         key={plan.id}
-                        className="flex items-center justify-between p-4 bg-muted rounded-lg border border-gray-200 dark:border-gray-700"
+                        className="flex items-center justify-between p-4 bg-[hsl(var(--muted))] rounded-lg border border-[hsl(var(--border))] dark:border-[hsl(var(--border))]"
                       >
                         <div className="flex items-center space-x-3">
                           <Badge variant="outline" className={getPlanColor(plan.color)}>
                             {plan.name}
                           </Badge>
                           <div>
-                            <p className="font-medium text-foreground">
+                            <p className="font-medium text-[hsl(var(--foreground))]">
                               {(plan.subscribers || 0).toLocaleString()} {t("abonnés", "subscribers")}
                             </p>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-sm text-[hsl(var(--muted-foreground))]">
                               {plan.price === 0 ? t("Gratuit", "Free") : `${plan.price.toLocaleString()} CFA/mois`}
                             </p>
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="font-bold text-foreground">
+                          <p className="font-bold text-[hsl(var(--foreground))]">
                             {plan.revenue === 0 ? "0" : `${(plan.revenue / 1000000).toFixed(1)}M`} CFA
                           </p>
-                          <p className="text-sm text-muted-foreground">{t("Revenus", "Revenue")}</p>
+                          <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("Revenus", "Revenue")}</p>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="text-center py-12">
-                    <div className="text-muted-foreground">
+                    <div className="text-[hsl(var(--muted-foreground))]">
                       <CreditCard className="w-12 h-12 mx-auto mb-4 opacity-50" />
                       <p className="text-lg font-medium">Aucun plan d'abonnement</p>
                       <p className="text-sm">Les plans d'abonnement apparaîtront ici une fois créés</p>
@@ -1514,10 +1551,10 @@ export default function SubscriptionBilling() {
             </Card>
 
             {/* Recent Activity */}
-            <Card className="bg-card border-gray-200 dark:border-gray-700 shadow-sm">
+            <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
               <CardHeader>
-                <CardTitle className="text-foreground">{t("Activité Récente", "Recent Activity")}</CardTitle>
-                <CardDescription className="text-muted-foreground">
+                <CardTitle className="text-[hsl(var(--foreground))]">{t("Activité Récente", "Recent Activity")}</CardTitle>
+                <CardDescription className="text-[hsl(var(--muted-foreground))]">
                   {t("Dernières transactions et abonnements", "Latest transactions and subscriptions")}
                 </CardDescription>
               </CardHeader>
@@ -1527,7 +1564,7 @@ export default function SubscriptionBilling() {
                     {recentTransactions.slice(0, 5).map((transaction) => (
                       <div
                         key={transaction.id}
-                        className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border border-gray-200 dark:border-gray-700/50"
+                        className="flex items-center justify-between p-3 bg-[hsl(var(--muted))]/50 rounded-lg border border-[hsl(var(--border))] dark:border-[hsl(var(--border))]/50"
                       >
                         <div className="flex items-center space-x-3">
                           <div
@@ -1539,14 +1576,14 @@ export default function SubscriptionBilling() {
                               }`}
                           />
                           <div>
-                            <p className="font-medium text-foreground">{transaction.user}</p>
-                            <p className="text-sm text-muted-foreground">
+                            <p className="font-medium text-[hsl(var(--foreground))]">{transaction.user}</p>
+                            <p className="text-sm text-[hsl(var(--muted-foreground))]">
                               {transaction.plan} • {transaction.method}
                             </p>
                           </div>
                         </div>
                         <div className="text-right">
-                          <p className="font-bold text-foreground">{(transaction.amount || 0).toLocaleString()} CFA</p>
+                          <p className="font-bold text-[hsl(var(--foreground))]">{(transaction.amount || 0).toLocaleString()} CFA</p>
                           <Badge variant="outline" className={getStatusColor(transaction.status)}>
                             {transaction.status === "completed"
                               ? t("Complété", "Completed")
@@ -1560,7 +1597,7 @@ export default function SubscriptionBilling() {
                   </div>
                 ) : (
                   <div className="text-center py-12">
-                    <div className="text-muted-foreground">
+                    <div className="text-[hsl(var(--muted-foreground))]">
                       <DollarSign className="w-12 h-12 mx-auto mb-4 opacity-50" />
                       <p className="text-lg font-medium">Aucune transaction récente</p>
                       <p className="text-sm">Les transactions apparaîtront ici</p>
@@ -1573,17 +1610,17 @@ export default function SubscriptionBilling() {
         </TabsContent>
 
         <TabsContent value="plans">
-          <Card className="bg-card border-gray-200 dark:border-gray-700 shadow-sm">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
             <CardHeader>
-              <CardTitle className="text-foreground">{t("Plans d'Abonnement", "Subscription Plans")}</CardTitle>
-              <CardDescription className="text-muted-foreground">
+              <CardTitle className="text-[hsl(var(--foreground))]">{t("Plans d'Abonnement", "Subscription Plans")}</CardTitle>
+              <CardDescription className="text-[hsl(var(--muted-foreground))]">
                 {t("Gérez tous les plans disponibles", "Manage all available plans")}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 {subscriptionPlans.map((plan) => (
-                  <Card key={plan.id} className="bg-muted border-gray-200 dark:border-gray-700 shadow-sm">
+                  <Card key={plan.id} className="bg-[hsl(var(--muted))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
                     <CardHeader>
                       <div className="flex items-center justify-between">
                         <Badge variant="outline" className={getPlanColor(plan.color)}>
@@ -1591,20 +1628,20 @@ export default function SubscriptionBilling() {
                         </Badge>
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                            <Button variant="ghost" size="sm" className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]">
                               <MoreHorizontal className="w-4 h-4" />
                             </Button>
                           </DropdownMenuTrigger>
-                          <DropdownMenuContent className="bg-card border-gray-200 dark:border-gray-700">
+                          <DropdownMenuContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                             <DropdownMenuItem
-                              className="text-foreground hover:bg-muted"
+                              className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
                               onClick={() => handleEditPlan(plan)}
                             >
                               <Edit className="w-4 h-4 mr-2" />
                               {t("Modifier", "Edit")}
                             </DropdownMenuItem>
                             <DropdownMenuItem
-                              className="text-foreground hover:bg-muted"
+                              className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
                               onClick={() => handleViewPlanDetails(plan)}
                             >
                               <Eye className="w-4 h-4 mr-2" />
@@ -1614,36 +1651,36 @@ export default function SubscriptionBilling() {
                         </DropdownMenu>
                       </div>
                       <div>
-                        <div className="text-3xl font-bold text-foreground">
+                        <div className="text-3xl font-bold text-[hsl(var(--foreground))]">
                           {plan.price === 0 ? t("Gratuit", "Free") : `${plan.price.toLocaleString()}`}
                         </div>
-                        {plan.price > 0 && <div className="text-sm text-muted-foreground">CFA/mois</div>}
+                        {plan.price > 0 && <div className="text-sm text-[hsl(var(--muted-foreground))]">CFA/mois</div>}
                       </div>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-4">
                         <div>
-                          <div className="text-2xl font-bold text-foreground">{(plan.subscribers || 0).toLocaleString()}</div>
-                          <div className="text-sm text-muted-foreground">
+                          <div className="text-2xl font-bold text-[hsl(var(--foreground))]">{(plan.subscribers || 0).toLocaleString()}</div>
+                          <div className="text-sm text-[hsl(var(--muted-foreground))]">
                             {t("Abonnés actifs", "Active subscribers")}
                           </div>
                         </div>
                         <div>
-                          <div className="text-lg font-semibold text-foreground">
+                          <div className="text-lg font-semibold text-[hsl(var(--foreground))]">
                             {plan.revenue === 0 ? "0" : `${(plan.revenue / 1000000).toFixed(1)}M`} CFA
                           </div>
-                          <div className="text-sm text-muted-foreground">
+                          <div className="text-sm text-[hsl(var(--muted-foreground))]">
                             {t("Revenus mensuels", "Monthly revenue")}
                           </div>
                         </div>
 
                         <div className="space-y-2">
-                          <div className="text-sm font-medium text-foreground">
+                          <div className="text-sm font-medium text-[hsl(var(--foreground))]">
                             {t("Niveaux éligibles", "Eligible Levels")}:
                           </div>
                           <div className="flex flex-wrap gap-1">
                             {plan.eligibleLevels?.map((level: string) => (
-                              <Badge key={level} variant="outline" className="text-xs bg-muted text-foreground">
+                              <Badge key={level} variant="outline" className="text-xs bg-[hsl(var(--muted))] text-[hsl(var(--foreground))]">
                                 {level}
                               </Badge>
                             ))}
@@ -1651,11 +1688,11 @@ export default function SubscriptionBilling() {
                         </div>
 
                         <div className="space-y-2">
-                          <div className="text-sm font-medium text-foreground">{t("Fonctionnalités", "Features")}:</div>
-                          <ul className="text-xs text-muted-foreground space-y-1">
+                          <div className="text-sm font-medium text-[hsl(var(--foreground))]">{t("Fonctionnalités", "Features")}:</div>
+                          <ul className="text-xs text-[hsl(var(--muted-foreground))] space-y-1">
                             {plan.features.map((feature: string, index: number) => (
                               <li key={index} className="flex items-center">
-                                <CheckCircle className="w-3 h-3 mr-2 text-green-500" />
+                                <CheckCircle className="w-3 h-3 mr-2 text-[hsl(var(--success))]" />
                                 {feature}
                               </li>
                             ))}
@@ -1671,10 +1708,10 @@ export default function SubscriptionBilling() {
         </TabsContent>
 
         <TabsContent value="banners">
-          <Card className="bg-card border-gray-200 dark:border-gray-700 shadow-sm">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
             <CardHeader>
-              <CardTitle className="text-foreground">{t("Bannières Promotionnelles", "Promotional Banners")}</CardTitle>
-              <CardDescription className="text-muted-foreground">
+              <CardTitle className="text-[hsl(var(--foreground))]">{t("Bannières Promotionnelles", "Promotional Banners")}</CardTitle>
+              <CardDescription className="text-[hsl(var(--muted-foreground))]">
                 {t("Gérez les bannières de promotion et de réduction", "Manage promotional and discount banners")}
               </CardDescription>
             </CardHeader>
@@ -1682,7 +1719,7 @@ export default function SubscriptionBilling() {
               {banners.length > 0 ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                   {banners.map((banner) => (
-                    <Card key={banner.id} className="bg-muted border-gray-200 dark:border-gray-700 shadow-sm">
+                    <Card key={banner.id} className="bg-[hsl(var(--muted))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
                       <CardHeader>
                         <div className="flex items-center justify-between">
                           <Badge variant="outline" className={banner.isActive ? "bg-green-500/10 text-green-400 border-green-500/20" : "bg-gray-500/10 text-gray-400 border-gray-500/20"}>
@@ -1690,16 +1727,16 @@ export default function SubscriptionBilling() {
                           </Badge>
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                              <Button variant="ghost" size="sm" className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]">
                                 <MoreHorizontal className="w-4 h-4" />
                               </Button>
                             </DropdownMenuTrigger>
-                            <DropdownMenuContent className="bg-card border-gray-200 dark:border-gray-700">
-                              <DropdownMenuItem className="text-foreground hover:bg-muted">
+                            <DropdownMenuContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                              <DropdownMenuItem className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                                 <Edit className="w-4 h-4 mr-2" />
                                 {t("Modifier", "Edit")}
                               </DropdownMenuItem>
-                              <DropdownMenuItem className="text-foreground hover:bg-muted">
+                              <DropdownMenuItem className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                                 <Eye className="w-4 h-4 mr-2" />
                                 {t("Aperçu", "Preview")}
                               </DropdownMenuItem>
@@ -1715,7 +1752,7 @@ export default function SubscriptionBilling() {
                           <h3 className="font-bold text-lg">{banner.title}</h3>
                           <p className="text-sm opacity-90">{banner.description}</p>
                           <div className="mt-2">
-                            <span className="text-xs bg-white/20 px-2 py-1 rounded">
+                            <span className="text-xs bg-[hsl(var(--background))]/20 px-2 py-1 rounded">
                               {banner.discountType === 'percentage' ? `${banner.discountValue}%` :
                                 banner.discountType === 'fixed' ? `${banner.discountValue} CFA` :
                                   t("Gratuit", "Free")}
@@ -1725,10 +1762,10 @@ export default function SubscriptionBilling() {
                       </CardHeader>
                       <CardContent>
                         <div className="space-y-2">
-                          <div className="text-sm text-muted-foreground">
+                          <div className="text-sm text-[hsl(var(--muted-foreground))]">
                             <strong>{t("Période", "Period")}:</strong> {banner.startDate} - {banner.endDate}
                           </div>
-                          <div className="text-sm text-muted-foreground">
+                          <div className="text-sm text-[hsl(var(--muted-foreground))]">
                             <strong>{t("Créé le", "Created on")}:</strong> {banner.createdAt}
                           </div>
                         </div>
@@ -1738,7 +1775,7 @@ export default function SubscriptionBilling() {
                 </div>
               ) : (
                 <div className="text-center py-12">
-                  <div className="text-muted-foreground">
+                  <div className="text-[hsl(var(--muted-foreground))]">
                     <Zap className="w-12 h-12 mx-auto mb-4 opacity-50" />
                     <p className="text-lg font-medium">Aucune bannière créée</p>
                     <p className="text-sm">Créez votre première bannière promotionnelle</p>
@@ -1750,12 +1787,12 @@ export default function SubscriptionBilling() {
         </TabsContent>
 
         <TabsContent value="transactions">
-          <Card className="bg-card border-gray-200 dark:border-gray-700 shadow-sm">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm">
             <CardHeader>
-              <CardTitle className="text-foreground">
+              <CardTitle className="text-[hsl(var(--foreground))]">
                 {t("Historique des Transactions", "Transaction History")}
               </CardTitle>
-              <CardDescription className="text-muted-foreground">
+              <CardDescription className="text-[hsl(var(--muted-foreground))]">
                 {t("Toutes les transactions de paiement", "All payment transactions")}
               </CardDescription>
             </CardHeader>
@@ -1764,32 +1801,41 @@ export default function SubscriptionBilling() {
               <div className="flex flex-col md:flex-row gap-4 mb-6">
                 <div className="flex-1">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-4 h-4" />
                     <Input
                       placeholder={t("Rechercher une transaction...", "Search transaction...")}
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                      className="pl-10 bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      value={paymentsSearch}
+                      onChange={(e) => {
+                        setPaymentsSearch(e.target.value)
+                        setPaymentsPage(1)
+                      }}
+                      className="pl-10 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
                 </div>
-                <Select value={filterPlan} onValueChange={setFilterPlan}>
-                  <SelectTrigger className="w-full md:w-40 bg-input border-gray-200 dark:border-gray-700 text-foreground">
-                    <SelectValue placeholder={t("Plan", "Plan")} />
+                <Select value={paymentsType} onValueChange={(val) => {
+                  setPaymentsType(val)
+                  setPaymentsPage(1)
+                }}>
+                  <SelectTrigger className="w-full md:w-40 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
+                    <SelectValue placeholder={t("Type", "Type")} />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                    <SelectItem value="all">{t("Tous les plans", "All plans")}</SelectItem>
-                    <SelectItem value="Essentiel">Essentiel</SelectItem>
-                    <SelectItem value="Premium">Premium</SelectItem>
-                    <SelectItem value="Pro+">Pro+</SelectItem>
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                    <SelectItem value="all">{t("Tous les types", "All types")}</SelectItem>
+                    <SelectItem value="SUBSCRIPTION">{t("Abonnement", "Subscription")}</SelectItem>
+                    <SelectItem value="COURSE">{t("Cours", "Course")}</SelectItem>
+                    <SelectItem value="ONE_TIME">{t("Achat unique", "One-time")}</SelectItem>
                   </SelectContent>
                 </Select>
-                <Select value={filterStatus} onValueChange={setFilterStatus}>
-                  <SelectTrigger className="w-full md:w-40 bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                <Select value={paymentsStatus} onValueChange={(val) => {
+                  setPaymentsStatus(val)
+                  setPaymentsPage(1)
+                }}>
+                  <SelectTrigger className="w-full md:w-40 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue placeholder={t("Statut", "Status")} />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                    <SelectItem value="all">{t("Tous", "All")}</SelectItem>
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                    <SelectItem value="all">{t("Tous les statuts", "All statuses")}</SelectItem>
                     <SelectItem value="completed">{t("Complété", "Completed")}</SelectItem>
                     <SelectItem value="pending">{t("En attente", "Pending")}</SelectItem>
                     <SelectItem value="failed">{t("Échoué", "Failed")}</SelectItem>
@@ -1797,75 +1843,166 @@ export default function SubscriptionBilling() {
                 </Select>
               </div>
 
-              <div className="overflow-x-auto">
+              <div className="overflow-x-auto relative min-h-[400px]">
+                {paymentsLoading && (
+                  <div className="absolute inset-0 bg-[hsl(var(--background))]/50 flex items-center justify-center z-10 transition-opacity">
+                    <Loader2 className="w-8 h-8 animate-spin text-emerald-500" />
+                  </div>
+                )}
                 <Table>
                   <TableHeader>
-                    <TableRow className="border-gray-200 dark:border-gray-700">
-                      <TableHead className="text-foreground">{t("Transaction", "Transaction")}</TableHead>
-                      <TableHead className="text-foreground">{t("Utilisateur", "User")}</TableHead>
-                      <TableHead className="text-foreground">{t("Plan", "Plan")}</TableHead>
-                      <TableHead className="text-foreground">{t("Montant", "Amount")}</TableHead>
-                      <TableHead className="text-foreground">{t("Méthode", "Method")}</TableHead>
-                      <TableHead className="text-foreground">{t("Statut", "Status")}</TableHead>
-                      <TableHead className="text-foreground">{t("Date", "Date")}</TableHead>
-                      <TableHead className="text-foreground">{t("Actions", "Actions")}</TableHead>
+                    <TableRow className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                      <TableHead className="text-[hsl(var(--foreground))]">{t("Transaction", "Transaction")}</TableHead>
+                      <TableHead className="text-[hsl(var(--foreground))]">{t("Utilisateur", "User")}</TableHead>
+                      <TableHead className="text-[hsl(var(--foreground))]">{t("Type", "Type")}</TableHead>
+                      <TableHead className="text-[hsl(var(--foreground))]">{t("Montant", "Amount")}</TableHead>
+                      <TableHead className="text-[hsl(var(--foreground))]">{t("Méthode", "Method")}</TableHead>
+                      <TableHead className="text-[hsl(var(--foreground))]">{t("Statut", "Status")}</TableHead>
+                      <TableHead className="text-[hsl(var(--foreground))]">{t("Date", "Date")}</TableHead>
+                      <TableHead className="text-[hsl(var(--foreground))] text-right">{t("Actions", "Actions")}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {recentTransactions.map((transaction) => (
-                      <TableRow key={transaction.id} className="border-gray-200 dark:border-gray-700 hover:bg-muted/50">
-                        <TableCell className="font-mono text-sm text-foreground">{transaction.transactionId}</TableCell>
-                        <TableCell className="text-foreground">{transaction.user}</TableCell>
-                        <TableCell>
-                          <Badge
-                            variant="outline"
-                            className={getPlanColor(
-                              subscriptionPlans.find((p) => p.name === transaction.plan)?.color || "gray",
-                            )}
-                          >
-                            {transaction.plan}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="font-semibold text-foreground">
-                          {(transaction.amount || 0).toLocaleString()} CFA
-                        </TableCell>
-                        <TableCell className="text-foreground">{transaction.method}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className={getStatusColor(transaction.status)}>
-                            {transaction.status === "completed"
-                              ? t("Complété", "Completed")
-                              : transaction.status === "pending"
-                                ? t("En attente", "Pending")
-                                : t("Échoué", "Failed")}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-foreground">{transaction.date}</TableCell>
-                        <TableCell>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-                                <MoreHorizontal className="w-4 h-4" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="bg-card border-gray-200 dark:border-gray-700">
-                              <DropdownMenuItem className="text-foreground hover:bg-muted">
-                                <Eye className="w-4 h-4 mr-2" />
-                                {t("Voir détails", "View Details")}
-                              </DropdownMenuItem>
-                              {transaction.status === "failed" && (
-                                <DropdownMenuItem className="text-blue-400 hover:bg-muted">
-                                  <RefreshCw className="w-4 h-4 mr-2" />
-                                  {t("Relancer", "Retry")}
+                    {recentTransactions.length > 0 ? (
+                      recentTransactions.map((transaction) => (
+                        <TableRow key={transaction.id} className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] hover:bg-[hsl(var(--muted))]/50 transition-colors">
+                          <TableCell className="font-mono text-xs text-[hsl(var(--foreground))] max-w-[120px] truncate" title={transaction.transactionId || transaction.id}>
+                            {transaction.transactionId || transaction.id}
+                          </TableCell>
+                          <TableCell className="text-[hsl(var(--foreground))]">
+                            <div className="flex flex-col">
+                              <span className="font-medium">{transaction.user?.name || transaction.userName || t("Utilisateur", "User")}</span>
+                              <span className="text-xs text-[hsl(var(--muted-foreground))]">{transaction.user?.email || transaction.userEmail}</span>
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge
+                              variant="outline"
+                              className={transaction.type === "SUBSCRIPTION" ? "bg-blue-500/10 text-blue-400" : "bg-purple-500/10 text-purple-400"}
+                            >
+                              {transaction.type === "SUBSCRIPTION" ? t("Abonnement", "Subscription") : transaction.type}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="font-semibold text-[hsl(var(--foreground))]">
+                            {(transaction.amount || 0).toLocaleString()} CFA
+                          </TableCell>
+                          <TableCell className="text-[hsl(var(--foreground))]">
+                            {transaction.paymentMethod || transaction.method || t("Inconnu", "Unknown")}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className={getStatusColor(transaction.status)}>
+                              {transaction.status === "completed"
+                                ? t("Complété", "Completed")
+                                : transaction.status === "pending"
+                                  ? t("En attente", "Pending")
+                                  : t("Échoué", "Failed")}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-[hsl(var(--foreground))] whitespace-nowrap">
+                            {transaction.createdAt ? new Date(transaction.createdAt).toLocaleDateString() : transaction.date}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]">
+                                  <MoreHorizontal className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                                <DropdownMenuItem className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
+                                  <Eye className="w-4 h-4 mr-2" />
+                                  {t("Voir détails", "View Details")}
                                 </DropdownMenuItem>
-                              )}
-                            </DropdownMenuContent>
-                          </DropdownMenu>
+                                {transaction.status === "failed" && (
+                                  <DropdownMenuItem className="text-blue-400 hover:bg-[hsl(var(--muted))]">
+                                    <RefreshCw className="w-4 h-4 mr-2" />
+                                    {t("Relancer", "Retry")}
+                                  </DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={8} className="h-24 text-center text-[hsl(var(--muted-foreground))]">
+                          {t("Aucune transaction trouvée", "No transactions found")}
                         </TableCell>
                       </TableRow>
-                    ))}
+                    )}
                   </TableBody>
                 </Table>
               </div>
+
+              {/* Pagination */}
+              {paymentsPagination.totalPages > 1 && (
+                <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
+                    {t("Affichage de", "Showing")} <span className="font-medium text-[hsl(var(--foreground))]">{(paymentsPage - 1) * paymentsLimit + 1}</span> {t("à", "to")} <span className="font-medium text-[hsl(var(--foreground))]">{Math.min(paymentsPage * paymentsLimit, paymentsPagination.total)}</span> {t("sur", "of")} <span className="font-medium text-[hsl(var(--foreground))]">{paymentsPagination.total}</span> {t("transactions", "transactions")}
+                  </p>
+                  <Pagination>
+                    <PaginationContent>
+                      <PaginationItem>
+                        <PaginationPrevious 
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            if (paymentsPage > 1) setPaymentsPage(paymentsPage - 1)
+                          }}
+                          className={paymentsPage === 1 ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        />
+                      </PaginationItem>
+                      
+                      {Array.from({ length: Math.min(5, paymentsPagination.totalPages) }, (_, i) => {
+                        let pageNum;
+                        if (paymentsPagination.totalPages <= 5) {
+                          pageNum = i + 1;
+                        } else if (paymentsPage <= 3) {
+                          pageNum = i + 1;
+                        } else if (paymentsPage >= paymentsPagination.totalPages - 2) {
+                          pageNum = paymentsPagination.totalPages - 4 + i;
+                        } else {
+                          pageNum = paymentsPage - 2 + i;
+                        }
+
+                        return (
+                          <PaginationItem key={pageNum}>
+                            <PaginationLink
+                              href="#"
+                              isActive={paymentsPage === pageNum}
+                              onClick={(e) => {
+                                e.preventDefault()
+                                setPaymentsPage(pageNum)
+                              }}
+                              className="cursor-pointer"
+                            >
+                              {pageNum}
+                            </PaginationLink>
+                          </PaginationItem>
+                        );
+                      })}
+
+                      {paymentsPagination.totalPages > 5 && paymentsPage < paymentsPagination.totalPages - 2 && (
+                        <PaginationItem>
+                          <PaginationEllipsis />
+                        </PaginationItem>
+                      )}
+
+                      <PaginationItem>
+                        <PaginationNext 
+                          href="#"
+                          onClick={(e) => {
+                            e.preventDefault()
+                            if (paymentsPage < paymentsPagination.totalPages) setPaymentsPage(paymentsPage + 1)
+                          }}
+                          className={paymentsPage === paymentsPagination.totalPages ? "pointer-events-none opacity-50" : "cursor-pointer"}
+                        />
+                      </PaginationItem>
+                    </PaginationContent>
+                  </Pagination>
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>

@@ -173,7 +173,7 @@ export class RoleBasedSessionManager {
       } else if (role === 'SENIOR_MANAGER' || role === 'JUNIOR_MANAGER') {
         window.location.href = '/manager'
       } else {
-        window.location.href = '/connexion'
+        window.location.href = '/'
       }
     }
   }
@@ -260,19 +260,19 @@ export class RoleBasedSessionManager {
           role,
           currentPath,
           isOnAdminPage,
-          redirectTo: role === 'ADMIN' || isOnAdminPage ? '/admin/login' : '/connexion'
+          redirectTo: '/'
         })
         
         if (role === 'ADMIN' || isOnAdminPage) {
           console.log('✅ Redirecting admin to /admin/login')
-          window.location.href = '/admin/login'
+          window.location.href = '/'
         } else if (role === 'SENIOR_MANAGER' || role === 'JUNIOR_MANAGER') {
           console.log('✅ Redirecting manager to /manager')
           window.location.href = '/manager'
         } else {
-          console.log('✅ Redirecting student to /connexion')
-          // Students and regular users go to /connexion
-          window.location.href = '/connexion'
+          console.log('✅ Redirecting student to /')
+          // Students and regular users go to /
+          window.location.href = '/'
         }
       }
     }

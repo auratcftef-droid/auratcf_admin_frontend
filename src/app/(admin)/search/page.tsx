@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import Link from "next/link"
 
 interface SearchResult {
@@ -121,7 +121,7 @@ export default function AdminSearchPage() {
                 )}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-10 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400 focus:border-blue-500"
+                className="pl-10 bg-slate-700 border-slate-600 text-white placeholder:text-slate-400 focus:border-[hsl(var(--primary))]"
               />
             </div>
 
@@ -176,7 +176,7 @@ export default function AdminSearchPage() {
           {/* Loading State */}
           {isSearching && (
             <div className="flex items-center justify-center py-12">
-              <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin"></div>
+              <div className="w-8 h-8 border-4 border-[hsl(var(--primary))] border-t-transparent rounded-full animate-spin"></div>
             </div>
           )}
 

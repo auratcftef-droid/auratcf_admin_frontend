@@ -1,0 +1,87 @@
+.container {
+  @apply bg-white rounded-2xl p-6 shadow-sm border border-slate-100;
+}
+
+.title {
+  @apply text-lg font-semibold text-slate-900 mb-4;
+}
+
+.timeline {
+  @apply space-y-4;
+}
+
+.emptyState {
+  @apply flex flex-col items-center justify-center py-8 text-center;
+}
+
+.emptyIcon {
+  @apply w-12 h-12 text-slate-300 mb-3;
+}
+
+.emptyText {
+  @apply text-sm text-slate-500;
+}
+
+.timelineItem {
+  @apply flex gap-4;
+}
+
+.timelineLeft {
+  @apply flex flex-col items-center;
+}
+
+.iconWrapper {
+  @apply w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0;
+}
+
+.icon {
+  @apply w-5 h-5 text-white;
+}
+
+.blue {
+  @apply bg-blue-500;
+}
+
+.emerald {
+  @apply bg-emerald-500;
+}
+
+.amber {
+  @apply bg-amber-500;
+}
+
+.violet {
+  @apply bg-violet-500;
+}
+
+.rose {
+  @apply bg-rose-500;
+}
+
+.cyan {
+  @apply bg-cyan-500;
+}
+
+.slate {
+  @apply bg-slate-500;
+}
+
+.timelineLine {
+  @apply w-0.5 flex-1 bg-slate-200 mt-2;
+}
+
+.timelineContent {
+  @apply flex-1 pb-4;
+}
+
+.actionText {
+  @apply text-sm font-medium text-slate-900;
+}
+
+.targetText {
+  @apply text-slate-500 font-normal;
+}
+
+.timestamp {
+  @apply text-xs text-slate-400 mt-1 block;
+}

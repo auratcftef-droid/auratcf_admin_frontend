@@ -1,0 +1,40 @@
+.adminLayout {
+  display: flex;
+  min-height: 100vh;
+  background-color: #0d0e11;
+  color: #f0f1f3;
+  font-family: 'Inter', sans-serif;
+  overflow: hidden;
+}
+
+.mainContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.contentScrollable {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.contentScrollable::-webkit-scrollbar {
+  width: 6px;
+}
+
+.contentScrollable::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.contentScrollable::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 99px;
+}
+
+.contentScrollable::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.1);
+}

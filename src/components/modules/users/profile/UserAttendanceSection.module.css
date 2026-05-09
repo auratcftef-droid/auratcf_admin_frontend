@@ -1,0 +1,242 @@
+.attendanceStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.statCard {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  background: hsl(var(--muted) / 0.2);
+}
+
+.statIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  background: hsl(var(--primary) / 0.1);
+  color: hsl(var(--primary));
+}
+
+.statInfo {
+  flex: 1;
+}
+
+.statValue {
+  font-size: 18px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  margin: 0 0 2px 0;
+  line-height: 1;
+}
+
+.statLabel {
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+  margin: 0;
+  line-height: 1.2;
+}
+
+.chartSection {
+  margin-bottom: 24px;
+}
+
+.chartTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  margin: 0 0 16px 0;
+}
+
+.chart {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+  height: 120px;
+  padding: 8px 0;
+}
+
+.monthBar {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.barContainer {
+  width: 100%;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.presentBar {
+  width: 100%;
+  background: hsl(142, 71%, 45%);
+  border-radius: 2px 2px 0 0;
+  min-height: 4px;
+  transition: height 0.3s ease;
+}
+
+.absentBar {
+  width: 100%;
+  background: hsl(0, 84%, 60%);
+  border-radius: 2px 2px 0 0;
+  min-height: 4px;
+  transition: height 0.3s ease;
+}
+
+.monthLabel {
+  font-size: 11px;
+  color: hsl(var(--muted-foreground));
+  font-weight: 500;
+}
+
+.monthStats {
+  display: flex;
+  gap: 8px;
+  font-size: 10px;
+}
+
+.presentCount {
+  color: hsl(142, 71%, 45%);
+  font-weight: 600;
+}
+
+.absentCount {
+  color: hsl(0, 84%, 60%);
+  font-weight: 600;
+}
+
+.recentSessions {
+  border-top: 1px solid hsl(var(--border));
+  padding-top: 16px;
+}
+
+.recentTitle {
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  margin: 0 0 12px 0;
+}
+
+.sessionList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sessionItem {
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  padding: 16px;
+  background: hsl(var(--card));
+}
+
+.sessionHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sessionName {
+  font-size: 14px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+  flex: 1;
+}
+
+.sessionStatus {
+  font-size: 11px;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.sessionStatus.present {
+  background: hsl(142, 71%, 45% / 0.1);
+  color: hsl(142, 71%, 45%);
+}
+
+.sessionStatus.absent {
+  background: hsl(0, 84%, 60% / 0.1);
+  color: hsl(0, 84%, 60%);
+}
+
+.sessionDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.courseInfo,
+.timeInfo,
+.durationInfo,
+.instructorInfo,
+.attendanceDuration {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: hsl(var(--muted-foreground));
+}
+
+.courseInfo {
+  color: hsl(var(--primary));
+  font-weight: 500;
+}
+
+.timeInfo {
+  color: hsl(var(--foreground));
+}
+
+.durationInfo {
+  color: hsl(var(--muted-foreground));
+}
+
+.instructorInfo {
+  color: hsl(var(--foreground));
+}
+
+.attendanceDuration {
+  color: hsl(142, 71%, 45%);
+  font-weight: 500;
+}
+
+@media (max-width: 768px) {
+  .attendanceStats {
+    grid-template-columns: 1fr;
+  }
+  
+  .chart {
+    height: 100px;
+  }
+  
+  .barContainer {
+    height: 60px;
+  }
+  
+  .sessionHeader {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  
+  .sessionDetails {
+    gap: 4px;
+  }
+}

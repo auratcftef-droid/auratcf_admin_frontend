@@ -129,7 +129,7 @@ export class RoleRedirectManager {
     
     // If we have a stored role but no current auth, suggest login with role
     if (storedRole && lastSection) {
-      return `/connexion?role=${storedRole.toLowerCase()}`
+      return `/?role=${storedRole.toLowerCase()}`
     }
 
     return null

@@ -23,10 +23,14 @@ import {
   Activity,
   Shield
 } from "lucide-react"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { apiClient } from "@/lib/api-client"
 import { toast } from "sonner"
 import { format } from "date-fns"
+import useSWR from 'swr'
+import { EmeraldLoader } from "@/components/shared/utils/EmeraldLoader"
+
+const fetcher = (url: string) => apiClient.get(url).then((res: any) => res)
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -94,149 +98,80 @@ interface AnalyticsData {
 
 export default function AdminAnalyticsPage() {
   const { lang } = useLanguage()
-  const [loading, setLoading] = useState(true)
-  const [refreshing, setRefreshing] = useState(false)
-  const [analyticsData, setAnalyticsData] = useState<AnalyticsData | null>(null)
   const [selectedPeriod, setSelectedPeriod] = useState("30d")
   const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("all")
   const [selectedCountry] = useState("all")
 
+  // Use SWR for data fetching
+  const queryParams = new URLSearchParams({
+    timeframe: selectedPeriod,
+    ...(selectedPaymentMethod !== "all" && { paymentMethod: selectedPaymentMethod }),
+    ...(selectedCountry !== "all" && { country: selectedCountry }),
+    limit: "50" // Standardize with Batch 1 limits
+  }).toString()
+
+  const { data: analyticsResponse, error, isLoading: swrLoading, isValidating, mutate } = useSWR(
+    `/admin/analytics?${queryParams}`,
+    fetcher,
+    { revalidateOnFocus: false }
+  )
+
+  const loading = swrLoading || (!analyticsResponse && !error)
+  const refreshing = isValidating
+
   const t = (fr: string, en: string) => (lang === "fr" ? fr : en)
 
+  const analyticsData: AnalyticsData | null = (analyticsResponse?.success && analyticsResponse?.data) 
+    ? analyticsResponse.data as AnalyticsData 
+    : null
+
+  // Error handling
   useEffect(() => {
-    fetchAnalyticsData()
-  }, [selectedPeriod])
-
-  const fetchAnalyticsData = async () => {
-    try {
-      setLoading(true)
-      const params = new URLSearchParams({
-        timeframe: selectedPeriod,
-        ...(selectedPaymentMethod !== "all" && { paymentMethod: selectedPaymentMethod }),
-        ...(selectedCountry !== "all" && { country: selectedCountry }),
-      })
-
-      // FIXED: Add timeout and better error handling
-      const response = await apiClient.get(`/admin/analytics?${params.toString()}`, {
-        timeout: 60000 // 60 seconds timeout
-      })
-      
-      // apiClient.get() returns response.data which is ApiResponse<T> = { success: boolean, data: T, message?: string }
-      // So response is already { success, data, message }
-      const responseData = response as any
-      
-      console.log('📊 Analytics response structure:', {
-        hasResponse: !!response,
-        responseKeys: Object.keys(response || {}),
-        hasSuccess: !!responseData?.success,
-        hasData: !!responseData?.data,
-        dataType: typeof responseData?.data,
-        dataKeys: responseData?.data ? Object.keys(responseData.data) : [],
-        dataIsObject: responseData?.data && typeof responseData.data === 'object' && !Array.isArray(responseData.data)
-      })
-      
-      // Check if response has success and data properties
-      if (responseData?.success && responseData?.data) {
-        // Data is in responseData.data - this is the correct structure
-        const analyticsData = responseData.data
-        
-        // Verify analyticsData has expected properties
-        if (typeof analyticsData === 'object' && analyticsData !== null && !Array.isArray(analyticsData)) {
-          // Check if it has at least one expected analytics property
-          const hasAnalyticsProps = 'totalRevenue' in analyticsData || 
-                                   'totalTransactions' in analyticsData || 
-                                   'userStats' in analyticsData ||
-                                   'payments' in analyticsData
-          
-          if (hasAnalyticsProps) {
-            setAnalyticsData(analyticsData)
-          } else {
-            console.warn('Analytics data missing expected properties', { 
-              analyticsDataKeys: Object.keys(analyticsData),
-              analyticsData 
-            })
-            throw new Error('Analytics data missing expected properties')
-          }
-        } else {
-          console.warn('Analytics data is not a valid object', { 
-            type: typeof analyticsData,
-            isArray: Array.isArray(analyticsData),
-            analyticsData 
-          })
-          throw new Error('Analytics data is not a valid object')
-        }
-      } else if (responseData?.success && !responseData?.data && responseData?.totalRevenue !== undefined) {
-        // Data might be directly in responseData (no nested data property)
-        setAnalyticsData(responseData)
-      } else {
-        console.warn('Analytics response missing data, using fallback', { 
-          response: responseData,
-          success: responseData?.success,
-          hasData: !!responseData?.data,
-          dataKeys: responseData?.data ? Object.keys(responseData.data) : []
-        })
-        throw new Error('Failed to fetch analytics data: Invalid response structure')
-      }
-    } catch (error: any) {
+    if (error) {
       console.error('Error fetching analytics:', error)
-      
-      // More specific error messages
-      const errorMessage = error?.response?.data?.error?.message || 
-                          error?.message || 
-                          t("Erreur lors du chargement des données", "Error loading data")
-      
-      toast.error(errorMessage)
-      
-      // Set empty data structure on error to prevent crashes
-      setAnalyticsData({
-        totalRevenue: 0,
-        monthlyRevenue: 0,
-        totalTransactions: 0,
-        successfulPayments: 0,
-        failedPayments: 0,
-        averageOrderValue: 0,
-        revenueGrowth: 0,
-        userGrowth: 0,
-        conversionRate: 0,
-        churnRate: 0,
-        payments: [],
-        revenueByPeriod: [],
-        paymentsByMethod: [],
-        subscriptionDistribution: [],
-        geographicDistribution: [],
-        userStats: {
-          totalUsers: 0,
-          newUsers: 0,
-          activeUsers: 0,
-          subscriptionDistribution: []
-        }
-      })
-    } finally {
-      setLoading(false)
+      toast.error(t("Erreur lors du chargement des données", "Error loading data"))
     }
-  }
+  }, [error, lang])
 
   const refreshData = async () => {
-    setRefreshing(true)
-    await fetchAnalyticsData()
-    setRefreshing(false)
+    mutate()
     toast.success(t("Données actualisées", "Data refreshed"))
   }
 
   const exportData = () => {
-    // Implementation for data export
+    // Implementation for general data export
     toast.success(t("Export en cours...", "Exporting data..."))
   }
 
+  const exportUserAnalytics = async () => {
+    try {
+      toast.loading(t("Préparation de l'export des utilisateurs...", "Preparing user export..."))
+      
+      const response = await apiClient.get('/admin/analytics/export-users', { 
+        responseType: 'blob' 
+      }) as any
+      
+      const blob = new Blob([response], { type: 'text/csv' })
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `user-analytics-${format(new Date(), 'yyyy-MM-dd')}.csv`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+      
+      toast.dismiss()
+      toast.success(t("Export réussi", "Export successful"))
+    } catch (error) {
+      console.error('Export error:', error)
+      toast.dismiss()
+      toast.error(t("Échec de l'export", "Export failed"))
+    }
+  }
+
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[400px]">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-muted-foreground">{t("Chargement des analytics...", "Loading analytics...")}</p>
-        </div>
-      </div>
-    )
+    return <EmeraldLoader message={lang === 'fr' ? 'Chargement des analyses...' : 'Loading analytics...'} />
   }
 
   return (
@@ -244,12 +179,12 @@ export default function AdminAnalyticsPage() {
       {/* Header */}
       <div className="flex items-center justify-between mb-8">
         <div className="flex items-center gap-3">
-          <Shield className="h-8 w-8 text-primary" />
+          <Shield className="h-8 w-8 text-[hsl(var(--foreground))]" />
           <div>
-            <h1 className="text-3xl font-bold text-foreground">
+            <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">
               {t("Analytics Financières", "Financial Analytics")}
             </h1>
-            <p className="text-muted-foreground">
+            <p className="text-[hsl(var(--muted-foreground))]">
               {t("Tableau de bord financier en temps réel", "Real-time financial dashboard")}
             </p>
           </div>
@@ -261,15 +196,19 @@ export default function AdminAnalyticsPage() {
           </Button>
           <Button variant="outline" onClick={exportData}>
             <Download className="h-4 w-4 mr-2" />
-            {t("Exporter", "Export")}
+            {t("Exporter Financement", "Export Finance")}
+          </Button>
+          <Button variant="outline" className="bg-primary/10 border-primary/20 text-[hsl(var(--foreground))] hover:bg-primary/20" onClick={exportUserAnalytics}>
+            <Download className="h-4 w-4 mr-2" />
+            {t("Exporter Utilisateurs", "Export Users")}
           </Button>
         </div>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap items-center gap-4 mb-6 p-4 bg-card border rounded-lg">
+      <div className="flex flex-wrap items-center gap-4 mb-6 p-4 bg-[hsl(var(--card))] border rounded-lg">
         <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-muted-foreground" />
+          <Filter className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
           <span className="text-sm font-medium">{t("Filtres", "Filters")}:</span>
         </div>
         
@@ -305,14 +244,14 @@ export default function AdminAnalyticsPage() {
             <CardTitle className="text-sm font-medium">
               {t("Revenus totaux", "Total Revenue")}
             </CardTitle>
-            <DollarSign className="h-4 w-4 text-muted-foreground" />
+            <DollarSign className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
               {analyticsData?.totalRevenue.toLocaleString()} FCFA
             </div>
-            <div className="flex items-center text-xs text-muted-foreground">
-              <TrendingUp className="h-3 w-3 mr-1 text-green-500" />
+            <div className="flex items-center text-xs text-[hsl(var(--muted-foreground))]">
+              <TrendingUp className="h-3 w-3 mr-1 text-[hsl(var(--success))]" />
               +{analyticsData?.revenueGrowth}% {t("ce mois", "this month")}
             </div>
           </CardContent>
@@ -323,14 +262,14 @@ export default function AdminAnalyticsPage() {
             <CardTitle className="text-sm font-medium">
               {t("Transactions", "Transactions")}
             </CardTitle>
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
+            <CreditCard className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
               {analyticsData?.totalTransactions.toLocaleString()}
             </div>
-            <div className="flex items-center text-xs text-muted-foreground">
-              <CheckCircle className="h-3 w-3 mr-1 text-green-500" />
+            <div className="flex items-center text-xs text-[hsl(var(--muted-foreground))]">
+              <CheckCircle className="h-3 w-3 mr-1 text-[hsl(var(--success))]" />
               {analyticsData?.successfulPayments} {t("réussies", "successful")}
             </div>
           </CardContent>
@@ -341,14 +280,14 @@ export default function AdminAnalyticsPage() {
             <CardTitle className="text-sm font-medium">
               {t("Panier moyen", "Average Order")}
             </CardTitle>
-            <BarChart3 className="h-4 w-4 text-muted-foreground" />
+            <BarChart3 className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
               {analyticsData?.averageOrderValue.toFixed(2)} FCFA
             </div>
-            <div className="flex items-center text-xs text-muted-foreground">
-              <TrendingUp className="h-3 w-3 mr-1 text-green-500" />
+            <div className="flex items-center text-xs text-[hsl(var(--muted-foreground))]">
+              <TrendingUp className="h-3 w-3 mr-1 text-[hsl(var(--success))]" />
               +5.2% {t("vs mois dernier", "vs last month")}
             </div>
           </CardContent>
@@ -359,13 +298,13 @@ export default function AdminAnalyticsPage() {
             <CardTitle className="text-sm font-medium">
               {t("Taux de conversion", "Conversion Rate")}
             </CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
+            <Activity className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
               {analyticsData?.conversionRate}%
             </div>
-            <div className="flex items-center text-xs text-muted-foreground">
+            <div className="flex items-center text-xs text-[hsl(var(--muted-foreground))]">
               <TrendingDown className="h-3 w-3 mr-1 text-red-500" />
               -0.3% {t("vs mois dernier", "vs last month")}
             </div>
@@ -428,7 +367,8 @@ export default function AdminAnalyticsPage() {
                           tooltip: {
                             callbacks: {
                               label: function(context) {
-                                const method = analyticsData.paymentsByMethod[context.dataIndex];
+                                const method = analyticsData?.paymentsByMethod?.[context.dataIndex];
+                                if (!method) return context.label || '';
                                 return `${context.label}: ${method.count} (${method.percentage.toFixed(1)}%)`;
                               }
                             }
@@ -437,7 +377,7 @@ export default function AdminAnalyticsPage() {
                       }}
                     />
                   ) : (
-                    <div className="h-full flex items-center justify-center text-muted-foreground">
+                    <div className="h-full flex items-center justify-center text-[hsl(var(--muted-foreground))]">
                       {t("Aucune donnée de paiement disponible", "No payment data available")}
                     </div>
                   )}
@@ -457,12 +397,12 @@ export default function AdminAnalyticsPage() {
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <CheckCircle className="h-4 w-4 text-green-500" />
+                      <CheckCircle className="h-4 w-4 text-[hsl(var(--success))]" />
                       <span className="text-sm font-medium">{t("Réussis", "Successful")}</span>
                     </div>
                     <div className="text-right">
                       <div className="text-sm font-bold">{analyticsData?.successfulPayments}</div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-xs text-[hsl(var(--muted-foreground))]">
                         {((analyticsData?.successfulPayments || 0) / (analyticsData?.totalTransactions || 1) * 100).toFixed(1)}%
                       </div>
                     </div>
@@ -474,9 +414,106 @@ export default function AdminAnalyticsPage() {
                     </div>
                     <div className="text-right">
                       <div className="text-sm font-bold">{analyticsData?.failedPayments}</div>
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-xs text-[hsl(var(--muted-foreground))]">
                         {((analyticsData?.failedPayments || 0) / (analyticsData?.totalTransactions || 1) * 100).toFixed(1)}%
                       </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Simulation Completion Rates */}
+            <Card className="lg:col-span-2">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Activity className="h-5 w-5" />
+                  {t("Taux de complétion des simulations", "Simulation Completion Rates")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                  {/* Voice Simulations Chart */}
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-medium text-center">{t("Simulations Vocales", "Voice Simulations")}</h3>
+                    <div className="h-[200px] flex items-center justify-center">
+                      {analyticsData?.userStats && (analyticsData as any).simulationStats?.voice ? (
+                        <Pie
+                          data={{
+                            labels: [t('Complétées', 'Completed'), t('Autres', 'Others')],
+                            datasets: [{
+                              data: [
+                                (analyticsData as any).simulationStats.voice.completed,
+                                (analyticsData as any).simulationStats.voice.total - (analyticsData as any).simulationStats.voice.completed
+                              ],
+                              backgroundColor: ['rgba(16, 185, 129, 0.8)', 'rgba(209, 213, 219, 0.5)'],
+                              borderColor: ['rgba(16, 185, 129, 1)', 'rgba(209, 213, 219, 1)'],
+                              borderWidth: 1
+                            }]
+                          }}
+                          options={{
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                              legend: { position: 'bottom' },
+                              tooltip: {
+                                callbacks: {
+                                  label: (context) => {
+                                    const stats = (analyticsData as any).simulationStats.voice;
+                                    const value = context.raw as number;
+                                    const percentage = Math.round((value / stats.total) * 100);
+                                    return `${context.label}: ${value} (${percentage}%)`;
+                                  }
+                                }
+                              }
+                            }
+                          }}
+                        />
+                      ) : (
+                        <div className="text-[hsl(var(--muted-foreground))] text-xs">{t("Aucune donnée", "No data")}</div>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Immigration Simulations Chart */}
+                  <div className="space-y-4">
+                    <h3 className="text-sm font-medium text-center">{t("Simulations d'Immigration", "Immigration Simulations")}</h3>
+                    <div className="h-[200px] flex items-center justify-center">
+                      {analyticsData?.userStats && (analyticsData as any).simulationStats?.immigration ? (
+                        <Pie
+                          data={{
+                            labels: [t('Complétées', 'Completed'), t('Autres', 'Others')],
+                            datasets: [{
+                              data: [
+                                (analyticsData as any).simulationStats.immigration.completed,
+                                (analyticsData as any).simulationStats.immigration.total - (analyticsData as any).simulationStats.immigration.completed
+                              ],
+                              backgroundColor: ['rgba(59, 130, 246, 0.8)', 'rgba(209, 213, 219, 0.5)'],
+                              borderColor: ['rgba(59, 130, 246, 1)', 'rgba(209, 213, 219, 1)'],
+                              borderWidth: 1
+                            }]
+                          }}
+                          options={{
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                              legend: { position: 'bottom' },
+                              tooltip: {
+                                callbacks: {
+                                  label: (context) => {
+                                    const stats = (analyticsData as any).simulationStats.immigration;
+                                    const value = context.raw as number;
+                                    const percentage = Math.round((value / stats.total) * 100);
+                                    return `${context.label}: ${value} (${percentage}%)`;
+                                  }
+                                }
+                              }
+                            }
+                          }}
+                        />
+                      ) : (
+                        <div className="text-[hsl(var(--muted-foreground))] text-xs">{t("Aucune donnée", "No data")}</div>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -509,7 +546,7 @@ export default function AdminAnalyticsPage() {
                         <td className="p-2">
                           <div>
                             <div className="font-medium">{payment.customerName}</div>
-                            <div className="text-xs text-muted-foreground">{payment.customerEmail}</div>
+                            <div className="text-xs text-[hsl(var(--muted-foreground))]">{payment.customerEmail}</div>
                           </div>
                         </td>
                         <td className="p-2 font-bold">{payment.amount} FCFA</td>
@@ -588,7 +625,7 @@ export default function AdminAnalyticsPage() {
                     }}
                   />
                 ) : (
-                  <div className="h-full flex items-center justify-center text-muted-foreground">
+                  <div className="h-full flex items-center justify-center text-[hsl(var(--muted-foreground))]">
                     {t("Aucune donnée de revenus disponible", "No revenue data available")}
                   </div>
                 )}
@@ -607,7 +644,7 @@ export default function AdminAnalyticsPage() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-2xl font-bold">{sub.count.toLocaleString()}</div>
-                  <div className="text-xs text-muted-foreground">
+                  <div className="text-xs text-[hsl(var(--muted-foreground))]">
                     {sub.revenue.toLocaleString()} FCFA {t("revenus", "revenue")}
                   </div>
                 </CardContent>
@@ -696,7 +733,7 @@ export default function AdminAnalyticsPage() {
                     }}
                   />
                 ) : (
-                  <div className="h-full flex items-center justify-center text-muted-foreground">
+                  <div className="h-full flex items-center justify-center text-[hsl(var(--muted-foreground))]">
                     {t("Aucune donnée d'abonnement disponible", "No subscription data available")}
                   </div>
                 )}
@@ -724,7 +761,7 @@ export default function AdminAnalyticsPage() {
                     </div>
                     <div className="text-right">
                       <div className="font-bold">{country.count} {t("utilisateurs", "users")}</div>
-                      <div className="text-sm text-muted-foreground">{country.revenue.toLocaleString()} FCFA</div>
+                      <div className="text-sm text-[hsl(var(--muted-foreground))]">{country.revenue.toLocaleString()} FCFA</div>
                     </div>
                   </div>
                 ))}

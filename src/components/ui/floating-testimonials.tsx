@@ -40,7 +40,7 @@ const testimonials = [
 
 export function FloatingTestimonials() {
     return (
-        <section className="relative w-full h-[800px] overflow-hidden bg-slate-50 dark:bg-gray-950 flex flex-col items-center justify-center py-20">
+        <section className="relative w-full h-[800px] overflow-hidden bg-slate-50 dark:bg-gray-200 flex flex-col items-center justify-center py-20">
             {/* Background */}
             <div className="absolute inset-0">
                 <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] opacity-70 dark:opacity-20" />
@@ -55,7 +55,7 @@ export function FloatingTestimonials() {
                 <h2 className="text-3xl md:text-5xl font-bold text-slate-900 dark:text-white mb-6 tracking-tight">
                     Ils ont réussi avec <span className="text-emerald-600 dark:text-emerald-400">AURA</span>
                 </h2>
-                <p className="text-slate-600 dark:text-gray-400 max-w-2xl mx-auto text-lg">
+                <p className="text-slate-600 dark:text-gray-600 max-w-2xl mx-auto text-lg">
                     Rejoignez des milliers d&apos;étudiants qui ont transformé leur avenir.
                 </p>
             </div>
@@ -124,7 +124,7 @@ function FloatingCard({ testimonial, index, Total }: { testimonial: any, index: 
                     <p className="text-emerald-600 dark:text-emerald-400 text-xs font-medium">{testimonial.role}</p>
                 </div>
             </div>
-            <p className="text-slate-600 dark:text-gray-300 text-sm italic leading-relaxed">&quot;{testimonial.quote}&quot;</p>
+            <p className="text-slate-600 dark:text-gray-600 text-sm italic leading-relaxed">&quot;{testimonial.quote}&quot;</p>
         </motion.div>
     )
 }

@@ -8,7 +8,7 @@ import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 
 interface Notification {
   id: string
@@ -179,16 +179,16 @@ export default function AdminNotificationsPage() {
   })
 
   return (
-    <div className="min-h-screen p-6 space-y-6 bg-background">
+    <div className="min-h-screen p-6 space-y-6 bg-[hsl(var(--background))]">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-foreground">{t("Notifications", "Notifications")}</h1>
-          <p className="text-muted-foreground mt-1">
+          <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">{t("Notifications", "Notifications")}</h1>
+          <p className="text-[hsl(var(--muted-foreground))] mt-1">
             {t("Gérez et envoyez des notifications aux utilisateurs", "Manage and send notifications to users")}
           </p>
         </div>
-        <Button onClick={() => setShowCreateForm(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
+        <Button onClick={() => setShowCreateForm(true)} className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
           <Plus className="w-4 h-4 mr-2" />
           {t("Nouvelle notification", "New Notification")}
         </Button>
@@ -196,57 +196,57 @@ export default function AdminNotificationsPage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardContent className="p-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-blue-600 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-[hsl(var(--primary))] rounded-lg flex items-center justify-center">
                 <Send className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">24</p>
-                <p className="text-sm text-muted-foreground">{t("Envoyées", "Sent")}</p>
+                <p className="text-2xl font-bold text-[hsl(var(--foreground))]">24</p>
+                <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("Envoyées", "Sent")}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardContent className="p-4">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-orange-600 rounded-lg flex items-center justify-center">
                 <Clock className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">3</p>
-                <p className="text-sm text-muted-foreground">{t("Programmées", "Scheduled")}</p>
+                <p className="text-2xl font-bold text-[hsl(var(--foreground))]">3</p>
+                <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("Programmées", "Scheduled")}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardContent className="p-4">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center">
+              <div className="w-10 h-10 bg-[hsl(var(--success))] rounded-lg flex items-center justify-center">
                 <Eye className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">78%</p>
-                <p className="text-sm text-muted-foreground">{t("Taux de lecture", "Read Rate")}</p>
+                <p className="text-2xl font-bold text-[hsl(var(--foreground))]">78%</p>
+                <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("Taux de lecture", "Read Rate")}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardContent className="p-4">
             <div className="flex items-center space-x-3">
               <div className="w-10 h-10 bg-purple-600 rounded-lg flex items-center justify-center">
                 <Users className="w-5 h-5 text-white" />
               </div>
               <div>
-                <p className="text-2xl font-bold text-foreground">2,847</p>
-                <p className="text-sm text-muted-foreground">{t("Utilisateurs actifs", "Active Users")}</p>
+                <p className="text-2xl font-bold text-[hsl(var(--foreground))]">2,847</p>
+                <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("Utilisateurs actifs", "Active Users")}</p>
               </div>
             </div>
           </CardContent>
@@ -255,9 +255,9 @@ export default function AdminNotificationsPage() {
 
       {/* Create Notification Form */}
       {showCreateForm && (
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardHeader>
-            <CardTitle className="text-foreground flex items-center">
+            <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
               <Plus className="w-5 h-5 mr-2" />
               {t("Créer une notification", "Create Notification")}
             </CardTitle>
@@ -265,34 +265,34 @@ export default function AdminNotificationsPage() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium text-foreground mb-2 block">{t("Titre", "Title")}</label>
+                <label className="text-sm font-medium text-[hsl(var(--foreground))] mb-2 block">{t("Titre", "Title")}</label>
                 <Input
                   value={newNotification.title}
                   onChange={(e) => setNewNotification({ ...newNotification, title: e.target.value })}
-                  className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   placeholder={t("Titre de la notification", "Notification title")}
                 />
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground mb-2 block">{t("Type", "Type")}</label>
+                <label className="text-sm font-medium text-[hsl(var(--foreground))] mb-2 block">{t("Type", "Type")}</label>
                 <Select
                   value={newNotification.type}
                   onValueChange={(value: any) => setNewNotification({ ...newNotification, type: value })}
                 >
-                  <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                    <SelectItem value="info" className="text-foreground">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                    <SelectItem value="info" className="text-[hsl(var(--foreground))]">
                       {t("Information", "Information")}
                     </SelectItem>
-                    <SelectItem value="warning" className="text-foreground">
+                    <SelectItem value="warning" className="text-[hsl(var(--foreground))]">
                       {t("Avertissement", "Warning")}
                     </SelectItem>
-                    <SelectItem value="success" className="text-foreground">
+                    <SelectItem value="success" className="text-[hsl(var(--foreground))]">
                       {t("Succès", "Success")}
                     </SelectItem>
-                    <SelectItem value="error" className="text-foreground">
+                    <SelectItem value="error" className="text-[hsl(var(--foreground))]">
                       {t("Erreur", "Error")}
                     </SelectItem>
                   </SelectContent>
@@ -301,11 +301,11 @@ export default function AdminNotificationsPage() {
             </div>
 
             <div>
-              <label className="text-sm font-medium text-foreground mb-2 block">{t("Message", "Message")}</label>
+              <label className="text-sm font-medium text-[hsl(var(--foreground))] mb-2 block">{t("Message", "Message")}</label>
               <Textarea
                 value={newNotification.message}
                 onChange={(e) => setNewNotification({ ...newNotification, message: e.target.value })}
-                className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                 placeholder={t("Contenu de la notification", "Notification content")}
                 rows={3}
               />
@@ -313,67 +313,67 @@ export default function AdminNotificationsPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div>
-                <label className="text-sm font-medium text-foreground mb-2 block">{t("Priorité", "Priority")}</label>
+                <label className="text-sm font-medium text-[hsl(var(--foreground))] mb-2 block">{t("Priorité", "Priority")}</label>
                 <Select
                   value={newNotification.priority}
                   onValueChange={(value: any) => setNewNotification({ ...newNotification, priority: value })}
                 >
-                  <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                    <SelectItem value="low" className="text-foreground">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                    <SelectItem value="low" className="text-[hsl(var(--foreground))]">
                       {t("Faible", "Low")}
                     </SelectItem>
-                    <SelectItem value="medium" className="text-foreground">
+                    <SelectItem value="medium" className="text-[hsl(var(--foreground))]">
                       {t("Moyenne", "Medium")}
                     </SelectItem>
-                    <SelectItem value="high" className="text-foreground">
+                    <SelectItem value="high" className="text-[hsl(var(--foreground))]">
                       {t("Élevée", "High")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground mb-2 block">{t("Cible", "Target")}</label>
+                <label className="text-sm font-medium text-[hsl(var(--foreground))] mb-2 block">{t("Cible", "Target")}</label>
                 <Select
                   value={newNotification.target}
                   onValueChange={(value: any) => setNewNotification({ ...newNotification, target: value })}
                 >
-                  <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                  <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                    <SelectItem value="all" className="text-foreground">
+                  <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                    <SelectItem value="all" className="text-[hsl(var(--foreground))]">
                       {t("Tous les utilisateurs", "All Users")}
                     </SelectItem>
-                    <SelectItem value="premium" className="text-foreground">
+                    <SelectItem value="premium" className="text-[hsl(var(--foreground))]">
                       {t("Utilisateurs Premium", "Premium Users")}
                     </SelectItem>
-                    <SelectItem value="managers" className="text-foreground">
+                    <SelectItem value="managers" className="text-[hsl(var(--foreground))]">
                       {t("Managers", "Managers")}
                     </SelectItem>
                   </SelectContent>
                 </Select>
               </div>
               <div>
-                <label className="text-sm font-medium text-foreground mb-2 block">
+                <label className="text-sm font-medium text-[hsl(var(--foreground))] mb-2 block">
                   {t("Programmer (optionnel)", "Schedule (optional)")}
                 </label>
                 <Input
                   type="datetime-local"
                   value={newNotification.scheduledFor}
                   onChange={(e) => setNewNotification({ ...newNotification, scheduledFor: e.target.value })}
-                  className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                  className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                 />
               </div>
             </div>
 
             <div className="flex items-center justify-end space-x-3 pt-4">
-              <Button variant="outline" onClick={() => setShowCreateForm(false)} className="border-gray-200 dark:border-gray-700 bg-transparent">
+              <Button variant="outline" onClick={() => setShowCreateForm(false)} className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent">
                 {t("Annuler", "Cancel")}
               </Button>
-              <Button onClick={handleCreateNotification} className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Button onClick={handleCreateNotification} className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
                 {newNotification.scheduledFor ? t("Programmer", "Schedule") : t("Créer le brouillon", "Create Draft")}
               </Button>
             </div>
@@ -384,24 +384,24 @@ export default function AdminNotificationsPage() {
       {/* Filters */}
       <div className="flex items-center space-x-4">
         <div className="flex items-center space-x-2">
-          <Filter className="w-4 h-4 text-muted-foreground" />
-          <span className="text-sm text-muted-foreground">{t("Filtrer par:", "Filter by:")}</span>
+          <Filter className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
+          <span className="text-sm text-[hsl(var(--muted-foreground))]">{t("Filtrer par:", "Filter by:")}</span>
         </div>
         <Select value={filter} onValueChange={setFilter}>
-          <SelectTrigger className="w-48 bg-input border-gray-200 dark:border-gray-700 text-foreground">
+          <SelectTrigger className="w-48 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-            <SelectItem value="all" className="text-foreground">
+          <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+            <SelectItem value="all" className="text-[hsl(var(--foreground))]">
               {t("Toutes", "All")}
             </SelectItem>
-            <SelectItem value="sent" className="text-foreground">
+            <SelectItem value="sent" className="text-[hsl(var(--foreground))]">
               {t("Envoyées", "Sent")}
             </SelectItem>
-            <SelectItem value="scheduled" className="text-foreground">
+            <SelectItem value="scheduled" className="text-[hsl(var(--foreground))]">
               {t("Programmées", "Scheduled")}
             </SelectItem>
-            <SelectItem value="draft" className="text-foreground">
+            <SelectItem value="draft" className="text-[hsl(var(--foreground))]">
               {t("Brouillons", "Drafts")}
             </SelectItem>
           </SelectContent>
@@ -411,7 +411,7 @@ export default function AdminNotificationsPage() {
       {/* Notifications List */}
       <div className="space-y-4">
         {filteredNotifications.map((notification) => (
-          <Card key={notification.id} className="bg-card border-gray-200 dark:border-gray-700">
+          <Card key={notification.id} className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-6">
               <div className="flex items-start justify-between">
                 <div className="flex items-start space-x-4 flex-1">
@@ -422,7 +422,7 @@ export default function AdminNotificationsPage() {
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center space-x-2 mb-2">
-                      <h3 className="text-foreground font-medium">{notification.title}</h3>
+                      <h3 className="text-[hsl(var(--foreground))] font-medium">{notification.title}</h3>
                       <Badge
                         variant="secondary"
                         className={`text-xs ${getPriorityColor(notification.priority)} text-white`}
@@ -433,8 +433,8 @@ export default function AdminNotificationsPage() {
                         {notification.status}
                       </Badge>
                     </div>
-                    <p className="text-muted-foreground text-sm mb-3">{notification.message}</p>
-                    <div className="flex items-center space-x-4 text-xs text-muted-foreground">
+                    <p className="text-[hsl(var(--muted-foreground))] text-sm mb-3">{notification.message}</p>
+                    <div className="flex items-center space-x-4 text-xs text-[hsl(var(--muted-foreground))]">
                       <span>
                         {t("Cible:", "Target:")} {notification.target} ({notification.recipients}{" "}
                         {t("utilisateurs", "users")})
@@ -463,7 +463,7 @@ export default function AdminNotificationsPage() {
                     <Button
                       size="sm"
                       onClick={() => handleSendNotification(notification.id)}
-                      className="bg-green-600 hover:bg-green-700 text-white"
+                      className="bg-[hsl(var(--success))] hover:bg-green-700 text-white"
                     >
                       <Send className="w-4 h-4 mr-1" />
                       {t("Envoyer", "Send")}
@@ -485,11 +485,11 @@ export default function AdminNotificationsPage() {
       </div>
 
       {filteredNotifications.length === 0 && (
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardContent className="p-12 text-center">
-            <Bell className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-foreground font-medium mb-2">{t("Aucune notification", "No notifications")}</h3>
-            <p className="text-muted-foreground text-sm">
+            <Bell className="w-12 h-12 text-[hsl(var(--muted-foreground))] mx-auto mb-4" />
+            <h3 className="text-[hsl(var(--foreground))] font-medium mb-2">{t("Aucune notification", "No notifications")}</h3>
+            <p className="text-[hsl(var(--muted-foreground))] text-sm">
               {t(
                 "Aucune notification ne correspond aux filtres sélectionnés",
                 "No notifications match the selected filters",

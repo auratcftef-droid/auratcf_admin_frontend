@@ -6,8 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
-import { useLanguage } from "@/components/language-provider"
-import { useTheme } from "@/components/theme-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
+import { useTheme } from "@/components/shared/providers/theme-provider"
 import {
   CheckCircle,
   ArrowLeft,
@@ -260,7 +260,7 @@ export default function ContentSuccessPage() {
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <div className={cn("p-3 rounded-lg", theme === "light" ? "bg-green-100" : "bg-green-900/20")}>
-                    <CheckCircle className="w-6 h-6 text-green-600" />
+                    <CheckCircle className="w-6 h-6 text-[hsl(var(--success))]" />
                   </div>
                   <div>
                     <p className={cn("text-2xl font-bold", theme === "light" ? "text-gray-900" : "text-white")}>
@@ -284,7 +284,7 @@ export default function ContentSuccessPage() {
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <div className={cn("p-3 rounded-lg", theme === "light" ? "bg-blue-100" : "bg-blue-900/20")}>
-                    <Target className="w-6 h-6 text-blue-600" />
+                    <Target className="w-6 h-6 text-[hsl(var(--primary))]" />
                   </div>
                   <div>
                     <p className={cn("text-2xl font-bold", theme === "light" ? "text-gray-900" : "text-white")}>
@@ -308,7 +308,7 @@ export default function ContentSuccessPage() {
               <CardContent className="p-6">
                 <div className="flex items-center space-x-4">
                   <div className={cn("p-3 rounded-lg", theme === "light" ? "bg-purple-100" : "bg-purple-900/20")}>
-                    <Star className="w-6 h-6 text-purple-600" />
+                    <Star className="w-6 h-6 text-[var(--color-tier-pro)]" />
                   </div>
                   <div>
                     <p className={cn("text-2xl font-bold", theme === "light" ? "text-gray-900" : "text-white")}>
@@ -382,7 +382,7 @@ export default function ContentSuccessPage() {
                         theme === "light" ? "bg-green-100" : "bg-green-900/20",
                       )}
                     >
-                      <CheckCircle className="w-5 h-5 text-green-600" />
+                      <CheckCircle className="w-5 h-5 text-[hsl(var(--success))]" />
                     </div>
 
                     <div className="flex-1">
@@ -421,7 +421,7 @@ export default function ContentSuccessPage() {
                           </p>
                         </div>
                         <div className="text-center">
-                          <p className="font-medium text-green-500">{file.aiAnalysis?.qualityScore}%</p>
+                          <p className="font-medium text-[hsl(var(--success))]">{file.aiAnalysis?.qualityScore}%</p>
                           <p className={cn("text-xs", theme === "light" ? "text-gray-600" : "text-gray-400")}>
                             {t("Qualité", "Quality")}
                           </p>
@@ -460,7 +460,7 @@ export default function ContentSuccessPage() {
 
             <div className="flex flex-col sm:flex-row gap-4 mt-4">
               <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-[hsl(var(--muted-foreground))]" />
                 <Input
                   placeholder={t("Rechercher dans l'historique...", "Search history...")}
                   value={searchQuery}
@@ -542,7 +542,7 @@ export default function ContentSuccessPage() {
                           theme === "light" ? "bg-gray-100" : "bg-gray-700",
                         )}
                       >
-                        <FileIcon className="w-5 h-5 text-gray-500" />
+                        <FileIcon className="w-5 h-5 text-[hsl(var(--foreground))]0" />
                       </div>
 
                       <div className="flex-1 min-w-0">
@@ -651,7 +651,7 @@ export default function ContentSuccessPage() {
           <Button
             onClick={handleCreateMore}
             variant="outline"
-            className="border-green-500 text-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 bg-transparent"
+            className="border-green-500 text-[hsl(var(--success))] hover:bg-green-50 dark:hover:bg-green-900/20 bg-transparent"
           >
             <Plus className="w-4 h-4 mr-2" />
             {t("Créer plus", "Create More")}
@@ -672,7 +672,7 @@ export default function ContentSuccessPage() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="flex items-start space-x-3">
                 <div className={cn("p-2 rounded-lg", theme === "light" ? "bg-blue-100" : "bg-blue-900/20")}>
-                  <Users className="w-5 h-5 text-blue-600" />
+                  <Users className="w-5 h-5 text-[hsl(var(--primary))]" />
                 </div>
                 <div>
                   <h4 className={cn("font-medium", theme === "light" ? "text-gray-900" : "text-white")}>
@@ -686,7 +686,7 @@ export default function ContentSuccessPage() {
 
               <div className="flex items-start space-x-3">
                 <div className={cn("p-2 rounded-lg", theme === "light" ? "bg-green-100" : "bg-green-900/20")}>
-                  <BarChart3 className="w-5 h-5 text-green-600" />
+                  <BarChart3 className="w-5 h-5 text-[hsl(var(--success))]" />
                 </div>
                 <div>
                   <h4 className={cn("font-medium", theme === "light" ? "text-gray-900" : "text-white")}>
@@ -700,7 +700,7 @@ export default function ContentSuccessPage() {
 
               <div className="flex items-start space-x-3">
                 <div className={cn("p-2 rounded-lg", theme === "light" ? "bg-purple-100" : "bg-purple-900/20")}>
-                  <Plus className="w-5 h-5 text-purple-600" />
+                  <Plus className="w-5 h-5 text-[var(--color-tier-pro)]" />
                 </div>
                 <div>
                   <h4 className={cn("font-medium", theme === "light" ? "text-gray-900" : "text-white")}>
@@ -718,7 +718,7 @@ export default function ContentSuccessPage() {
         {/* Success Message */}
         <div className="text-center py-8">
           <div className="flex items-center justify-center space-x-2 mb-4">
-            <CheckCircle className="w-8 h-8 text-green-500" />
+            <CheckCircle className="w-8 h-8 text-[hsl(var(--success))]" />
             <Sparkles className="w-6 h-6 text-yellow-500" />
           </div>
           <h3 className={cn("text-xl font-semibold mb-2", theme === "light" ? "text-gray-900" : "text-white")}>

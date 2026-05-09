@@ -1,0 +1,15 @@
+.container {
+  padding: 24px;
+  color: hsl(var(--foreground));
+}
+
+.loaderContainer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+}
+
+.loaderInline {
+  margin-bottom: 16px;
+}

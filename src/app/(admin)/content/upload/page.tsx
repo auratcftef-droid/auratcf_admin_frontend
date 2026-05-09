@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import {
   Upload,
   File,
@@ -73,7 +73,7 @@ function AdminBulkUploadPageContent() {
 
   // Admin has full access to all levels and subscription tiers
   const adminLevelRestrictions = ["A1", "A2", "B1", "B2", "C1", "C2"]
-  const adminSubscriptionRestrictions = ["Gratuit", "Essentiel", "Premium", "Pro+"]
+  const adminSubscriptionRestrictions = ["Gratuit", "Essentiel", "Premium", "Pro"]
 
   const contentTypeConfig = {
     course: {
@@ -448,7 +448,7 @@ function AdminBulkUploadPageContent() {
     if (allCompleted && successful > 0) {
       // Optionally redirect after a delay
       setTimeout(() => {
-        router.push("/admin/content")
+        router.push("/content")
       }, 2000)
     }
 
@@ -547,7 +547,7 @@ function AdminBulkUploadPageContent() {
         
         // Redirect after a delay
         setTimeout(() => {
-          router.push("/admin/content")
+          router.push("/content")
         }, 2000)
       } else {
         throw new Error(response.data.message || 'Upload failed')
@@ -692,7 +692,7 @@ function AdminBulkUploadPageContent() {
 
   // Handle view content
   const handleViewContent = (contentId: string) => {
-    router.push(`/admin/content/${contentId}`)
+    router.push(`/content/${contentId}`)
   }
 
   const mapSubscriptionTier = (subscription: string) => {
@@ -700,7 +700,7 @@ function AdminBulkUploadPageContent() {
       'Gratuit': 'FREE',
       'Essentiel': 'ESSENTIAL',
       'Premium': 'PREMIUM',
-      'Pro+': 'PRO'
+      'Pro': 'PRO'
     }
     return mapping[subscription] || 'FREE'
   }
@@ -782,24 +782,24 @@ function AdminBulkUploadPageContent() {
   // const ConfigIcon = currentConfig.icon
 
   return (
-    <div className="min-h-screen p-6 bg-background">
+    <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <Button
               variant="ghost"
-              onClick={() => router.push("/admin/content")}
-              className="text-muted-foreground hover:text-foreground"
+              onClick={() => router.push("/content")}
+              className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               {t("Retour", "Back")}
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">
+              <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">
                 {t("Téléchargement en lot", "Bulk Upload")} - {currentConfig.title}
               </h1>
-              <p className="text-sm mt-1 text-foreground">{currentConfig.description}</p>
+              <p className="text-sm mt-1 text-[hsl(var(--foreground))]">{currentConfig.description}</p>
             </div>
           </div>
           <Badge variant="secondary" className="bg-green-500/10 text-green-400">
@@ -811,9 +811,9 @@ function AdminBulkUploadPageContent() {
           {/* Progress Cards - Top Left Column */}
           {uploadProgresses.size > 0 && (
             <div className="lg:col-span-1">
-              <Card className="bg-card border-gray-200 dark:border-gray-700 sticky top-4 z-10">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] sticky top-4 z-10">
                 <CardHeader>
-                  <CardTitle className="text-foreground flex items-center">
+                  <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                     <Upload className="w-5 h-5 mr-2" />
                     {t("Progression des téléchargements", "Upload Progress")}
                   </CardTitle>
@@ -850,7 +850,7 @@ function AdminBulkUploadPageContent() {
           <div className={uploadProgresses.size > 0 ? "lg:col-span-2" : "lg:col-span-3"}>
             <div className="space-y-6">
             {/* Upload Area */}
-            <Card className="bg-card border-gray-200 dark:border-gray-700">
+            <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
               <CardContent className="p-6">
                 <div
                   className={cn(
@@ -870,11 +870,11 @@ function AdminBulkUploadPageContent() {
                     </div>
                   )}
 
-                  <Upload className="w-16 h-16 mx-auto mb-4 text-foreground" />
-                  <h3 className="text-xl font-semibold mb-2 text-foreground">
+                  <Upload className="w-16 h-16 mx-auto mb-4 text-[hsl(var(--foreground))]" />
+                  <h3 className="text-xl font-semibold mb-2 text-[hsl(var(--foreground))]">
                     {t("Glissez-déposez vos fichiers ici", "Drag and drop your files here")}
                   </h3>
-                  <p className="text-sm mb-6 text-foreground">
+                  <p className="text-sm mb-6 text-[hsl(var(--foreground))]">
                     {t("Ou cliquez pour sélectionner jusqu'à 20 fichiers", "Or click to select up to 20 files")}
                   </p>
                   <input
@@ -886,12 +886,12 @@ function AdminBulkUploadPageContent() {
                     id="file-upload"
                   />
                   <div className="flex justify-center">
-                    <Button onClick={handleFileInputClick} className="bg-blue-600 hover:bg-blue-700 text-white">
+                    <Button onClick={handleFileInputClick} className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
                       <Plus className="w-4 h-4 mr-2" />
                       {t("Sélectionner des fichiers", "Select Files")}
                     </Button>
                   </div>
-                  <p className="text-xs mt-4 text-foreground">
+                  <p className="text-xs mt-4 text-[hsl(var(--foreground))]">
                     {t(
                       `Formats supportés: PDF, DOC, MP4, MP3, JPG, PNG, VIDÉO, AUDIO (Max: 10GB par fichier, jusqu'à ${MAX_FILES} fichiers)`,
                       `Supported formats: PDF, DOC, MP4, MP3, JPG, PNG, VIDEO, AUDIO (Max: 10GB per file, up to ${MAX_FILES} files)`,
@@ -902,10 +902,10 @@ function AdminBulkUploadPageContent() {
             </Card>
 
             {uploadedFiles.length > 0 && (
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardHeader>
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-foreground flex items-center">
+                    <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                       <File className="w-5 h-5 mr-2" />
                       {t("Fichiers téléchargés", "Uploaded Files")} ({uploadedFiles.length})
                     </CardTitle>
@@ -913,9 +913,9 @@ function AdminBulkUploadPageContent() {
                       <Checkbox
                         checked={selectedFiles.length === uploadedFiles.length && uploadedFiles.length > 0}
                         onCheckedChange={handleSelectAll}
-                        className="border-gray-200 dark:border-gray-700"
+                        className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]"
                       />
-                      <span className="text-sm text-foreground">{t("Tout sélectionner", "Select All")}</span>
+                      <span className="text-sm text-[hsl(var(--foreground))]">{t("Tout sélectionner", "Select All")}</span>
                       {selectedFiles.length > 0 && (
                         <Button variant="destructive" size="sm" onClick={handleDeleteSelected} className="ml-4">
                           <Trash2 className="w-4 h-4 mr-1" />
@@ -940,10 +940,10 @@ function AdminBulkUploadPageContent() {
                         <Checkbox
                           checked={selectedFiles.includes(file.id)}
                           onCheckedChange={(checked) => handleFileSelect(file.id, checked as boolean)}
-                          className="border-gray-200 dark:border-gray-700"
+                          className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]"
                         />
                         <div className="flex items-center space-x-3">
-                          <div className="w-10 h-10 bg-muted rounded-lg flex items-center justify-center">
+                          <div className="w-10 h-10 bg-[hsl(var(--muted))] rounded-lg flex items-center justify-center">
                             {file.type.startsWith("image/") ? (
                               <img
                                 src={file.preview || "/placeholder.svg"}
@@ -951,9 +951,9 @@ function AdminBulkUploadPageContent() {
                                 className="w-8 h-8 object-cover rounded"
                               />
                             ) : file.type.startsWith("video/") ? (
-                              <Video className="w-5 h-5 text-muted-foreground" />
+                              <Video className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
                             ) : (
-                              <FileText className="w-5 h-5 text-muted-foreground" />
+                              <FileText className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
                             )}
                           </div>
                           <div>
@@ -962,7 +962,7 @@ function AdminBulkUploadPageContent() {
                                 <Input
                                   value={editingName}
                                   onChange={(e) => setEditingName(e.target.value)}
-                                  className="bg-input border-gray-200 dark:border-gray-700 text-foreground text-sm w-48"
+                                  className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))] text-sm w-48"
                                   onKeyDown={(e) => {
                                     if (e.key === "Enter") handleSaveFileName(file.id)
                                     if (e.key === "Escape") handleCancelEdit()
@@ -988,8 +988,8 @@ function AdminBulkUploadPageContent() {
                               </div>
                             ) : (
                               <>
-                                <p className="font-medium text-foreground text-sm">{file.name}</p>
-                                <p className="text-xs text-muted-foreground">{formatFileSize(file.size)}</p>
+                                <p className="font-medium text-[hsl(var(--foreground))] text-sm">{file.name}</p>
+                                <p className="text-xs text-[hsl(var(--muted-foreground))]">{formatFileSize(file.size)}</p>
                               </>
                             )}
                           </div>
@@ -1002,7 +1002,7 @@ function AdminBulkUploadPageContent() {
                             size="sm"
                             variant="ghost"
                             onClick={() => handleEditFileName(file.id, file.name)}
-                            className="text-muted-foreground hover:text-foreground"
+                            className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
                           >
                             <Edit2 className="w-4 h-4" />
                           </Button>
@@ -1026,38 +1026,38 @@ function AdminBulkUploadPageContent() {
           {/* Settings Panel */}
           <div className="space-y-6">
             {/* Paramètres en lot */}
-            <Card className="bg-card border-gray-200 dark:border-gray-700">
+            <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
               <CardHeader>
-                <CardTitle className="text-foreground flex items-center">
+                <CardTitle className="text-[hsl(var(--foreground))] flex items-center">
                   <Settings className="w-5 h-5 mr-2" />
                   {t("Paramètres en lot", "Bulk Settings")}
                 </CardTitle>
-                <p className="text-sm text-foreground">
+                <p className="text-sm text-[hsl(var(--foreground))]">
                   {t("Appliquez ces paramètres à plusieurs fichiers", "Apply these settings to multiple files")}
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Titre par défaut", "Default Title")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Titre par défaut", "Default Title")}</Label>
                   <Input
                     value={bulkSettings.title}
                     onChange={(e) => setBulkSettings((prev) => ({ ...prev, title: e.target.value }))}
                     placeholder={t("Titre pour tous les fichiers sélectionnés", "Title for all selected files")}
-                    className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Niveaux", "Levels")}</Label>
-                  <div className="space-y-2 p-3 bg-muted rounded-lg border border-gray-200 dark:border-gray-700">
+                  <Label className="text-[hsl(var(--foreground))]">{t("Niveaux", "Levels")}</Label>
+                  <div className="space-y-2 p-3 bg-[hsl(var(--muted))] rounded-lg border border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-foreground">{t("Sélectionner les niveaux", "Select levels")}</span>
+                      <span className="text-sm text-[hsl(var(--foreground))]">{t("Sélectionner les niveaux", "Select levels")}</span>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         onClick={() => setBulkSettings((prev) => ({ ...prev, levels: adminLevelRestrictions }))}
-                        className="text-xs text-blue-500 hover:text-blue-600"
+                        className="text-xs text-blue-500 hover:text-[hsl(var(--primary))]"
                       >
                         {t("Tous", "All")}
                       </Button>
@@ -1074,9 +1074,9 @@ function AdminBulkUploadPageContent() {
                               setBulkSettings((prev) => ({ ...prev, levels: prev.levels.filter((l) => l !== level) }))
                             }
                           }}
-                          className="border-gray-200 dark:border-gray-700"
+                          className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]"
                         />
-                        <Label htmlFor={`level-${level}`} className="text-sm text-foreground cursor-pointer">
+                        <Label htmlFor={`level-${level}`} className="text-sm text-[hsl(var(--foreground))] cursor-pointer">
                           {level}
                         </Label>
                       </div>
@@ -1085,16 +1085,16 @@ function AdminBulkUploadPageContent() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Abonnements", "Subscriptions")}</Label>
-                  <div className="space-y-2 p-3 bg-muted rounded-lg border border-gray-200 dark:border-gray-700">
+                  <Label className="text-[hsl(var(--foreground))]">{t("Abonnements", "Subscriptions")}</Label>
+                  <div className="space-y-2 p-3 bg-[hsl(var(--muted))] rounded-lg border border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-sm text-foreground">{t("Sélectionner les abonnements", "Select subscriptions")}</span>
+                      <span className="text-sm text-[hsl(var(--foreground))]">{t("Sélectionner les abonnements", "Select subscriptions")}</span>
                       <Button
                         type="button"
                         variant="ghost"
                         size="sm"
                         onClick={() => setBulkSettings((prev) => ({ ...prev, subscriptions: adminSubscriptionRestrictions }))}
-                        className="text-xs text-blue-500 hover:text-blue-600"
+                        className="text-xs text-blue-500 hover:text-[hsl(var(--primary))]"
                       >
                         {t("Tous", "All")}
                       </Button>
@@ -1111,9 +1111,9 @@ function AdminBulkUploadPageContent() {
                               setBulkSettings((prev) => ({ ...prev, subscriptions: prev.subscriptions.filter((s) => s !== sub) }))
                             }
                           }}
-                          className="border-gray-200 dark:border-gray-700"
+                          className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]"
                         />
-                        <Label htmlFor={`sub-${sub}`} className="text-sm text-foreground cursor-pointer">
+                        <Label htmlFor={`sub-${sub}`} className="text-sm text-[hsl(var(--foreground))] cursor-pointer">
                           {sub}
                         </Label>
                       </div>
@@ -1122,54 +1122,54 @@ function AdminBulkUploadPageContent() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label className="text-foreground">{t("Catégorie", "Category")}</Label>
+                  <Label className="text-[hsl(var(--foreground))]">{t("Catégorie", "Category")}</Label>
                   <Select
                     value={bulkSettings.category}
                     onValueChange={(value) => setBulkSettings((prev) => ({ ...prev, category: value }))}
                   >
-                    <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                    <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                       <SelectValue placeholder={t("Sélectionner une catégorie", "Select a category")} />
                     </SelectTrigger>
-                    <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                    <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                       {contentType === "test-corrections" ? (
                         <>
-                          <SelectItem value="TCF" className="text-foreground hover:bg-muted">
+                          <SelectItem value="TCF" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             TCF
                           </SelectItem>
-                          <SelectItem value="TEF" className="text-foreground hover:bg-muted">
+                          <SelectItem value="TEF" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             TEF
                           </SelectItem>
                         </>
                       ) : contentType === "simulation-paper" ? (
                         <>
-                          <SelectItem value="TCF" className="text-foreground hover:bg-muted">
+                          <SelectItem value="TCF" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             TCF
                           </SelectItem>
-                          <SelectItem value="TEF" className="text-foreground hover:bg-muted">
+                          <SelectItem value="TEF" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             TEF
                           </SelectItem>
                         </>
                       ) : (
                         <>
-                          <SelectItem value="Grammaire" className="text-foreground hover:bg-muted">
+                          <SelectItem value="Grammaire" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             {t("Grammaire", "Grammar")}
                           </SelectItem>
-                          <SelectItem value="Écoute" className="text-foreground hover:bg-muted">
+                          <SelectItem value="Écoute" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             {t("Compréhension orale", "Listening")}
                           </SelectItem>
-                          <SelectItem value="Lecture" className="text-foreground hover:bg-muted">
+                          <SelectItem value="Lecture" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             {t("Compréhension écrite", "Reading")}
                           </SelectItem>
-                          <SelectItem value="Vocabulaire" className="text-foreground hover:bg-muted">
+                          <SelectItem value="Vocabulaire" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             {t("Vocabulaire", "Vocabulary")}
                           </SelectItem>
-                          <SelectItem value="Écriture" className="text-foreground hover:bg-muted">
+                          <SelectItem value="Écriture" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             {t("Expression écrite", "Writing")}
                           </SelectItem>
-                          <SelectItem value="Oral" className="text-foreground hover:bg-muted">
+                          <SelectItem value="Oral" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             {t("Expression orale", "Oral")}
                           </SelectItem>
-                          <SelectItem value="TCF/TEF" className="text-foreground hover:bg-muted">
+                          <SelectItem value="TCF/TEF" className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                             {t("TCF/TEF", "TCF/TEF")}
                           </SelectItem>
                         </>
@@ -1181,21 +1181,21 @@ function AdminBulkUploadPageContent() {
             </Card>
 
             {/* Summary */}
-            <Card className="bg-card border-gray-200 dark:border-gray-700">
+            <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
               <CardHeader>
-                <CardTitle className="text-foreground">{t("Résumé", "Summary")}</CardTitle>
+                <CardTitle className="text-[hsl(var(--foreground))]">{t("Résumé", "Summary")}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="flex justify-between text-sm">
-                  <span className="text-foreground">{t("Fichiers totaux", "Total Files")}</span>
-                  <span className="font-medium text-foreground">{uploadedFiles.length}</span>
+                  <span className="text-[hsl(var(--foreground))]">{t("Fichiers totaux", "Total Files")}</span>
+                  <span className="font-medium text-[hsl(var(--foreground))]">{uploadedFiles.length}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-foreground">{t("Taille totale", "Total Size")}</span>
-                  <span className="font-medium text-foreground">{formatFileSize(getTotalSize())}</span>
+                  <span className="text-[hsl(var(--foreground))]">{t("Taille totale", "Total Size")}</span>
+                  <span className="font-medium text-[hsl(var(--foreground))]">{formatFileSize(getTotalSize())}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span className="text-foreground">{t("Type de contenu", "Content Type")}</span>
+                  <span className="text-[hsl(var(--foreground))]">{t("Type de contenu", "Content Type")}</span>
                   <Badge className={`bg-${currentConfig.color}-500/10 text-${currentConfig.color}-400`}>
                     {currentConfig.title}
                   </Badge>
@@ -1203,7 +1203,7 @@ function AdminBulkUploadPageContent() {
                 <Button
                   onClick={handleContinue}
                   disabled={uploadedFiles.length === 0 || uploading}
-                  className="w-full bg-blue-600 hover:bg-blue-700 text-white"
+                  className="w-full bg-[hsl(var(--primary))] hover:bg-blue-700 text-white"
                 >
                   {uploading ? (
                     <>
@@ -1230,8 +1230,8 @@ function AdminBulkUploadPageContent() {
 export default function AdminBulkUploadPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-foreground">Loading...</div>
+      <div className="min-h-screen bg-[hsl(var(--background))] flex items-center justify-center">
+        <div className="text-[hsl(var(--foreground))]">Loading...</div>
       </div>
     }>
       <AdminBulkUploadPageContent />

@@ -3,14 +3,15 @@
 import { useRouter, usePathname } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { BookOpen, FileText, Video, Zap, Target, Shield, Crown, ArrowRight, Plus, CheckCircle, Volume2, Play } from "lucide-react"
 
 export default function AdminContentCreatePage() {
   const { t } = useLanguage()
   const router = useRouter()
   const pathname = usePathname()
-  const basePath = "/admin"
+  const basePath = ""
+
 
   // Get admin role - always admin for this page
   const getManagerRole = () => {
@@ -121,7 +122,7 @@ export default function AdminContentCreatePage() {
   const availableTypes = contentTypes.filter((type) => type.available)
 
   return (
-    <div className="min-h-screen p-6 bg-background">
+    <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <div className="text-center space-y-4">
@@ -130,8 +131,8 @@ export default function AdminContentCreatePage() {
               <RoleIcon className={`w-6 h-6 text-${roleInfo.color}-400`} />
             </div>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">{t("Créer du contenu", "Create Content")}</h1>
-              <p className="text-muted-foreground">{roleInfo.description}</p>
+              <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">{t("Créer du contenu", "Create Content")}</h1>
+              <p className="text-[hsl(var(--muted-foreground))]">{roleInfo.description}</p>
             </div>
           </div>
         </div>
@@ -164,10 +165,10 @@ export default function AdminContentCreatePage() {
                       <TypeIcon className={`w-6 h-6 text-${type.color}-400`} />
                     </div>
                     {isAvailable && (
-                      <ArrowRight className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
+                      <ArrowRight className="w-5 h-5 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--foreground))] transition-colors" />
                     )}
                     {!isAvailable && (
-                      <div className="px-2 py-1 bg-muted rounded text-xs text-muted-foreground">
+                      <div className="px-2 py-1 bg-[hsl(var(--muted))] rounded text-xs text-[hsl(var(--muted-foreground))]">
                         {t("Verrouillé", "Locked")}
                       </div>
                     )}
@@ -226,43 +227,43 @@ export default function AdminContentCreatePage() {
 
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-4">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                <div className="w-10 h-10 bg-[hsl(var(--primary))]/10 rounded-lg flex items-center justify-center">
                   <BookOpen className="w-5 h-5 text-blue-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">{t("Types disponibles", "Available Types")}</p>
-                  <p className="text-xl font-bold text-foreground">{availableTypes.length}</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("Types disponibles", "Available Types")}</p>
+                  <p className="text-xl font-bold text-[hsl(var(--foreground))]">{availableTypes.length}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-4">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 bg-green-500/10 rounded-lg flex items-center justify-center">
                   <Target className="w-5 h-5 text-green-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">{t("Niveau d'accès", "Access Level")}</p>
-                  <p className="text-xl font-bold text-foreground">{roleInfo.title}</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("Niveau d'accès", "Access Level")}</p>
+                  <p className="text-xl font-bold text-[hsl(var(--foreground))]">{roleInfo.title}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-4">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 bg-purple-500/10 rounded-lg flex items-center justify-center">
                   <Zap className="w-5 h-5 text-purple-400" />
                 </div>
                 <div>
-                  <p className="text-sm text-muted-foreground">{t("IA intégrée", "AI Integrated")}</p>
-                  <p className="text-xl font-bold text-foreground">GPT-5</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("IA intégrée", "AI Integrated")}</p>
+                  <p className="text-xl font-bold text-[hsl(var(--foreground))]">GPT-5</p>
                 </div>
               </div>
             </CardContent>

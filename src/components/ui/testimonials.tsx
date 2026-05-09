@@ -37,7 +37,7 @@ export const TestimonialSection = ({ title, subtitle, testimonials }: Testimonia
                 >
                     {title}
                 </h2>
-                <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-500 dark:text-gray-400">
+                <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-9000 dark:text-gray-600">
                     {subtitle}
                 </p>
 

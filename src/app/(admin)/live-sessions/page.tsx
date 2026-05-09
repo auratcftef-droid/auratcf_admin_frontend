@@ -1,16 +1,18 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 import { toast } from "sonner"
+import useSWR, { mutate } from "swr"
+import { EmeraldLoader } from "@/components/shared/utils/EmeraldLoader"
 import {
   Video,
   Calendar,
@@ -121,7 +123,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
       }
       
       // No token - definitely not authenticated
-      router.push('/connexion')
+          router.replace('/')
       return
     }
 
@@ -146,16 +148,54 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
   const [filterStatus, setFilterStatus] = useState("all")
   const [isCreateSessionOpen, setIsCreateSessionOpen] = useState(false)
   const [isCreateOneOnOneOpen, setIsCreateOneOnOneOpen] = useState(false)
-  const [liveSessions, setLiveSessions] = useState<any[]>([])
-  const [loading, setLoading] = useState(true)
+  
+  // SWR Fetchers
+  const { data: sessionsResponse, isLoading: sessionsLoading } = useSWR(
+    isAuthenticated && isAdmin ? '/live-sessions/created?limit=50' : null,
+    (url) => apiClient.get(url).then(res => res)
+  )
+
+  const { data: statsResponse, isLoading: statsLoading } = useSWR(
+    isAuthenticated && isAdmin ? '/live-sessions/statistics' : null,
+    (url) => apiClient.get(url).then(res => res)
+  )
+
+  const liveSessions = useMemo(() => {
+    if (sessionsResponse?.success && sessionsResponse?.data) {
+      const sessions = Array.isArray(sessionsResponse.data) ? sessionsResponse.data :
+                      Array.isArray((sessionsResponse.data as any).data) ? (sessionsResponse.data as any).data : []
+      
+      return sessions.map((session: any) => ({
+        ...session,
+        levels: session.levels || [],
+        currentParticipants: session.currentParticipants || 0,
+        maxParticipants: session.maxParticipants || 20,
+        status: session.status || 'scheduled'
+      }))
+    }
+    return []
+  }, [sessionsResponse])
+
+  const statistics = useMemo(() => {
+    if (statsResponse?.success && statsResponse?.data) {
+      const data = statsResponse.data as any
+      return {
+        scheduledSessions: data.scheduledSessions || 0,
+        completedSessions: data.completedSessions || 0,
+        totalParticipants: data.totalParticipants || 0,
+        totalTimeThisWeek: data.totalTimeThisWeek || 0
+      }
+    }
+    return {
+      scheduledSessions: 0,
+      completedSessions: 0,
+      totalParticipants: 0,
+      totalTimeThisWeek: 0
+    }
+  }, [statsResponse])
+
   const [selectedLevels, setSelectedLevels] = useState<string[]>([])
   const [selectedSubscriptions, setSelectedSubscriptions] = useState<string[]>([])
-  const [statistics, setStatistics] = useState({
-    scheduledSessions: 0,
-    completedSessions: 0,
-    totalParticipants: 0,
-    totalTimeThisWeek: 0
-  })
   const [newSession, setNewSession] = useState({
     title: "",
     description: "",
@@ -178,7 +218,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
     studentId: "",
   })
   const [oneOnOneSessions] = useState<any[]>([])
-  const [proPlusStudents, setProPlusStudents] = useState<any[]>([])
+  const [proStudents, setProStudents] = useState<any[]>([])
   const [oneOnOneSearchTerm, setOneOnOneSearchTerm] = useState("")
 
   useEffect(() => {
@@ -201,61 +241,9 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
     setCurrentManager(manager)
   }, [user])
 
-  // Load live sessions from backend
-  const loadSessions = async () => {
-    if (!isAuthenticated || !isAdmin) return
+  // Placeholder - logic removed in favor of SWR
 
-    try {
-      setLoading(true)
-      const response = await apiClient.get('/live-sessions/created')
-
-      if (response.success && response.data) {
-        const sessions = Array.isArray(response.data) ? response.data :
-                        Array.isArray((response.data as any).data) ? (response.data as any).data : []
-        
-        // Ensure each session has the required properties
-        const processedSessions = sessions.map((session: any) => ({
-          ...session,
-          levels: session.levels || [],
-          currentParticipants: session.currentParticipants || 0,
-          maxParticipants: session.maxParticipants || 20,
-          status: session.status || 'scheduled'
-        }))
-        
-        setLiveSessions(processedSessions)
-        console.log('Loaded sessions:', processedSessions)
-      } else {
-        setLiveSessions([])
-      }
-    } catch (error) {
-      console.error('Error fetching live sessions:', error)
-      setLiveSessions([])
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  // Load live session statistics
-  const loadStatistics = async () => {
-    if (!isAuthenticated || !isAdmin) return
-
-    try {
-      const response = await apiClient.get('/live-sessions/statistics')
-
-      if (response.success && response.data) {
-        const data = response.data as any
-        setStatistics({
-          scheduledSessions: data.scheduledSessions || 0,
-          completedSessions: data.completedSessions || 0,
-          totalParticipants: data.totalParticipants || 0,
-          totalTimeThisWeek: data.totalTimeThisWeek || 0
-        })
-        console.log('Loaded statistics:', response.data)
-      }
-    } catch (error) {
-      console.error('Error fetching statistics:', error)
-    }
-  }
+  // Placeholder - logic removed in favor of SWR
 
   // Handle delete session
   const handleDeleteSession = async (sessionId: string) => {
@@ -266,8 +254,9 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
     try {
       const response = await apiClient.delete(`/live-sessions/${sessionId}`)
       if (response.success) {
-        setLiveSessions(prev => prev.filter(s => s.id !== sessionId))
-        loadStatistics()
+        toast.success(t("Session supprimée", "Session deleted"))
+        mutate('/live-sessions/created?limit=50')
+        mutate('/live-sessions/statistics')
       }
     } catch (error) {
       console.error('Error deleting session:', error)
@@ -371,8 +360,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
 
       if (response.success) {
         toast.success('Session started successfully!')
-        // Reload sessions
-        loadSessions()
+        mutate('/live-sessions/created?limit=50')
         // Redirect directly to the dedicated live session page
         window.location.href = `/live-session/${session.id}`
       }
@@ -382,19 +370,15 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
     }
   }
 
-  // Fetch live sessions from backend
-  useEffect(() => {
-    loadSessions()
-    loadStatistics()
-  }, [isAuthenticated, isAdmin])
+  // Placeholder - logic removed in favor of SWR
 
-  // Fetch Pro+ students for one-on-one sessions
+  // Fetch Pro students for one-on-one sessions
   useEffect(() => {
-    const fetchProPlusStudents = async () => {
+    const fetchProStudents = async () => {
       if (!isAuthenticated || !isAdmin) return
 
       try {
-        // Fetch students with PRO+ subscription for one-on-one sessions
+        // Fetch students with PRO subscription for one-on-one sessions
         // Use admin endpoint for admins
         const response = await apiClient.get('/admin/users', {
           params: { role: 'STUDENT', subscriptionTier: 'PRO' }
@@ -404,14 +388,14 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
           let students = Array.isArray(response.data) ? response.data :
                           Array.isArray((response.data as any).users) ? (response.data as any).users : []
 
-          setProPlusStudents(students)
+          setProStudents(students)
         }
       } catch (error) {
-        console.error('Error fetching Pro+ students:', error)
+        console.error('Error fetching Pro students:', error)
       }
     }
 
-    fetchProPlusStudents()
+    fetchProStudents()
   }, [isAuthenticated, isAdmin])
 
   const getRoleInfo = (role: string) => {
@@ -550,7 +534,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
       case "content":
       case "senior":
       case "admin":
-        return ["Gratuit", "Essentiel", "Premium", "Pro+"]
+        return ["Gratuit", "Essentiel", "Premium", "Pro"]
       default:
         return ["Gratuit", "Essentiel"]
     }
@@ -582,7 +566,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
           case "Gratuit": return "FREE"
           case "Essentiel": return "ESSENTIAL"
           case "Premium": return "PREMIUM"
-          case "Pro+": return "PRO"
+          case "Pro": return "PRO"
           default: return "ESSENTIAL"
         }
       }
@@ -633,9 +617,9 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                  duration: 60,
                  maxParticipants: 20,
                })
-               // Reload sessions and statistics
-               loadSessions()
-               loadStatistics()
+               // Reload sessions and statistics via SWR
+               mutate('/live-sessions/created?limit=50')
+               mutate('/live-sessions/statistics')
       } else {
         toast.error(t("Erreur lors de la création de la session", "Error creating session") + ": " + (response.error?.message || "Unknown error"))
       }
@@ -645,7 +629,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
     }
   }
 
-  const filteredSessions = (liveSessions || []).filter((session) => {
+  const filteredSessions = (liveSessions || []).filter((session: any) => {
     if (!session) return false
     const matchesSearch = (session.title || '').toLowerCase().includes(searchTerm.toLowerCase())
     const matchesCategory = filterCategory === "all" || session.category === filterCategory
@@ -655,35 +639,29 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
     return matchesSearch && matchesCategory && matchesLevel && matchesStatus
   })
 
-  if (!currentManager) {
-    return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <div className="text-foreground">Loading...</div>
-        </div>
-      </div>
-    )
+  // Loading state with emerald spinner
+  if (sessionsLoading || statsLoading) {
+    return <EmeraldLoader message={t("Chargement des sessions...", "Loading sessions...")} />
   }
 
   // Show database connectivity error if we have a token but authentication failed
   const hasToken = typeof window !== 'undefined' && localStorage.getItem('access_token')
   if (hasToken && isAuthenticated === false) {
     return (
-      <div className="min-h-screen bg-background flex items-center justify-center">
+      <div className="min-h-screen bg-[hsl(var(--background))] flex items-center justify-center">
         <div className="text-center max-w-md mx-auto p-6">
           <div className="w-16 h-16 mx-auto mb-4 bg-red-500/10 rounded-full flex items-center justify-center">
             <svg className="w-8 h-8 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.732 16.5c-.77.833.192 2.5 1.732 2.5z" />
             </svg>
           </div>
-          <h2 className="text-xl font-semibold text-foreground mb-2">Database Connection Issue</h2>
-          <p className="text-muted-foreground mb-4">
+          <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-2">Database Connection Issue</h2>
+          <p className="text-[hsl(var(--muted-foreground))] mb-4">
             Unable to connect to the database. Please check your connection and try again.
           </p>
           <button 
             onClick={() => window.location.reload()} 
-            className="bg-primary text-primary-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors"
+            className="bg-primary text-[hsl(var(--foreground))]-foreground px-4 py-2 rounded-md hover:bg-primary/90 transition-colors"
           >
             Retry Connection
           </button>
@@ -692,20 +670,20 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
     )
   }
 
-  const roleInfo = getRoleInfo(currentManager.role)
+  const roleInfo = getRoleInfo(currentManager?.role || 'junior')
   const RoleIcon = roleInfo.icon
 
-  if (!currentManager.permissions.hostLiveSessions) {
+  if (!currentManager?.permissions?.hostLiveSessions) {
     return (
-      <div className="min-h-screen p-6 bg-background">
+      <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
         <div className="max-w-4xl mx-auto">
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-12 text-center">
               <div className="w-16 h-16 mx-auto mb-4 bg-red-500/10 rounded-full flex items-center justify-center">
                 <Video className="w-8 h-8 text-red-500" />
               </div>
-              <h2 className="text-2xl font-bold mb-2 text-foreground">{t("Accès restreint", "Access Restricted")}</h2>
-              <p className="text-muted-foreground mb-4">
+              <h2 className="text-2xl font-bold mb-2 text-[hsl(var(--foreground))]">{t("Accès restreint", "Access Restricted")}</h2>
+              <p className="text-[hsl(var(--muted-foreground))] mb-4">
                 {t(
                   "Votre rôle ne vous permet pas d'organiser des sessions live.",
                   "Your role does not allow hosting live sessions.",
@@ -723,16 +701,16 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
 
   }
   return (
-    <div className="min-h-screen p-6 bg-background">
+    <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-foreground">{t("Sessions Live", "Live Sessions")}</h1>
-            <p className="text-muted-foreground mt-1">
+            <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">{t("Sessions Live", "Live Sessions")}</h1>
+            <p className="text-[hsl(var(--muted-foreground))] mt-1">
               {currentManager?.role === "junior" 
-                ? t("Organisez et gérez vos sessions de groupe (Essentiel à Pro+)", "Organize and manage your group sessions (Essential to Pro+)")
-                : t("Organisez et gérez vos sessions d'apprentissage - Groupes (Essentiel à Pro+) et Individuelles (Pro+ uniquement)", "Organize and manage your learning sessions - Group (Essential to Pro+) and Individual (Pro+ only)")
+                ? t("Organisez et gérez vos sessions de groupe (Essentiel à Pro)", "Organize and manage your group sessions (Essential to Pro)")
+                : t("Organisez et gérez vos sessions d'apprentissage - Groupes (Essentiel à Pro) et Individuelles (Pro uniquement)", "Organize and manage your learning sessions - Group (Essential to Pro) and Individual (Pro only)")
               }
             </p>
           </div>
@@ -743,17 +721,17 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
             </Badge>
             <Dialog open={isCreateSessionOpen} onOpenChange={setIsCreateSessionOpen}>
               <DialogTrigger asChild>
-                <Button className="bg-blue-600 hover:bg-blue-700 text-white">
+                <Button className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
                   <Plus className="w-4 h-4 mr-2" />
                   {t("Créer une session", "Create Session")}
                 </Button>
               </DialogTrigger>
-              <DialogContent className="max-w-2xl bg-card border-gray-200 dark:border-gray-700">
+              <DialogContent className="max-w-2xl bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <DialogHeader>
-                  <DialogTitle className="text-foreground">
+                  <DialogTitle className="text-[hsl(var(--foreground))]">
                     {t("Créer une nouvelle session", "Create New Session")}
                   </DialogTitle>
-                  <DialogDescription className="text-muted-foreground">
+                  <DialogDescription className="text-[hsl(var(--muted-foreground))]">
                     {t("Configurez votre session d'apprentissage", "Configure your learning session")}
                   </DialogDescription>
                 </DialogHeader>
@@ -761,24 +739,24 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-muted-foreground">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
                         {t("Titre de la session", "Session Title")}
                       </label>
                       <Input
                         value={newSession.title}
                         onChange={(e) => setNewSession({ ...newSession, title: e.target.value })}
                         placeholder={t("Ex: Les bases de la grammaire", "Ex: Grammar basics")}
-                        className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-muted-foreground">{t("Catégorie", "Category")}</label>
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Catégorie", "Category")}</label>
                       <Select
                         value={newSession.category}
                         onValueChange={(value: string) => setNewSession({ ...newSession, category: value as any })}
                       >
-                        <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700">
+                        <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -795,21 +773,21 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                   </div>
 
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-muted-foreground">
+                    <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
                       {t("Description", "Description")}
                     </label>
                     <Textarea
                       value={newSession.description}
                       onChange={(e) => setNewSession({ ...newSession, description: e.target.value })}
                       placeholder={t("Décrivez le contenu de votre session...", "Describe your session content...")}
-                      className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                       rows={3}
                     />
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-foreground">
+                      <label className="text-sm font-medium text-[hsl(var(--foreground))]">
                         {t("Niveaux disponibles", "Available Levels")}
                       </label>
                       <div className="grid grid-cols-3 gap-2">
@@ -831,7 +809,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                       {selectedLevels.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-2">
                           {selectedLevels.map((level) => (
-                            <Badge key={level} className="bg-blue-500/10 text-blue-400 border-blue-500/20">
+                            <Badge key={level} className="bg-[hsl(var(--primary))]/10 text-blue-400 border-[hsl(var(--primary))]/20">
                               {level}
                             </Badge>
                           ))}
@@ -840,7 +818,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-foreground">
+                      <label className="text-sm font-medium text-[hsl(var(--foreground))]">
                         {t("Abonnements autorisés", "Allowed Subscriptions")}
                       </label>
                       <div className="grid grid-cols-2 gap-2">
@@ -873,34 +851,34 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-foreground">{t("Date", "Date")}</label>
+                      <label className="text-sm font-medium text-[hsl(var(--foreground))]">{t("Date", "Date")}</label>
                       <Input
                         type="date"
                         value={newSession.date}
                         onChange={(e) => setNewSession({ ...newSession, date: e.target.value })}
-                        className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-foreground">{t("Heure", "Time")}</label>
+                      <label className="text-sm font-medium text-[hsl(var(--foreground))]">{t("Heure", "Time")}</label>
                       <Input
                         type="time"
                         value={newSession.time}
                         onChange={(e) => setNewSession({ ...newSession, time: e.target.value })}
-                        className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                       />
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-foreground">
+                      <label className="text-sm font-medium text-[hsl(var(--foreground))]">
                         {t("Durée (minutes)", "Duration (minutes)")}
                       </label>
                       <Select
                         value={newSession.duration.toString()}
                         onValueChange={(value: string) => setNewSession({ ...newSession, duration: Number.parseInt(value) })}
                       >
-                        <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700">
+                        <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -913,7 +891,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-foreground">
+                      <label className="text-sm font-medium text-[hsl(var(--foreground))]">
                         {t("Participants max", "Max Participants")}
                       </label>
                       <Select
@@ -922,7 +900,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                           setNewSession({ ...newSession, maxParticipants: Number.parseInt(value) })
                         }
                       >
-                        <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700">
+                        <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -940,11 +918,11 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                     <Button
                       variant="outline"
                       onClick={() => setIsCreateSessionOpen(false)}
-                      className="border-gray-200 dark:border-gray-700 bg-transparent"
+                      className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent"
                     >
                       {t("Annuler", "Cancel")}
                     </Button>
-                    <Button onClick={handleCreateSession} className="bg-blue-600 hover:bg-blue-700 text-white">
+                    <Button onClick={handleCreateSession} className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
                       {t("Créer la session", "Create Session")}
                     </Button>
                   </div>
@@ -956,29 +934,29 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3">
-                <div className="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center">
+                <div className="w-12 h-12 bg-[hsl(var(--primary))]/10 rounded-lg flex items-center justify-center">
                   <Calendar className="w-6 h-6 text-blue-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">{statistics.scheduledSessions}</p>
-                  <p className="text-sm text-muted-foreground">{t("Sessions programmées", "Scheduled Sessions")}</p>
+                  <p className="text-2xl font-bold text-[hsl(var(--foreground))]">{statistics.scheduledSessions}</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("Sessions programmées", "Scheduled Sessions")}</p>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3">
                 <div className="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
-                  <Users className="w-6 h-6 text-green-500" />
+                  <Users className="w-6 h-6 text-[hsl(var(--success))]" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">{statistics.totalParticipants}</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-2xl font-bold text-[hsl(var(--foreground))]">{statistics.totalParticipants}</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
                     {t("Participants inscrits", "Registered Participants")}
                   </p>
                 </div>
@@ -986,15 +964,15 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3">
                 <div className="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center">
                   <Clock className="w-6 h-6 text-purple-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">{statistics.totalTimeThisWeek}h</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="text-2xl font-bold text-[hsl(var(--foreground))]">{statistics.totalTimeThisWeek}h</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">
                     {t("Temps total cette semaine", "Total Time This Week")}
                   </p>
                 </div>
@@ -1002,15 +980,15 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
             </CardContent>
           </Card>
 
-          <Card className="bg-card border-gray-200 dark:border-gray-700">
+          <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3">
                 <div className="w-12 h-12 bg-orange-500/10 rounded-lg flex items-center justify-center">
                   <Video className="w-6 h-6 text-orange-500" />
                 </div>
                 <div>
-                  <p className="text-2xl font-bold text-foreground">{statistics.completedSessions}</p>
-                  <p className="text-sm text-muted-foreground">{t("Sessions terminées", "Completed Sessions")}</p>
+                  <p className="text-2xl font-bold text-[hsl(var(--foreground))]">{statistics.completedSessions}</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">{t("Sessions terminées", "Completed Sessions")}</p>
                 </div>
               </div>
             </CardContent>
@@ -1018,10 +996,10 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
         </div>
 
         {/* Active Video Calls */}
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Video className="h-5 w-5 text-blue-600" />
+              <Video className="h-5 w-5 text-[hsl(var(--primary))]" />
               {t("Appels vidéo actifs", "Active Video Calls")}
             </CardTitle>
             <CardDescription>
@@ -1031,27 +1009,27 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
           <CardContent>
             {oneOnOneSessions.length === 0 ? (
               <div className="text-center py-8">
-                <Video className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
-                <p className="text-muted-foreground">
+                <Video className="h-12 w-12 mx-auto text-[hsl(var(--muted-foreground))] mb-4" />
+                <p className="text-[hsl(var(--muted-foreground))]">
                   {t("Aucun appel vidéo actif", "No active video calls")}
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 {oneOnOneSessions.map((session) => (
-                  <div key={session.id} className="flex items-center justify-between p-4 bg-gray-50 dark:bg-gray-800 rounded-lg">
+                  <div key={session.id} className="flex items-center justify-between p-4 bg-[hsl(var(--card))] dark:bg-gray-800 rounded-lg">
                     <div className="flex items-center gap-4">
-                      <div className="w-10 h-10 bg-blue-600 rounded-full flex items-center justify-center">
+                      <div className="w-10 h-10 bg-[hsl(var(--primary))] rounded-full flex items-center justify-center">
                         <Video className="h-5 w-5 text-white" />
                       </div>
                       <div>
                         <p className="font-medium">
                           {session.callerName} → {session.receiverName}
                         </p>
-                        <p className="text-sm text-muted-foreground">
+                        <p className="text-sm text-[hsl(var(--muted-foreground))]">
                           {session.callerRole} → {session.receiverRole}
                         </p>
-                        <p className="text-xs text-muted-foreground">
+                        <p className="text-xs text-[hsl(var(--muted-foreground))]">
                           {t("Démarré à", "Started at")}: {new Date(session.startTime).toLocaleTimeString()}
                         </p>
                       </div>
@@ -1073,14 +1051,14 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
 
         {/* Session Type Tabs - Admin has access to all session types */}
         {currentManager?.role === "admin" && (
-          <div className="flex space-x-1 bg-muted p-1 rounded-lg w-fit">
+          <div className="flex space-x-1 bg-[hsl(var(--muted))] p-1 rounded-lg w-fit">
             <button
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
                 !isCreateOneOnOneOpen ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"
               }`}
               onClick={() => setIsCreateOneOnOneOpen(false)}
             >
-              {t("Sessions de groupe (Essentiel à Pro+)", "Group Sessions (Essential to Pro+)")}
+              {t("Sessions de groupe (Essentiel à Pro)", "Group Sessions (Essential to Pro)")}
             </button>
             <button
               className={`px-4 py-2 rounded-md text-sm font-medium transition-colors ${
@@ -1088,28 +1066,28 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
               }`}
               onClick={() => setIsCreateOneOnOneOpen(true)}
             >
-              {t("Sessions individuelles (Pro+ uniquement)", "One-on-One Sessions (Pro+ only)")}
+              {t("Sessions individuelles (Pro uniquement)", "One-on-One Sessions (Pro only)")}
             </button>
           </div>
         )}
 
         {/* Filters */}
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardContent className="p-6">
             <div className="flex flex-col md:flex-row gap-4">
               <div className="flex-1">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-4 h-4" />
                   <Input
                     placeholder={t("Rechercher une session...", "Search session...")}
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
-                    className="pl-10 bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                    className="pl-10 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                   />
                 </div>
               </div>
               <Select value={filterCategory} onValueChange={setFilterCategory}>
-                <SelectTrigger className="w-full md:w-48 bg-input border-gray-200 dark:border-gray-700">
+                <SelectTrigger className="w-full md:w-48 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1124,7 +1102,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                 </SelectContent>
               </Select>
               <Select value={filterLevel} onValueChange={setFilterLevel}>
-                <SelectTrigger className="w-full md:w-48 bg-input border-gray-200 dark:border-gray-700">
+                <SelectTrigger className="w-full md:w-48 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1138,7 +1116,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                 </SelectContent>
               </Select>
               <Select value={filterStatus} onValueChange={setFilterStatus}>
-                <SelectTrigger className="w-full md:w-48 bg-input border-gray-200 dark:border-gray-700">
+                <SelectTrigger className="w-full md:w-48 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1157,29 +1135,29 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
         {!isCreateOneOnOneOpen ? (
           <div className="space-y-6">
             {/* Group Sessions */}
-            {loading ? (
+            {sessionsLoading ? (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {[1, 2, 3, 4].map((i) => (
-                  <Card key={i} className="bg-card border-gray-200 dark:border-gray-700">
+                  <Card key={i} className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <div className="h-5 bg-gray-200 dark:bg-gray-700 rounded w-3/4 mb-2 animate-pulse"></div>
-                          <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-full animate-pulse"></div>
+                          <div className="h-5 bg-[hsl(var(--muted))] dark:bg-gray-700 rounded w-3/4 mb-2 animate-pulse"></div>
+                          <div className="h-4 bg-[hsl(var(--muted))] dark:bg-gray-700 rounded w-full animate-pulse"></div>
                         </div>
-                        <div className="h-6 bg-gray-200 dark:bg-gray-700 rounded w-16 animate-pulse"></div>
+                        <div className="h-6 bg-[hsl(var(--muted))] dark:bg-gray-700 rounded w-16 animate-pulse"></div>
                       </div>
                     </CardHeader>
                     <CardContent className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex space-x-4">
-                          <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-16 animate-pulse"></div>
-                          <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-16 animate-pulse"></div>
+                          <div className="h-4 bg-[hsl(var(--muted))] dark:bg-gray-700 rounded w-16 animate-pulse"></div>
+                          <div className="h-4 bg-[hsl(var(--muted))] dark:bg-gray-700 rounded w-16 animate-pulse"></div>
                         </div>
                       </div>
                       <div className="flex justify-between">
-                        <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded w-32 animate-pulse"></div>
-                        <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded w-20 animate-pulse"></div>
+                        <div className="h-4 bg-[hsl(var(--muted))] dark:bg-gray-700 rounded w-32 animate-pulse"></div>
+                        <div className="h-8 bg-[hsl(var(--muted))] dark:bg-gray-700 rounded w-20 animate-pulse"></div>
                       </div>
                     </CardContent>
                   </Card>
@@ -1187,27 +1165,27 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
               </div>
             ) : filteredSessions.length === 0 ? (
               <div className="text-center py-12">
-                <Video className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-foreground mb-2">
+                <Video className="w-16 h-16 text-[hsl(var(--muted-foreground))] mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">
                   {t("Aucune session trouvée", "No sessions found")}
                 </h3>
-                <p className="text-muted-foreground">
+                <p className="text-[hsl(var(--muted-foreground))]">
                   {t("Créez votre première session en direct", "Create your first live session")}
                 </p>
               </div>
             ) : (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {filteredSessions.map((session) => {
+                {filteredSessions.map((session: any) => {
                 const categoryInfo = getCategoryInfo(session.category)
                 const CategoryIcon = categoryInfo.icon
 
                 return (
-                  <Card key={session.id} className="bg-card border-gray-200 dark:border-gray-700">
+                  <Card key={session.id} className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <CardTitle className="text-foreground text-lg">{session.title}</CardTitle>
-                          <CardDescription className="text-muted-foreground mt-1">{session.description}</CardDescription>
+                          <CardTitle className="text-[hsl(var(--foreground))] text-lg">{session.title}</CardTitle>
+                          <CardDescription className="text-[hsl(var(--muted-foreground))] mt-1">{session.description}</CardDescription>
                         </div>
                         {(() => {
                           const status = getSessionStatus(session)
@@ -1239,7 +1217,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                             </Badge>
                           ))}
                         </div>
-                        <div className="flex items-center space-x-1 text-muted-foreground">
+                        <div className="flex items-center space-x-1 text-[hsl(var(--muted-foreground))]">
                           <Users className="w-4 h-4" />
                           <span className="text-sm">
                             {session.currentParticipants}/{session.maxParticipants}
@@ -1247,7 +1225,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between text-sm text-muted-foreground">
+                      <div className="flex items-center justify-between text-sm text-[hsl(var(--muted-foreground))]">
                         <div className="flex items-center space-x-4">
                           <div className="flex items-center space-x-1">
                             <Calendar className="w-4 h-4" />
@@ -1263,7 +1241,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <div className="text-sm text-muted-foreground">
+                        <div className="text-sm text-[hsl(var(--muted-foreground))]">
                           {t("Instructeur:", "Instructor:")} {session.instructor}
                         </div>
                         <div className="flex items-center space-x-2">
@@ -1274,7 +1252,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                                 {status === "live" && (
                                   <Button
                                     size="sm"
-                                    className="bg-green-600 hover:bg-green-700 text-white"
+                                    className="bg-[hsl(var(--success))] hover:bg-green-700 text-white"
                                     onClick={() => handleJoinSession(session)}
                                   >
                                     <Video className="w-3 h-3 mr-1" />
@@ -1284,7 +1262,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                                 {status === "scheduled" && (
                                   <Button
                                     size="sm"
-                                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                                    className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white"
                                     onClick={() => handleStartSession(session)}
                                   >
                                     <Play className="w-3 h-3 mr-1" />
@@ -1297,7 +1275,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                           <Button
                             size="sm"
                             variant="outline"
-                            className="border-gray-200 dark:border-gray-700 bg-transparent"
+                            className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))] bg-transparent"
                             onClick={() => handleEditSession(session)}
                           >
                             <Edit className="w-3 h-3 mr-1" />
@@ -1321,17 +1299,17 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
             )}
 
             {/* Empty State for Group Sessions */}
-            {!loading && filteredSessions.length === 0 && (
-              <Card className="bg-card border-gray-200 dark:border-gray-700">
+            {!sessionsLoading && filteredSessions.length === 0 && (
+              <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                 <CardContent className="p-12 text-center">
-                  <Video className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                  <h3 className="text-xl font-semibold mb-2 text-foreground">
+                  <Video className="w-16 h-16 mx-auto mb-4 text-[hsl(var(--muted-foreground))]" />
+                  <h3 className="text-xl font-semibold mb-2 text-[hsl(var(--foreground))]">
                     {t("Aucune session trouvée", "No sessions found")}
                   </h3>
-                  <p className="text-muted-foreground mb-4">
+                  <p className="text-[hsl(var(--muted-foreground))] mb-4">
                     {t("Créez votre première session pour commencer", "Create your first session to get started")}
                   </p>
-                  <Button onClick={() => setIsCreateSessionOpen(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
+                  <Button onClick={() => setIsCreateSessionOpen(true)} className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
                     <Plus className="w-4 h-4 mr-2" />
                     {t("Créer une session", "Create Session")}
                   </Button>
@@ -1345,24 +1323,24 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
             {/* One-on-One Sessions Header */}
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-2xl font-bold text-foreground">{t("Sessions individuelles", "One-on-One Sessions")}</h2>
-                <p className="text-muted-foreground mt-1">
+                <h2 className="text-2xl font-bold text-[hsl(var(--foreground))]">{t("Sessions individuelles", "One-on-One Sessions")}</h2>
+                <p className="text-[hsl(var(--muted-foreground))] mt-1">
                   {t("Sessions privées exclusivement pour les étudiants Pro+", "Private sessions exclusively for Pro+ students")}
                 </p>
               </div>
               <Dialog open={isCreateOneOnOneOpen} onOpenChange={setIsCreateOneOnOneOpen}>
                 <DialogTrigger asChild>
-                  <Button className="bg-green-600 hover:bg-green-700 text-white">
+                  <Button className="bg-[hsl(var(--success))] hover:bg-green-700 text-white">
                     <Plus className="w-4 h-4 mr-2" />
                     {t("Créer une session individuelle", "Create One-on-One Session")}
                   </Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl bg-card border-gray-200 dark:border-gray-700">
+                <DialogContent className="max-w-2xl bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                   <DialogHeader>
-                    <DialogTitle className="text-foreground">
+                    <DialogTitle className="text-[hsl(var(--foreground))]">
                       {t("Créer une session individuelle", "Create One-on-One Session")}
                     </DialogTitle>
-                    <DialogDescription className="text-muted-foreground">
+                    <DialogDescription className="text-[hsl(var(--muted-foreground))]">
                       {t("Configurez une session privée avec un étudiant Pro+", "Configure a private session with a Pro+ student")}
                     </DialogDescription>
                   </DialogHeader>
@@ -1370,27 +1348,27 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                   <div className="space-y-6">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground">
+                        <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
                           {t("Titre de la session", "Session Title")}
                         </label>
                         <Input
                           value={newOneOnOneSession.title}
                           onChange={(e) => setNewOneOnOneSession({ ...newOneOnOneSession, title: e.target.value })}
                           placeholder={t("Ex: Révision personnalisée", "Ex: Personalized review")}
-                          className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                          className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground">{t("Catégorie", "Category")}</label>
+                        <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Catégorie", "Category")}</label>
                         <Select
                           value={newOneOnOneSession.category}
                           onValueChange={(value: string) => setNewOneOnOneSession({ ...newOneOnOneSession, category: value as any })}
                         >
-                          <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                          <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                          <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                             <SelectItem value="grammaire">{t("Grammaire", "Grammar")}</SelectItem>
                             <SelectItem value="vocabulaire">{t("Vocabulaire", "Vocabulary")}</SelectItem>
                             <SelectItem value="comprehension_ecrite">{t("Compréhension écrite", "Reading Comprehension")}</SelectItem>
@@ -1404,29 +1382,29 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                     </div>
 
                     <div className="space-y-2">
-                      <label className="text-sm font-medium text-muted-foreground">
+                      <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
                         {t("Description", "Description")}
                       </label>
                       <Textarea
                         value={newOneOnOneSession.description}
                         onChange={(e) => setNewOneOnOneSession({ ...newOneOnOneSession, description: e.target.value })}
                         placeholder={t("Décrivez le contenu de la session...", "Describe the session content...")}
-                        className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                        className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                         rows={3}
                       />
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground">{t("Niveau", "Level")}</label>
+                        <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Niveau", "Level")}</label>
                         <Select
                           value={newOneOnOneSession.level}
                           onValueChange={(value: string) => setNewOneOnOneSession({ ...newOneOnOneSession, level: value })}
                         >
-                          <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                          <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                             <SelectValue placeholder={t("Sélectionner", "Select")} />
                           </SelectTrigger>
-                          <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
+                          <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                             <SelectItem value="A1">A1</SelectItem>
                             <SelectItem value="A2">A2</SelectItem>
                             <SelectItem value="B1">B1</SelectItem>
@@ -1438,54 +1416,54 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground">{t("Date", "Date")}</label>
+                        <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Date", "Date")}</label>
                         <Input
                           type="date"
                           value={newOneOnOneSession.date}
                           onChange={(e) => setNewOneOnOneSession({ ...newOneOnOneSession, date: e.target.value })}
-                          className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                          className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground">{t("Heure", "Time")}</label>
+                        <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">{t("Heure", "Time")}</label>
                         <Input
                           type="time"
                           value={newOneOnOneSession.time}
                           onChange={(e) => setNewOneOnOneSession({ ...newOneOnOneSession, time: e.target.value })}
-                          className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                          className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                         />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground">
+                        <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
                           {t("Durée (minutes)", "Duration (minutes)")}
                         </label>
                         <Input
                           type="number"
                           value={newOneOnOneSession.duration}
                           onChange={(e) => setNewOneOnOneSession({ ...newOneOnOneSession, duration: parseInt(e.target.value) })}
-                          className="bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                          className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                           min="15"
                           max="120"
                         />
                       </div>
 
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-muted-foreground">
-                          {t("Étudiant Pro+", "Pro+ Student")}
+                        <label className="text-sm font-medium text-[hsl(var(--muted-foreground))]">
+                          {t("Étudiant Pro", "Pro Student")}
                         </label>
                         <Select
                           value={newOneOnOneSession.studentId}
                           onValueChange={(value: string) => setNewOneOnOneSession({ ...newOneOnOneSession, studentId: value })}
                         >
-                          <SelectTrigger className="bg-input border-gray-200 dark:border-gray-700 text-foreground">
+                          <SelectTrigger className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]">
                             <SelectValue placeholder={t("Sélectionner un étudiant", "Select a student")} />
                           </SelectTrigger>
-                          <SelectContent className="bg-card border-gray-200 dark:border-gray-700">
-                            {proPlusStudents.map((student) => (
+                          <SelectContent className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
+                            {proStudents.map((student: { id: string; name: string; level: string }) => (
                               <SelectItem key={student.id} value={student.id}>
                                 {student.name} - {student.level}
                               </SelectItem>
@@ -1499,7 +1477,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                       <Button
                         variant="outline"
                         onClick={() => setIsCreateOneOnOneOpen(false)}
-                        className="border-gray-200 dark:border-gray-700"
+                        className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]"
                       >
                         {t("Annuler", "Cancel")}
                       </Button>
@@ -1559,9 +1537,9 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                                 duration: 30,
                                 studentId: "",
                               })
-                              // Reload sessions and statistics
-                              loadSessions()
-                              loadStatistics()
+                              // Reload sessions and statistics via SWR
+                              mutate('/live-sessions/created?limit=50')
+                              mutate('/live-sessions/statistics')
                             } else {
                               toast.error(t("Erreur lors de la création de la session", "Error creating session") + ": " + (response.error?.message || "Unknown error"))
                             }
@@ -1570,7 +1548,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                             toast.error(t("Erreur lors de la création de la session", "Error creating session"))
                           }
                         }}
-                        className="bg-green-600 hover:bg-green-700 text-white"
+                        className="bg-[hsl(var(--success))] hover:bg-green-700 text-white"
                       >
                         <Plus className="w-4 h-4 mr-2" />
                         {t("Créer la session", "Create Session")}
@@ -1581,45 +1559,45 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
               </Dialog>
             </div>
 
-            {/* Pro+ Students Search */}
-            <Card className="bg-card border-gray-200 dark:border-gray-700">
+            {/* Pro Students Search */}
+            <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
               <CardHeader>
-                <CardTitle className="text-foreground">{t("Étudiants Pro+ disponibles", "Available Pro+ Students")}</CardTitle>
-                <CardDescription className="text-muted-foreground">
-                  {t("Recherchez et sélectionnez un étudiant Pro+ pour une session individuelle", "Search and select a Pro+ student for a one-on-one session")}
+                <CardTitle className="text-[hsl(var(--foreground))]">{t("Étudiants Pro disponibles", "Available Pro Students")}</CardTitle>
+                <CardDescription className="text-[hsl(var(--muted-foreground))]">
+                  {t("Recherchez et sélectionnez un étudiant Pro pour une session individuelle", "Search and select a Pro student for a one-on-one session")}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-4">
                   <div className="relative">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-4 h-4" />
                     <Input
-                      placeholder={t("Rechercher un étudiant Pro+...", "Search for a Pro+ student...")}
+                      placeholder={t("Rechercher un étudiant Pro...", "Search for a Pro student...")}
                       value={oneOnOneSearchTerm}
                       onChange={(e) => setOneOnOneSearchTerm(e.target.value)}
-                      className="pl-10 bg-input border-gray-200 dark:border-gray-700 text-foreground"
+                      className="pl-10 bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] text-[hsl(var(--foreground))]"
                     />
                   </div>
 
-                  {proPlusStudents.length === 0 ? (
+                  {proStudents.length === 0 ? (
                     <div className="text-center py-8">
-                      <Users className="w-12 h-12 mx-auto mb-4 text-muted-foreground opacity-50" />
-                      <p className="text-muted-foreground">
-                        {t("Aucun étudiant Pro+ trouvé", "No Pro+ students found")}
+                      <Users className="w-12 h-12 mx-auto mb-4 text-[hsl(var(--muted-foreground))] opacity-50" />
+                      <p className="text-[hsl(var(--muted-foreground))]">
+                        {t("Aucun étudiant Pro trouvé", "No Pro students found")}
                       </p>
-                      <p className="text-sm text-muted-foreground mt-1">
-                        {t("Les étudiants Pro+ apparaîtront ici une fois inscrits", "Pro+ students will appear here once enrolled")}
+                      <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">
+                        {t("Les étudiants Pro apparaîtront ici une fois inscrits", "Pro students will appear here once enrolled")}
                       </p>
                     </div>
                   ) : (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {proPlusStudents
-                        .filter((student) =>
+                      {proStudents
+                        .filter((student: { name: string; email: string }) =>
                           student.name.toLowerCase().includes(oneOnOneSearchTerm.toLowerCase()) ||
                           student.email.toLowerCase().includes(oneOnOneSearchTerm.toLowerCase())
                         )
-                        .map((student) => (
-                          <Card key={student.id} className="bg-card border-gray-200 dark:border-gray-700 hover:shadow-md transition-shadow">
+                        .map((student: { id: string; name: string; email: string; level: string }) => (
+                          <Card key={student.id} className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] hover:shadow-md transition-shadow">
                             <CardContent className="p-4">
                               <div className="flex items-center space-x-3">
                                 <div className="w-10 h-10 bg-gradient-to-br from-green-500 to-cyan-600 rounded-full flex items-center justify-center">
@@ -1628,8 +1606,8 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                                   </span>
                                 </div>
                                 <div className="flex-1">
-                                  <p className="font-medium text-foreground">{student.name}</p>
-                                  <p className="text-sm text-muted-foreground">{student.email}</p>
+                                  <p className="font-medium text-[hsl(var(--foreground))]">{student.name}</p>
+                                  <p className="text-sm text-[hsl(var(--muted-foreground))]">{student.email}</p>
                                   <Badge variant="outline" className="mt-1 text-xs">
                                     {student.level}
                                   </Badge>
@@ -1647,16 +1625,16 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
             {/* One-on-One Sessions List */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               {oneOnOneSessions.length === 0 ? (
-                <Card className="bg-card border-gray-200 dark:border-gray-700 col-span-full">
+                <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))] col-span-full">
                   <CardContent className="p-12 text-center">
-                    <User className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
-                    <h3 className="text-xl font-semibold mb-2 text-foreground">
+                    <User className="w-16 h-16 mx-auto mb-4 text-[hsl(var(--muted-foreground))]" />
+                    <h3 className="text-xl font-semibold mb-2 text-[hsl(var(--foreground))]">
                       {t("Aucune session individuelle", "No one-on-one sessions")}
                     </h3>
-                    <p className="text-muted-foreground mb-4">
+                    <p className="text-[hsl(var(--muted-foreground))] mb-4">
                       {t("Créez votre première session individuelle", "Create your first one-on-one session")}
                     </p>
-                    <Button onClick={() => setIsCreateOneOnOneOpen(true)} className="bg-green-600 hover:bg-green-700 text-white">
+                    <Button onClick={() => setIsCreateOneOnOneOpen(true)} className="bg-[hsl(var(--success))] hover:bg-green-700 text-white">
                       <Plus className="w-4 h-4 mr-2" />
                       {t("Créer une session individuelle", "Create One-on-One Session")}
                     </Button>
@@ -1664,12 +1642,12 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                 </Card>
               ) : (
                 oneOnOneSessions.map((session) => (
-                  <Card key={session.id} className="bg-card border-gray-200 dark:border-gray-700">
+                  <Card key={session.id} className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <CardHeader>
                       <div className="flex items-start justify-between">
                         <div className="flex-1">
-                          <CardTitle className="text-foreground text-lg">{session.title}</CardTitle>
-                          <CardDescription className="text-muted-foreground mt-1">{session.description}</CardDescription>
+                          <CardTitle className="text-[hsl(var(--foreground))] text-lg">{session.title}</CardTitle>
+                          <CardDescription className="text-[hsl(var(--muted-foreground))] mt-1">{session.description}</CardDescription>
                         </div>
                         <Badge variant="outline" className="bg-green-500/10 text-green-400 border-green-500/20">
                           {t("Individuelle", "One-on-One")}
@@ -1679,7 +1657,7 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                     <CardContent className="space-y-4">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center space-x-4">
-                          <Badge variant="outline" className="bg-blue-500/10 text-blue-400 border-blue-500/20">
+                          <Badge variant="outline" className="bg-[hsl(var(--primary))]/10 text-blue-400 border-[hsl(var(--primary))]/20">
                             <User className="w-3 h-3 mr-1" />
                             {session.studentName}
                           </Badge>
@@ -1687,12 +1665,12 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                             {session.level}
                           </Badge>
                         </div>
-                        <div className="flex items-center space-x-1 text-muted-foreground">
+                        <div className="flex items-center space-x-1 text-[hsl(var(--muted-foreground))]">
                           <Clock className="w-4 h-4" />
                           <span className="text-sm">{session.duration} min</span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between text-sm text-muted-foreground">
+                      <div className="flex items-center justify-between text-sm text-[hsl(var(--muted-foreground))]">
                         <div className="flex items-center space-x-1">
                           <Calendar className="w-4 h-4" />
                           <span>{session.date}</span>
@@ -1703,11 +1681,11 @@ export default function AdminSessionsPage({ role: propRole }: ManagerSessionsPag
                         </div>
                       </div>
                       <div className="flex justify-end space-x-2">
-                        <Button variant="outline" size="sm" className="border-gray-200 dark:border-gray-700">
+                        <Button variant="outline" size="sm" className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                           <Edit className="w-4 h-4 mr-1" />
                           {t("Modifier", "Edit")}
                         </Button>
-                        <Button variant="outline" size="sm" className="border-gray-200 dark:border-gray-700">
+                        <Button variant="outline" size="sm" className="border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                           <Play className="w-4 h-4 mr-1" />
                           {t("Démarrer", "Start")}
                         </Button>

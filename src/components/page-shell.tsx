@@ -1,38 +1,14 @@
 "use client"
 
-import React from "react"
-import dynamic from "next/dynamic"
-import SiteHeader from "@/components/site-header"
-import PromoRibbon from "@/components/promo-ribbon"
-import FloatingAIButton from "@/components/ai-chat/floating-ai-button"
-import { useAuth } from "@/contexts/AuthContext"
+import type React from "react"
 
-// Dynamic import for footer (not critical for initial page load)
-const SiteFooter = dynamic(() => import("@/components/site-footer"), {
-  ssr: false,
-  loading: () => <div className="h-32" />,
-})
+type Props = {
+  children: React.ReactNode
+  className?: string
+}
 
-const PageShell = React.memo(function PageShell({ children }: { children: React.ReactNode }) {
-  const { user } = useAuth()
-  const showStudentAssistant = user?.role === 'USER'
+// Minimal admin page wrapper (keeps build stable without depending on the marketing SiteHeader/SiteFooter stack).
+export default function PageShell({ children, className }: Props) {
+  return <div className={className}>{children}</div>
+}
 
-  return (
-    <div className="flex flex-col min-h-screen">
-      <SiteHeader />
-      {/* Defer promo ribbon to reduce first paint on navigations */}
-      <React.Suspense fallback={null}>
-        <PromoRibbon />
-      </React.Suspense>
-      <main className="flex-1">{children}</main>
-      <SiteFooter />
-
-      {/* Floating AI Assistant - students only */}
-      {showStudentAssistant ? <FloatingAIButton /> : null}
-    </div>
-  )
-})
-
-PageShell.displayName = 'PageShell'
-
-export default PageShell

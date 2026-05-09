@@ -27,7 +27,7 @@ import {
   Globe,
   Home
 } from "lucide-react"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 
@@ -143,13 +143,13 @@ export default function StudentDetailsPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case 'ACTIVE':
-        return <CheckCircle className="w-4 h-4 text-green-500" />
+        return <CheckCircle className="w-4 h-4 text-[hsl(var(--success))]" />
       case 'INACTIVE':
-        return <XCircle className="w-4 h-4 text-gray-400" />
+        return <XCircle className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
       case 'SUSPENDED':
         return <AlertCircle className="w-4 h-4 text-red-500" />
       default:
-        return <Clock className="w-4 h-4 text-gray-400" />
+        return <Clock className="w-4 h-4 text-[hsl(var(--muted-foreground))]" />
     }
   }
 
@@ -197,10 +197,10 @@ export default function StudentDetailsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[hsl(var(--card))] flex items-center justify-center">
         <div className="text-center">
-          <div className="w-8 h-8 border-4 border-blue-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600">Loading student details...</p>
+          <div className="w-8 h-8 border-4 border-[hsl(var(--primary))] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
+          <p className="text-[hsl(var(--muted-foreground))]">Loading student details...</p>
         </div>
       </div>
     )
@@ -208,11 +208,11 @@ export default function StudentDetailsPage() {
 
   if (!student) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-[hsl(var(--card))] flex items-center justify-center">
         <div className="text-center">
-          <User className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Student not found</h2>
-          <p className="text-gray-600 mb-4">The student you're looking for doesn't exist.</p>
+          <User className="w-16 h-16 text-[hsl(var(--muted-foreground))] mx-auto mb-4" />
+          <h2 className="text-xl font-semibold text-[hsl(var(--foreground))] mb-2">Student not found</h2>
+          <p className="text-[hsl(var(--muted-foreground))] mb-4">The student you're looking for doesn't exist.</p>
           <Button onClick={() => router.push('/admin/students')}>
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back to Students
@@ -223,22 +223,22 @@ export default function StudentDetailsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-[hsl(var(--card))]">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+      <div className="bg-[hsl(var(--background))] border-b border-[hsl(var(--border))]">
         <div className="px-6 py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <Button
                 variant="ghost"
                 onClick={() => router.push('/admin/students')}
-                className="p-2 hover:bg-gray-100"
+                className="p-2 hover:bg-[hsl(var(--card))]"
               >
                 <ArrowLeft className="w-5 h-5" />
               </Button>
               <div>
-                <h1 className="text-2xl font-bold text-gray-900">Student Details</h1>
-                <p className="text-sm text-gray-600 mt-1">Home / Students / {student.firstName} {student.lastName}</p>
+                <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">Student Details</h1>
+                <p className="text-sm text-[hsl(var(--muted-foreground))] mt-1">Home / Students / {student.firstName} {student.lastName}</p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
@@ -266,9 +266,9 @@ export default function StudentDetailsPage() {
       <div className="p-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           {/* About Me Card */}
-          <Card className="bg-white border border-gray-200">
+          <Card className="bg-[hsl(var(--background))] border border-[hsl(var(--border))]">
             <CardHeader className="pb-4">
-              <CardTitle className="text-xl font-bold text-gray-900">About Me</CardTitle>
+              <CardTitle className="text-xl font-bold text-[hsl(var(--foreground))]">About Me</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Profile Header */}
@@ -276,7 +276,7 @@ export default function StudentDetailsPage() {
                 <div className="relative inline-block">
                   <Avatar className="w-20 h-20 mx-auto">
                     <AvatarImage src={student.profileImage} />
-                    <AvatarFallback className="bg-purple-100 text-purple-600 text-2xl font-bold">
+                    <AvatarFallback className="bg-purple-100 text-[var(--color-tier-pro)] text-2xl font-bold">
                       {student.firstName.charAt(0)}{student.lastName.charAt(0)}
                     </AvatarFallback>
                   </Avatar>
@@ -284,61 +284,61 @@ export default function StudentDetailsPage() {
                     <Home className="w-3 h-3 text-white" />
                   </div>
                 </div>
-                <h3 className="text-xl font-bold text-gray-900 mt-3">
+                <h3 className="text-xl font-bold text-[hsl(var(--foreground))] mt-3">
                   {student.firstName} {student.lastName}
                 </h3>
-                <p className="text-sm text-gray-500">Student</p>
+                <p className="text-sm text-[hsl(var(--foreground))]0">Student</p>
               </div>
 
               {/* Personal Information */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">First Name</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.firstName}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">First Name</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.firstName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Last Name</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.lastName}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Last Name</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.lastName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Father Name</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.fatherName}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Father Name</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.fatherName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Mother Name</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.motherName}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Mother Name</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.motherName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Father Occupation</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.fatherOccupation}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Father Occupation</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.fatherOccupation}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Mother Occupation</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.motherOccupation}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Mother Occupation</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.motherOccupation}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Date of Birth</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.dateOfBirth}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Date of Birth</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.dateOfBirth}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Religion</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.religion}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Religion</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.religion}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Class</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.class}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Class</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.class}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Section</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.section}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Section</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.section}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Roll</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.roll}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Roll</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.roll}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Admission Date</p>
-                  <p className="text-sm font-semibold text-gray-900">
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Admission Date</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
                     {student.admissionDate ? new Date(student.admissionDate as string).toLocaleDateString() : 'N/A'}
                   </p>
                 </div>
@@ -347,49 +347,49 @@ export default function StudentDetailsPage() {
           </Card>
 
           {/* Contact Information Card */}
-          <Card className="bg-white border border-gray-200">
+          <Card className="bg-[hsl(var(--background))] border border-[hsl(var(--border))]">
             <CardHeader className="pb-4">
-              <CardTitle className="text-xl font-bold text-gray-900">Contact Information</CardTitle>
+              <CardTitle className="text-xl font-bold text-[hsl(var(--foreground))]">Contact Information</CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
               {/* Contact Header */}
               <div className="text-center">
-                <h3 className="text-lg font-semibold text-gray-900">Student</h3>
+                <h3 className="text-lg font-semibold text-[hsl(var(--foreground))]">Student</h3>
               </div>
 
               {/* Contact Details */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Primary Phone</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.primaryPhone}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Primary Phone</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.primaryPhone}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Secondary Phone</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.secondaryPhone}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Secondary Phone</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.secondaryPhone}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Primary Email</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.primaryEmail}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Primary Email</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.primaryEmail}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Secondary Email</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.secondaryEmail}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Secondary Email</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.secondaryEmail}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Address</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.address}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Address</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.address}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">Street Address</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.streetAddress}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Street Address</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.streetAddress}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">House Name</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.houseName}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">House Name</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.houseName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 uppercase tracking-wide">House Number</p>
-                  <p className="text-sm font-semibold text-gray-900">{student.houseNumber}</p>
+                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">House Number</p>
+                  <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.houseNumber}</p>
                 </div>
               </div>
             </CardContent>
@@ -398,29 +398,29 @@ export default function StudentDetailsPage() {
 
         {/* Academic Information */}
         <div className="mt-6 grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <Card className="bg-white border border-gray-200">
+          <Card className="bg-[hsl(var(--background))] border border-[hsl(var(--border))]">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Academic Progress</CardTitle>
+              <CardTitle className="text-lg font-semibold text-[hsl(var(--foreground))]">Academic Progress</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Current Level</span>
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Current Level</span>
                   <Badge variant="outline" className="font-medium">
                     {student.level}
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Language</span>
-                  <span className="text-sm font-semibold text-gray-900">{student.language}</span>
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Language</span>
+                  <span className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.language}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Progress</span>
-                  <span className="text-sm font-semibold text-gray-900">{student.progress}%</span>
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Progress</span>
+                  <span className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.progress}%</span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-[hsl(var(--muted))] rounded-full h-2">
                   <div
-                    className="bg-blue-600 h-2 rounded-full"
+                    className="bg-[hsl(var(--primary))] h-2 rounded-full"
                     style={{ width: `${student.progress}%` }}
                   ></div>
                 </div>
@@ -428,20 +428,20 @@ export default function StudentDetailsPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-white border border-gray-200">
+          <Card className="bg-[hsl(var(--background))] border border-[hsl(var(--border))]">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Subscription & Status</CardTitle>
+              <CardTitle className="text-lg font-semibold text-[hsl(var(--foreground))]">Subscription & Status</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Subscription</span>
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Subscription</span>
                   <Badge className={`${getSubscriptionColor(student.subscription)} font-medium`}>
                     {student.subscription}
                   </Badge>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Status</span>
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Status</span>
                   <div className="flex items-center space-x-2">
                     {getStatusIcon(student.status)}
                     <Badge className={`${getStatusColor(student.status)} font-medium`}>
@@ -450,42 +450,42 @@ export default function StudentDetailsPage() {
                   </div>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Enrollments</span>
-                  <span className="text-sm font-semibold text-gray-900">{student.enrollments}</span>
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Enrollments</span>
+                  <span className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.enrollments}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Test Attempts</span>
-                  <span className="text-sm font-semibold text-gray-900">{student.testAttempts}</span>
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Test Attempts</span>
+                  <span className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.testAttempts}</span>
                 </div>
               </div>
             </CardContent>
           </Card>
 
-          <Card className="bg-white border border-gray-200">
+          <Card className="bg-[hsl(var(--background))] border border-[hsl(var(--border))]">
             <CardHeader>
-              <CardTitle className="text-lg font-semibold text-gray-900">Performance</CardTitle>
+              <CardTitle className="text-lg font-semibold text-[hsl(var(--foreground))]">Performance</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Average Score</span>
-                  <span className="text-sm font-semibold text-gray-900">{student.averageScore}%</span>
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Average Score</span>
+                  <span className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.averageScore}%</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Last Activity</span>
-                  <span className="text-sm font-semibold text-gray-900">
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Last Activity</span>
+                  <span className="text-sm font-semibold text-[hsl(var(--foreground))]">
                     {student.lastActivity ? new Date(student.lastActivity).toLocaleDateString() : 'Never'}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Member Since</span>
-                  <span className="text-sm font-semibold text-gray-900">
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Member Since</span>
+                  <span className="text-sm font-semibold text-[hsl(var(--foreground))]">
                     {new Date(student.createdAt).toLocaleDateString()}
                   </span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-600">Achievements</span>
-                  <span className="text-sm font-semibold text-gray-900">{student.achievements.length}</span>
+                  <span className="text-sm text-[hsl(var(--muted-foreground))]">Achievements</span>
+                  <span className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.achievements.length}</span>
                 </div>
               </div>
             </CardContent>
@@ -497,7 +497,7 @@ export default function StudentDetailsPage() {
           <Button
             variant="outline"
             onClick={handleDeleteStudent}
-            className="text-red-600 border-red-600 hover:bg-red-50"
+            className="text-[hsl(var(--destructive))] border-red-600 hover:bg-red-50"
           >
             <Trash2 className="w-4 h-4 mr-2" />
             Remove

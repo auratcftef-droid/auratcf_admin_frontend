@@ -17,35 +17,18 @@ export class SessionManager {
   private static readonly SESSION_TIMEOUT = 30 * 60 * 1000 // 30 minutes (default)
   private static readonly REFRESH_THRESHOLD = 5 * 60 * 1000 // 5 minutes before expiry
 
-  // Role-based session isolation keys
+  // Standard session keys for the admin app
+  private static readonly ADMIN_SESSION_KEY = 'tcf_tef_admin_session'
+  private static readonly ADMIN_ACTIVITY_KEY = 'tcf_tef_admin_activity'
+
   private static getSessionKey(role?: string): string {
-    switch (role) {
-      case 'ADMIN':
-        return 'tcf_tef_admin_session'
-      case 'SENIOR_MANAGER':
-        return 'tcf_tef_senior_manager_session'
-      case 'JUNIOR_MANAGER':
-        return 'tcf_tef_junior_manager_session'
-      case 'USER':
-      case 'STUDENT':
-      default:
-        return 'tcf_tef_student_session'
-    }
+    // In the admin app, we always want to use the admin session key
+    // even if we're technically handling a student user context (which shouldn't happen here)
+    return this.ADMIN_SESSION_KEY
   }
 
   private static getActivityKey(role?: string): string {
-    switch (role) {
-      case 'ADMIN':
-        return 'tcf_tef_admin_activity'
-      case 'SENIOR_MANAGER':
-        return 'tcf_tef_senior_manager_activity'
-      case 'JUNIOR_MANAGER':
-        return 'tcf_tef_junior_manager_activity'
-      case 'USER':
-      case 'STUDENT':
-      default:
-        return 'tcf_tef_student_activity'
-    }
+    return this.ADMIN_ACTIVITY_KEY
   }
 
   // Role-based session timeouts
@@ -236,6 +219,8 @@ export class SessionManager {
       // Store session metadata in regular storage
       const sessionMetadata = {
         user: sessionData.user,
+        accessToken: sessionData.accessToken,
+        refreshToken: sessionData.refreshToken,
         expiresAt: sessionData.expiresAt,
         lastActivity: sessionData.lastActivity
       }
@@ -500,17 +485,18 @@ export class SessionManager {
       const currentPath = window.location.pathname
       
       // Don't redirect admin users if they're on the student login page
-      if (currentPath === '/connexion' && userRole === 'ADMIN') {
+      if (currentPath === '/' && userRole === 'ADMIN') {
         // Allow admin users to stay on student login page
         return
       }
       
       if (currentPath.startsWith('/admin') || userRole === 'ADMIN') {
-        window.location.href = '/admin/login'
+        window.location.href = '/'
       } else if (currentPath.startsWith('/manager') || userRole === 'SENIOR_MANAGER' || userRole === 'JUNIOR_MANAGER') {
-        window.location.href = '/manager'
+        window.location.href = '/'
       } else {
-        window.location.href = '/connexion'
+        // Fallback for admin app is always the login page (root)
+        window.location.href = '/'
       }
     }
   }

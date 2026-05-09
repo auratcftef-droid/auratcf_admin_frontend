@@ -103,7 +103,7 @@ export function WhatIsAura({ t }: { t?: (fr: string, en: string) => string }) {
                         <div className="absolute inset-0 z-0 pointer-events-none">
                             {/* Black Circle Figure */}
                             <motion.div
-                                className="absolute bottom-0 left-0 w-64 h-64 bg-black dark:bg-white rounded-full opacity-90"
+                                className="absolute bottom-0 left-0 w-64 h-64 bg-[var(--color-canvas)] dark:bg-[var(--color-canvas)] rounded-full opacity-90"
                                 variants={shapeVariants}
                                 initial={{ scale: 0, opacity: 0 }}
                                 animate={isInView ? { scale: 1, opacity: 0.9 } : {}}
@@ -122,7 +122,7 @@ export function WhatIsAura({ t }: { t?: (fr: string, en: string) => string }) {
 
                         {/* FOREGROUND LAYER - Strictly Z-10 */}
                         <motion.div
-                            className="relative w-[85%] h-[90%] z-10 overflow-hidden rounded-md shadow-2xl bg-gray-200 dark:bg-slate-800"
+                            className="relative w-[85%] h-[90%] z-10 overflow-hidden rounded-md shadow-2xl bg-[var(--color-surface-2)] dark:bg-slate-800"
                             initial={{ opacity: 0, y: 20 }}
                             animate={isInView ? { opacity: 1, y: 0 } : {}}
                             transition={{ duration: 0.8 }}

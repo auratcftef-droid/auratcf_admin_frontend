@@ -4,9 +4,11 @@ import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import useSWR, { mutate } from "swr"
+import { EmeraldLoader } from "@/components/shared/utils/EmeraldLoader"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 import {
@@ -70,10 +72,11 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
   const router = useRouter()
   const { user, isAuthenticated, isManager, isAdmin } = useAuth()
   const [searchTerm, setSearchTerm] = useState("")
+  // useSWR for data fetching
+  const { data: postsData, error: swrError, isLoading: swrLoading, mutate: revalidatePosts } = useSWR('/posts?limit=50&sortBy=createdAt&sortOrder=desc', (url) => apiClient.get(url).then(res => res.data))
+
   const [posts, setPosts] = useState<Post[]>([])
-  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const [refreshing, setRefreshing] = useState(false)
   const [userLikedPosts, setUserLikedPosts] = useState<Set<string>>(new Set())
   const [expandedComments, setExpandedComments] = useState<Set<string>>(new Set())
   const [loadedComments, setLoadedComments] = useState<Record<string, any[]>>({})
@@ -91,74 +94,25 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
     return `http://localhost:3003/uploads/${url}`
   }
 
-  // Fetch posts from backend
-  const fetchPosts = async () => {
-    if (!isAuthenticated || (!isManager && !isAdmin)) return
-
-    try {
-      setError(null)
-      const response = await apiClient.get('/posts', {
-        params: {
-          page: 1,
-          limit: 100,
-          sortBy: 'createdAt',
-          sortOrder: 'desc'
-        }
-      })
-
-      const postsData = Array.isArray((response.data as any)?.data) ? (response.data as any).data :
-        Array.isArray(response.data) ? response.data : []
-
-      // Ensure all posts have required properties with defaults
-      const normalizedPosts = postsData.map((post: any) => ({
-        ...post,
-        images: post.media ? [normalizeImageUrl(post.media)] : (post.images || []).map((img: string) => normalizeImageUrl(img)),
-        media: normalizeImageUrl(post.media || ''),
-        likes: post._count?.likes || post.likes || 0,
-        comments: post._count?.comments || post.comments || 0,
-        shares: post._count?.shares || post.shares || 0,
-        views: post.viewCount || post.views || 0,
-        privacy: post.visibility || post.privacy || 'PUBLIC',
-        status: post.status || 'PUBLISHED',
-        author: post.author ? {
-          ...post.author,
-          profileImage: normalizeImageUrl(post.author.profileImage || post.author.profilePicture || '')
-        } : undefined
-      }))
-
-      setPosts(normalizedPosts)
-    } catch (err: any) {
-      console.error('Failed to fetch posts:', err)
-      setError(err.message || 'Failed to load posts')
-      setPosts([])
-    } finally {
-      setLoading(false)
-    }
-  }
-
+  // Update posts when data arrives
   useEffect(() => {
-    fetchPosts()
+    if (postsData && Array.isArray((postsData as any)?.data)) {
+      setPosts((postsData as any).data)
+    } else if (postsData && Array.isArray(postsData)) {
+      setPosts(postsData)
+    }
+  }, [postsData])
 
-    // Set up auto-refresh every 10 seconds to show real-time updates
-    const interval = setInterval(() => {
-      fetchPosts()
-    }, 10000)
-
-    return () => clearInterval(interval)
-  }, [isAuthenticated, isManager, isAdmin])
-
-  // Refresh posts
+  // Refresh posts via SWR
   const handleRefresh = async () => {
-    setRefreshing(true)
-    await fetchPosts()
-    setRefreshing(false)
+    revalidatePosts()
   }
 
   // Delete post
   const handleDeletePost = async (postId: string) => {
     try {
       await apiClient.delete(`/posts/${postId}`)
-      setPosts(posts.filter(post => post.id !== postId))
+      revalidatePosts()
       toast.success(t("Post supprimé", "Post deleted"))
     } catch (error) {
       console.error('Failed to delete post:', error)
@@ -172,16 +126,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
     try {
       const response = await apiClient.post(`/posts/${postId}/like`) as any
       if (response.success) {
-        const { liked, likeCount } = response.data || {}
-        setPosts(posts.map(post =>
-          post.id === postId ? { ...post, likes: likeCount || 0, isLiked: liked } : post
-        ))
-        setUserLikedPosts(prev => {
-          const newSet = new Set(prev)
-          if (liked) newSet.add(postId)
-          else newSet.delete(postId)
-          return newSet
-        })
+        revalidatePosts()
       }
     } catch (error) {
       console.error('Error liking post:', error)
@@ -194,10 +139,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
     try {
       const response = await apiClient.post(`/posts/${postId}/share`) as any
       if (response.success) {
-        const { shared, shareCount } = response.data || {}
-        setPosts(posts.map(post =>
-          post.id === postId ? { ...post, shares: shareCount || 0 } : post
-        ))
+        revalidatePosts()
         toast.success(t("Post partagé", "Post shared"))
       }
     } catch (error) {
@@ -313,19 +255,8 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
   )
 
   // Loading state
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
-        <div className="max-w-7xl mx-auto p-6 space-y-8">
-          <div className="flex items-center justify-center py-12">
-            <div className="flex flex-col items-center space-y-4">
-              <RefreshCw className="w-8 h-8 animate-spin text-blue-500" />
-              <div className="text-foreground">Loading posts...</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    )
+  if (swrLoading) {
+    return <EmeraldLoader message={t("Chargement des posts...", "Loading posts...")} />
   }
 
   // Error state
@@ -334,14 +265,14 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
       <div className="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100 dark:from-slate-900 dark:via-slate-800 dark:to-slate-900">
         <div className="max-w-7xl mx-auto p-6 space-y-8">
           <div className="flex items-center justify-center py-12">
-            <Card className="bg-card/80 backdrop-blur-sm border-border shadow-lg">
+            <Card className="bg-[hsl(var(--card))]/80 backdrop-blur-sm border-[hsl(var(--border))] shadow-lg">
               <CardContent className="p-12 text-center">
                 <div className="w-16 h-16 mx-auto mb-4 bg-red-500/10 rounded-full flex items-center justify-center">
                   <AlertCircle className="w-8 h-8 text-red-500" />
                 </div>
-                <h2 className="text-2xl font-bold mb-2 text-foreground">Error Loading Posts</h2>
-                <p className="text-muted-foreground mb-4">{error}</p>
-                <Button onClick={handleRefresh} className="bg-blue-600 hover:bg-blue-700 text-white">
+                <h2 className="text-2xl font-bold mb-2 text-[hsl(var(--foreground))]">Error Loading Posts</h2>
+                <p className="text-[hsl(var(--muted-foreground))] mb-4">{error}</p>
+                <Button onClick={handleRefresh} className="bg-[hsl(var(--primary))] hover:bg-blue-700 text-white">
                   <RefreshCw className="w-4 h-4 mr-2" />
                   Try Again
                 </Button>
@@ -363,29 +294,28 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
               variant="ghost"
               size="sm"
               onClick={() => router.back()}
-              className="text-foreground hover:text-foreground hover:bg-muted"
+              className="text-[hsl(var(--foreground))] hover:text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               {t("Retour", "Back")}
             </Button>
             <div>
-              <h1 className="text-2xl font-bold text-foreground">{t("Posts Administrateur", "Admin Posts")}</h1>
-              <p className="text-muted-foreground">{t("Gérez tous les posts de la plateforme", "Manage all platform posts")}</p>
+              <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">{t("Posts Administrateur", "Admin Posts")}</h1>
+              <p className="text-[hsl(var(--muted-foreground))]">{t("Gérez tous les posts de la plateforme", "Manage all platform posts")}</p>
             </div>
           </div>
           <div className="flex items-center space-x-3">
             <Button
               onClick={handleRefresh}
-              disabled={refreshing}
               variant="outline"
-              className="border-border text-foreground bg-background hover:bg-muted"
+              className="border-[hsl(var(--border))] text-[hsl(var(--foreground))] bg-[hsl(var(--background))] hover:bg-[hsl(var(--muted))]"
             >
-              <RefreshCw className={`w-4 h-4 mr-2 ${refreshing && "animate-spin"}`} />
+              <RefreshCw className="w-4 h-4 mr-2" />
               {t("Actualiser", "Refresh")}
             </Button>
             <Button
               onClick={() => router.push("/admin/posts/create")}
-              className="bg-green-600 hover:bg-green-700 text-white"
+              className="bg-[hsl(var(--success))] hover:bg-green-700 text-white"
             >
               <Edit className="w-4 h-4 mr-2" />
               {t("Nouveau Post", "New Post")}
@@ -395,27 +325,27 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="bg-card/80 backdrop-blur-sm border-border shadow-lg">
+          <Card className="bg-[hsl(var(--card))]/80 backdrop-blur-sm border-[hsl(var(--border))] shadow-lg">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-foreground">{t("Posts Totaux", "Total Posts")}</CardTitle>
-              <Edit className="h-4 w-4 text-green-500" />
+              <CardTitle className="text-sm font-medium text-[hsl(var(--foreground))]">{t("Posts Totaux", "Total Posts")}</CardTitle>
+              <Edit className="h-4 w-4 text-[hsl(var(--success))]" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-foreground">{posts.length}</div>
-              <p className="text-xs text-green-500 flex items-center mt-1">
+              <div className="text-2xl font-bold text-[hsl(var(--foreground))]">{posts.length}</div>
+              <p className="text-xs text-[hsl(var(--success))] flex items-center mt-1">
                 <TrendingUp className="w-3 h-3 mr-1" />
                 {posts.length} {t("posts au total", "total posts")}
               </p>
             </CardContent>
           </Card>
 
-          <Card className="bg-card/80 backdrop-blur-sm border-border shadow-lg">
+          <Card className="bg-[hsl(var(--card))]/80 backdrop-blur-sm border-[hsl(var(--border))] shadow-lg">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-foreground">{t("Total Likes", "Total Likes")}</CardTitle>
+              <CardTitle className="text-sm font-medium text-[hsl(var(--foreground))]">{t("Total Likes", "Total Likes")}</CardTitle>
               <Heart className="h-4 w-4 text-red-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-foreground">{totalLikes}</div>
+              <div className="text-2xl font-bold text-[hsl(var(--foreground))]">{totalLikes}</div>
               <p className="text-xs text-red-500 flex items-center mt-1">
                 <TrendingUp className="w-3 h-3 mr-1" />
                 {totalLikes} {t("likes au total", "total likes")}
@@ -423,13 +353,13 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
             </CardContent>
           </Card>
 
-          <Card className="bg-card/80 backdrop-blur-sm border-border shadow-lg">
+          <Card className="bg-[hsl(var(--card))]/80 backdrop-blur-sm border-[hsl(var(--border))] shadow-lg">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-foreground">{t("Commentaires", "Comments")}</CardTitle>
+              <CardTitle className="text-sm font-medium text-[hsl(var(--foreground))]">{t("Commentaires", "Comments")}</CardTitle>
               <MessageCircle className="h-4 w-4 text-blue-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-foreground">{totalComments}</div>
+              <div className="text-2xl font-bold text-[hsl(var(--foreground))]">{totalComments}</div>
               <p className="text-xs text-blue-500 flex items-center mt-1">
                 <TrendingUp className="w-3 h-3 mr-1" />
                 {totalComments} {t("commentaires au total", "total comments")}
@@ -437,13 +367,13 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
             </CardContent>
           </Card>
 
-          <Card className="bg-card/80 backdrop-blur-sm border-border shadow-lg">
+          <Card className="bg-[hsl(var(--card))]/80 backdrop-blur-sm border-[hsl(var(--border))] shadow-lg">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium text-foreground">{t("Vues Totales", "Total Views")}</CardTitle>
+              <CardTitle className="text-sm font-medium text-[hsl(var(--foreground))]">{t("Vues Totales", "Total Views")}</CardTitle>
               <Eye className="h-4 w-4 text-purple-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold text-foreground">{totalViews}</div>
+              <div className="text-2xl font-bold text-[hsl(var(--foreground))]">{totalViews}</div>
               <p className="text-xs text-purple-500 flex items-center mt-1">
                 <TrendingUp className="w-3 h-3 mr-1" />
                 {totalViews} {t("vues au total", "total views")}
@@ -455,15 +385,15 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
         {/* Search and Filters */}
         <div className="flex items-center space-x-4">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-4 h-4" />
             <Input
               placeholder={t("Rechercher dans mes posts...", "Search in my posts...")}
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10 bg-background border-border text-foreground placeholder:text-muted-foreground"
+              className="pl-10 bg-[hsl(var(--background))] border-[hsl(var(--border))] text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))]"
             />
           </div>
-          <Button variant="outline" className="border-border text-foreground bg-background hover:bg-muted">
+          <Button variant="outline" className="border-[hsl(var(--border))] text-[hsl(var(--foreground))] bg-[hsl(var(--background))] hover:bg-[hsl(var(--muted))]">
             <Filter className="w-4 h-4 mr-2" />
             {t("Filtres", "Filters")}
           </Button>
@@ -472,12 +402,12 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
         {/* Posts List */}
         {filteredPosts.length === 0 ? (
           <div className="text-center py-12">
-            <Edit className="w-16 h-16 text-muted-foreground mx-auto mb-4" />
-            <h3 className="text-lg font-semibold text-foreground mb-2">{t("Aucun post", "No posts")}</h3>
-            <p className="text-muted-foreground mb-4">{t("Commencez par créer votre premier post", "Start by creating your first post")}</p>
+            <Edit className="w-16 h-16 text-[hsl(var(--muted-foreground))] mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">{t("Aucun post", "No posts")}</h3>
+            <p className="text-[hsl(var(--muted-foreground))] mb-4">{t("Commencez par créer votre premier post", "Start by creating your first post")}</p>
             <Button
               onClick={() => router.push("/admin/posts/create")}
-              className="bg-green-600 hover:bg-green-700 text-white"
+              className="bg-[hsl(var(--success))] hover:bg-green-700 text-white"
             >
               <Edit className="w-4 h-4 mr-2" />
               {t("Créer un post", "Create Post")}
@@ -486,11 +416,11 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
         ) : (
           <div className="space-y-6">
             {filteredPosts.map((post) => (
-              <Card key={post.id} className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all duration-200 rounded-lg mb-4">
+              <Card key={post.id} className="bg-[hsl(var(--background))] dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-[hsl(var(--border))] shadow-sm hover:shadow-md transition-all duration-200 rounded-lg mb-4">
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="flex items-center space-x-3">
-                      <Avatar className="w-10 h-10 border-2 border-gray-200 dark:border-gray-700">
+                      <Avatar className="w-10 h-10 border-2 border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                         <AvatarImage
                           src={normalizeImageUrl(post.author?.profileImage || post.author?.profilePicture || '')}
                           alt={`${post.author?.firstName || ''} ${post.author?.lastName || ''}`.trim() || 'Admin'}
@@ -502,7 +432,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
                       </Avatar>
                       <div>
                         <div className="flex items-center space-x-2">
-                          <span className="text-foreground font-semibold">
+                          <span className="text-[hsl(var(--foreground))] font-semibold">
                             {post.author ? `${post.author.firstName || ''} ${post.author.lastName || ''}`.trim() || post.author.email :
                               currentRole === "admin" ? t("Admin", "Admin") :
                                 currentRole === "senior" ? t("Manager", "Manager") :
@@ -513,7 +443,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
                             {(post.visibility || post.privacy || 'PUBLIC').toUpperCase()}
                           </Badge>
                         </div>
-                        <div className="flex items-center space-x-1 text-sm text-muted-foreground">
+                        <div className="flex items-center space-x-1 text-sm text-[hsl(var(--muted-foreground))]">
                           <Calendar className="w-3 h-3" />
                           <span>{formatDate(post.createdAt || new Date().toISOString())}</span>
                         </div>
@@ -521,21 +451,21 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
                     </div>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="sm" className="text-foreground hover:text-foreground">
+                        <Button variant="ghost" size="sm" className="text-[hsl(var(--foreground))] hover:text-[hsl(var(--foreground))]">
                           <MoreHorizontal className="w-4 h-4" />
                         </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="bg-card border-border">
-                        <DropdownMenuItem className="text-foreground hover:bg-muted">
+                      <DropdownMenuContent align="end" className="bg-[hsl(var(--card))] border-[hsl(var(--border))]">
+                        <DropdownMenuItem className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                           <Edit className="w-4 h-4 mr-2" />
                           {t("Modifier", "Edit")}
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="text-foreground hover:bg-muted">
+                        <DropdownMenuItem className="text-[hsl(var(--foreground))] hover:bg-[hsl(var(--muted))]">
                           <Eye className="w-4 h-4 mr-2" />
                           {t("Voir", "View")}
                         </DropdownMenuItem>
                         <DropdownMenuItem
-                          className="text-red-500 hover:bg-muted"
+                          className="text-red-500 hover:bg-[hsl(var(--muted))]"
                           onClick={() => handleDeletePost(post.id)}
                         >
                           <Trash2 className="w-4 h-4 mr-2" />
@@ -549,11 +479,11 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
                   {/* Full Post Content - Facebook Style */}
                   <div className="space-y-3">
                     {post.title && (
-                      <h3 className="text-gray-900 dark:text-white text-xl font-bold leading-tight">
+                      <h3 className="text-[hsl(var(--foreground))] dark:text-white text-xl font-bold leading-tight">
                         {post.title}
                       </h3>
                     )}
-                    <div className="text-gray-800 dark:text-gray-200 text-[15px] leading-relaxed whitespace-pre-wrap">
+                    <div className="text-[hsl(var(--foreground))] dark:text-[hsl(var(--muted-foreground))] text-[15px] leading-relaxed whitespace-pre-wrap">
                       {post.content || post.excerpt || 'No content available'}
                     </div>
                   </div>
@@ -579,7 +509,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
                   )}
 
                   {/* Interactive Actions - Facebook Style */}
-                  <div className="flex items-center justify-between pt-2 border-t border-gray-200 dark:border-gray-700">
+                  <div className="flex items-center justify-between pt-2 border-t border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
                     <div className="flex items-center gap-1 flex-1">
                       <Button
                         variant="ghost"
@@ -598,7 +528,7 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
                         variant="ghost"
                         size="sm"
                         onClick={() => handleToggleComments(post.id)}
-                        className="flex items-center gap-2 px-4 py-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center"
+                        className="flex items-center gap-2 px-4 py-2 rounded-md text-[hsl(var(--muted-foreground))] dark:text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--primary))] dark:hover:text-blue-400 hover:bg-[hsl(var(--card))] dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center"
                       >
                         <MessageCircle className="w-5 h-5" />
                         <span className="font-medium text-sm">{post.comments || 0}</span>
@@ -608,13 +538,13 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
                         variant="ghost"
                         size="sm"
                         onClick={() => handleShare(post.id)}
-                        className="flex items-center gap-2 px-4 py-2 rounded-md text-gray-600 dark:text-gray-400 hover:text-green-600 dark:hover:text-green-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center"
+                        className="flex items-center gap-2 px-4 py-2 rounded-md text-[hsl(var(--muted-foreground))] dark:text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--success))] dark:hover:text-green-400 hover:bg-[hsl(var(--card))] dark:hover:bg-gray-700 transition-all duration-150 flex-1 justify-center"
                       >
                         <Share2 className="w-5 h-5" />
                         <span className="font-medium text-sm">{post.shares || 0}</span>
                       </Button>
 
-                      <div className="flex items-center gap-2 px-4 py-2 text-gray-600 dark:text-gray-400">
+                      <div className="flex items-center gap-2 px-4 py-2 text-[hsl(var(--muted-foreground))] dark:text-[hsl(var(--muted-foreground))]">
                         <Eye className="w-5 h-5" />
                         <span className="font-medium text-sm">{post.views || 0}</span>
                       </div>
@@ -623,8 +553,8 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
 
                   {/* Comments Section - Facebook Style */}
                   {expandedComments.has(post.id) && (
-                    <div className="pt-3 border-t border-gray-200 dark:border-gray-700 space-y-3 bg-gray-50 dark:bg-gray-900/50 px-4 py-3">
-                      <h4 className="font-semibold text-gray-900 dark:text-white text-sm">{t("Commentaires", "Comments")}</h4>
+                    <div className="pt-3 border-t border-[hsl(var(--border))] dark:border-[hsl(var(--border))] space-y-3 bg-[hsl(var(--card))] dark:bg-[hsl(var(--muted)/0.5)]/50 px-4 py-3">
+                      <h4 className="font-semibold text-[hsl(var(--foreground))] dark:text-white text-sm">{t("Commentaires", "Comments")}</h4>
 
                       {/* Add Comment */}
                       <div className="flex items-center space-x-2">
@@ -661,21 +591,21 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
                           <div key={comment.id} className="flex items-start space-x-3">
                             <Avatar className="w-8 h-8">
                               <AvatarImage src={comment.avatar} />
-                              <AvatarFallback className="bg-gray-300 dark:bg-gray-700 text-xs">
+                              <AvatarFallback className="bg-[hsl(var(--muted)/0.5)] dark:bg-gray-700 text-xs">
                                 {comment.author?.charAt(0) || 'U'}
                               </AvatarFallback>
                             </Avatar>
                             <div className="flex-1">
                               <div className="flex items-center space-x-2">
-                                <span className="font-semibold text-sm text-foreground">{comment.author}</span>
-                                <span className="text-xs text-muted-foreground">{formatDate(comment.createdAt)}</span>
+                                <span className="font-semibold text-sm text-[hsl(var(--foreground))]">{comment.author}</span>
+                                <span className="text-xs text-[hsl(var(--muted-foreground))]">{formatDate(comment.createdAt)}</span>
                               </div>
-                              <p className="text-sm text-foreground mt-1">{comment.content}</p>
+                              <p className="text-sm text-[hsl(var(--foreground))] mt-1">{comment.content}</p>
                             </div>
                           </div>
                         ))}
                         {(!loadedComments[post.id] || loadedComments[post.id].length === 0) && (
-                          <p className="text-sm text-muted-foreground text-center py-4">
+                          <p className="text-sm text-[hsl(var(--muted-foreground))] text-center py-4">
                             {t("Aucun commentaire", "No comments yet")}
                           </p>
                         )}

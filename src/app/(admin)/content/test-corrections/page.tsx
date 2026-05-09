@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import {
   ArrowLeft,
   Search,
@@ -179,12 +179,12 @@ export default function AdminTestCorrectionsPage() {
   }
 
   return (
-    <div className="min-h-screen p-6 bg-gray-950">
+    <div className="min-h-screen p-6 bg-gray-200">
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
-            <Button variant="ghost" onClick={() => router.back()} className="text-gray-400 hover:text-gray-200">
+            <Button variant="ghost" onClick={() => router.back()} className="text-gray-600 hover:text-gray-600">
               <ArrowLeft className="w-4 h-4 mr-2" />
               {t("Retour", "Back")}
             </Button>
@@ -192,7 +192,7 @@ export default function AdminTestCorrectionsPage() {
               <h1 className="text-3xl font-bold text-white">
                 {t("Gestion des Corrections TCF/TEF", "TCF/TEF Corrections Management")}
               </h1>
-              <p className="text-sm mt-1 text-gray-400">
+              <p className="text-sm mt-1 text-gray-600">
                 {t(
                   "Gérez toutes les corrections de tests pour les abonnés premium",
                   "Manage all test corrections for premium subscribers",
@@ -214,7 +214,7 @@ export default function AdminTestCorrectionsPage() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-          <Card className="bg-gray-900 border-gray-800">
+          <Card className="bg-gray-200 border-gray-200">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3">
                 <div className="w-12 h-12 bg-blue-500/10 rounded-lg flex items-center justify-center">
@@ -228,7 +228,7 @@ export default function AdminTestCorrectionsPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gray-900 border-gray-800">
+          <Card className="bg-gray-200 border-gray-200">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3">
                 <div className="w-12 h-12 bg-green-500/10 rounded-lg flex items-center justify-center">
@@ -242,7 +242,7 @@ export default function AdminTestCorrectionsPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gray-900 border-gray-800">
+          <Card className="bg-gray-200 border-gray-200">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3">
                 <div className="w-12 h-12 bg-purple-500/10 rounded-lg flex items-center justify-center">
@@ -256,7 +256,7 @@ export default function AdminTestCorrectionsPage() {
             </CardContent>
           </Card>
 
-          <Card className="bg-gray-900 border-gray-800">
+          <Card className="bg-gray-200 border-gray-200">
             <CardContent className="p-6">
               <div className="flex items-center space-x-3">
                 <div className="w-12 h-12 bg-orange-500/10 rounded-lg flex items-center justify-center">
@@ -272,26 +272,26 @@ export default function AdminTestCorrectionsPage() {
         </div>
 
         {/* Filters */}
-        <Card className="bg-gray-900 border-gray-800">
+        <Card className="bg-gray-200 border-gray-200">
           <CardContent className="p-6">
             <div className="flex flex-col lg:flex-row gap-4">
               <div className="flex-1">
                 <div className="relative">
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-600 w-4 h-4" />
                   <Input
                     placeholder={t("Rechercher des corrections...", "Search corrections...")}
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    className="pl-10 bg-gray-800 border-gray-700 text-white placeholder:text-white"
+                    className="pl-10 bg-gray-800 border-gray-200 text-white placeholder:text-white"
                   />
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Select value={filterType} onValueChange={setFilterType}>
-                  <SelectTrigger className="w-32 bg-gray-800 border-gray-700 text-white">
+                  <SelectTrigger className="w-32 bg-gray-800 border-gray-200 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
+                  <SelectContent className="bg-gray-800 border-gray-200">
                     <SelectItem value="all" className="text-white hover:bg-gray-700">
                       {t("Tous types", "All Types")}
                     </SelectItem>
@@ -305,10 +305,10 @@ export default function AdminTestCorrectionsPage() {
                 </Select>
 
                 <Select value={filterLevel} onValueChange={setFilterLevel}>
-                  <SelectTrigger className="w-32 bg-gray-800 border-gray-700 text-white">
+                  <SelectTrigger className="w-32 bg-gray-800 border-gray-200 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
+                  <SelectContent className="bg-gray-800 border-gray-200">
                     <SelectItem value="all" className="text-white hover:bg-gray-700">
                       {t("Tous niveaux", "All Levels")}
                     </SelectItem>
@@ -325,10 +325,10 @@ export default function AdminTestCorrectionsPage() {
                 </Select>
 
                 <Select value={filterStatus} onValueChange={setFilterStatus}>
-                  <SelectTrigger className="w-32 bg-gray-800 border-gray-700 text-white">
+                  <SelectTrigger className="w-32 bg-gray-800 border-gray-200 text-white">
                     <SelectValue />
                   </SelectTrigger>
-                  <SelectContent className="bg-gray-800 border-gray-700">
+                  <SelectContent className="bg-gray-800 border-gray-200">
                     <SelectItem value="all" className="text-white hover:bg-gray-700">
                       {t("Tous statuts", "All Status")}
                     </SelectItem>
@@ -351,13 +351,13 @@ export default function AdminTestCorrectionsPage() {
         {/* Corrections List */}
         <div className="space-y-4">
           {filteredCorrections.length === 0 ? (
-            <Card className="bg-gray-900 border-gray-800">
+            <Card className="bg-gray-200 border-gray-200">
               <CardContent className="p-12 text-center">
-                <FileText className="w-16 h-16 mx-auto mb-4 text-gray-400" />
+                <FileText className="w-16 h-16 mx-auto mb-4 text-gray-600" />
                 <h3 className="text-xl font-semibold mb-2 text-white">
                   {t("Aucune correction trouvée", "No corrections found")}
                 </h3>
-                <p className="text-gray-400 mb-6">
+                <p className="text-gray-600 mb-6">
                   {t("Commencez par créer des corrections TCF/TEF", "Start by creating TCF/TEF corrections")}
                 </p>
                 <Button onClick={createNew} className="bg-blue-600 hover:bg-blue-700 text-white">
@@ -368,7 +368,7 @@ export default function AdminTestCorrectionsPage() {
             </Card>
           ) : (
             filteredCorrections.map((correction) => (
-              <Card key={correction.id} className="bg-gray-900 border-gray-800 hover:border-gray-700 transition-colors">
+              <Card key={correction.id} className="bg-gray-200 border-gray-200 hover:border-gray-200 transition-colors">
                 <CardContent className="p-6">
                   <div className="flex items-start space-x-4">
                     <div className="w-16 h-16 bg-gray-800 rounded-lg flex items-center justify-center flex-shrink-0">
@@ -379,7 +379,7 @@ export default function AdminTestCorrectionsPage() {
                       <div className="flex items-start justify-between mb-2">
                         <div className="flex-1">
                           <h3 className="text-lg font-semibold text-white mb-1 line-clamp-1">{correction.title}</h3>
-                          <p className="text-sm text-gray-400 mb-3">
+                          <p className="text-sm text-gray-600 mb-3">
                             {t("Créé par", "Created by")} {correction.createdBy} •{" "}
                             {new Date(correction.createdAt).toLocaleDateString()}
                           </p>
@@ -429,11 +429,11 @@ export default function AdminTestCorrectionsPage() {
                               ? t("Brouillon", "Draft")
                               : t("Archivé", "Archived")}
                         </Badge>
-                        <span className="text-xs text-gray-500">{correction.category}</span>
+                        <span className="text-xs text-gray-9000">{correction.category}</span>
                       </div>
 
                       <div className="flex items-center justify-between">
-                        <div className="flex items-center space-x-6 text-sm text-gray-400">
+                        <div className="flex items-center space-x-6 text-sm text-gray-600">
                           <div className="flex items-center space-x-1">
                             <FileText className="w-4 h-4" />
                             <span>{correction.questionCount} questions</span>
@@ -453,7 +453,7 @@ export default function AdminTestCorrectionsPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleView(correction.id)}
-                            className="border-gray-700 bg-transparent text-white hover:bg-gray-800"
+                            className="border-gray-200 bg-transparent text-white hover:bg-gray-800"
                           >
                             <Eye className="w-4 h-4 mr-2" />
                             {t("Voir", "View")}
@@ -462,7 +462,7 @@ export default function AdminTestCorrectionsPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleEdit(correction.id)}
-                            className="border-gray-700 bg-transparent text-white hover:bg-gray-800"
+                            className="border-gray-200 bg-transparent text-white hover:bg-gray-800"
                           >
                             <Edit className="w-4 h-4 mr-2" />
                             {t("Modifier", "Edit")}

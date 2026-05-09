@@ -21,10 +21,12 @@ import {
   Eye,
   Send
 } from "lucide-react"
-import { useLang } from "@/components/language-provider"
+import { useLang } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 import { toast } from "sonner"
+import useSWR, { mutate } from "swr"
+import { EmeraldLoader } from "@/components/shared/utils/EmeraldLoader"
 
 interface ReviewRequest {
   id: string
@@ -66,8 +68,10 @@ export default function AdminReviewRequestsPage() {
   const { user } = useAuth()
   const t = (fr: string, en: string) => (lang === "fr" ? fr : en)
 
+  // useSWR for data fetching
+  const { data: swrData, error: swrError, isLoading: swrLoading, mutate: revalidateRequests } = useSWR('/admin/review-requests?limit=50', (url) => apiClient.get(url).then(res => res.data))
+
   const [reviewRequests, setReviewRequests] = useState<ReviewRequest[]>([])
-  const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [selectedRequest, setSelectedRequest] = useState<ReviewRequest | null>(null)
   const [showDetailsDialog, setShowDetailsDialog] = useState(false)
@@ -77,26 +81,19 @@ export default function AdminReviewRequestsPage() {
   const [humanScore, setHumanScore] = useState<number>(0)
   const [submitting, setSubmitting] = useState(false)
 
+  // Update state when SWR data arrives
   useEffect(() => {
-    fetchReviewRequests()
-  }, [])
-
-  const fetchReviewRequests = async () => {
-    try {
-      setLoading(true)
-      const response = await apiClient.get('/admin/review-requests')
-      if (response.success) {
-        setReviewRequests((response.data as any).reviewRequests || (response.data as any) || [])
-      } else {
-        setError('Failed to load review requests')
-      }
-    } catch (err: any) {
-      console.error('Error fetching review requests:', err)
-      setError(err.message || 'Failed to load review requests')
-    } finally {
-      setLoading(false)
+    if (swrData) {
+      setReviewRequests((swrData as any).reviewRequests || (swrData as any) || [])
     }
-  }
+  }, [swrData])
+
+  // Error handling from SWR
+  useEffect(() => {
+    if (swrError) {
+      setError(swrError.message || 'Failed to load review requests')
+    }
+  }, [swrError])
 
   const handleAction = async (requestId: string, action: 'accept' | 'reject' | 'complete') => {
     setSubmitting(true)
@@ -119,8 +116,8 @@ export default function AdminReviewRequestsPage() {
           `Request ${action}ed successfully`
         ))
 
-        // Refresh the list
-        await fetchReviewRequests()
+        // Refresh the list via SWR
+        revalidateRequests()
 
         // Close dialogs and reset form
         setShowResponseDialog(false)
@@ -144,25 +141,20 @@ export default function AdminReviewRequestsPage() {
       case 'pending':
         return <Badge variant="outline" className="text-yellow-600 border-yellow-600">En attente</Badge>
       case 'accepted':
-        return <Badge variant="outline" className="text-blue-600 border-blue-600">Acceptée</Badge>
+        return <Badge variant="outline" className="text-[hsl(var(--primary))] border-blue-600">Acceptée</Badge>
       case 'completed':
-        return <Badge variant="outline" className="text-green-600 border-green-600">Complétée</Badge>
+        return <Badge variant="outline" className="text-[hsl(var(--success))] border-green-600">Complétée</Badge>
       case 'rejected':
-        return <Badge variant="outline" className="text-red-600 border-red-600">Rejetée</Badge>
+        return <Badge variant="outline" className="text-[hsl(var(--destructive))] border-red-600">Rejetée</Badge>
       default:
         return <Badge variant="outline">{status}</Badge>
     }
   }
 
-  if (loading) {
+  if (swrLoading) {
     return (
       <PageShell>
-        <div className="flex items-center justify-center py-20">
-          <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-          <span className="ml-3 text-lg">
-            {t("Chargement des demandes...", "Loading requests...")}
-          </span>
-        </div>
+        <EmeraldLoader message={t("Chargement des demandes...", "Loading requests...")} />
       </PageShell>
     )
   }
@@ -173,8 +165,8 @@ export default function AdminReviewRequestsPage() {
         <div className="text-center py-20">
           <XCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />
           <h2 className="text-2xl font-bold mb-2">{t("Erreur", "Error")}</h2>
-          <p className="text-muted-foreground">{error}</p>
-          <Button onClick={fetchReviewRequests} className="mt-4">
+          <p className="text-[hsl(var(--muted-foreground))]">{error}</p>
+          <Button onClick={() => revalidateRequests()} className="mt-4">
             {t("Réessayer", "Retry")}
           </Button>
         </div>
@@ -190,7 +182,7 @@ export default function AdminReviewRequestsPage() {
           <h1 className="text-3xl font-bold mb-2">
             {t("Demandes de révision", "Review Requests")}
           </h1>
-          <p className="text-muted-foreground">
+          <p className="text-[hsl(var(--muted-foreground))]">
             {t(
               "Gérez les demandes de révision humaine des feedbacks IA",
               "Manage human review requests for AI feedbacks"
@@ -208,7 +200,7 @@ export default function AdminReviewRequestsPage() {
                   <p className="text-2xl font-bold">
                     {reviewRequests.filter(r => r.status === 'PENDING').length}
                   </p>
-                  <p className="text-sm text-muted-foreground">En attente</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">En attente</p>
                 </div>
               </div>
             </CardContent>
@@ -217,12 +209,12 @@ export default function AdminReviewRequestsPage() {
           <Card>
             <CardContent className="p-6">
               <div className="flex items-center gap-3">
-                <CheckCircle className="h-8 w-8 text-green-500" />
+                <CheckCircle className="h-8 w-8 text-[hsl(var(--success))]" />
                 <div>
                   <p className="text-2xl font-bold">
                     {reviewRequests.filter(r => r.status === 'COMPLETED').length}
                   </p>
-                  <p className="text-sm text-muted-foreground">Complétées</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">Complétées</p>
                 </div>
               </div>
             </CardContent>
@@ -236,7 +228,7 @@ export default function AdminReviewRequestsPage() {
                   <p className="text-2xl font-bold">
                     {reviewRequests.filter(r => r.status === 'REJECTED').length}
                   </p>
-                  <p className="text-sm text-muted-foreground">Rejetées</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">Rejetées</p>
                 </div>
               </div>
             </CardContent>
@@ -248,7 +240,7 @@ export default function AdminReviewRequestsPage() {
                 <FileText className="h-8 w-8 text-blue-500" />
                 <div>
                   <p className="text-2xl font-bold">{reviewRequests.length}</p>
-                  <p className="text-sm text-muted-foreground">Total</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))]">Total</p>
                 </div>
               </div>
             </CardContent>
@@ -260,11 +252,11 @@ export default function AdminReviewRequestsPage() {
           {reviewRequests.length === 0 ? (
             <Card>
               <CardContent className="p-12 text-center">
-                <FileText className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
+                <FileText className="w-16 h-16 mx-auto mb-4 text-[hsl(var(--muted-foreground))]" />
                 <h3 className="text-lg font-semibold mb-2">
                   {t("Aucune demande de révision", "No review requests")}
                 </h3>
-                <p className="text-muted-foreground">
+                <p className="text-[hsl(var(--muted-foreground))]">
                   {t("Les demandes de révision apparaîtront ici", "Review requests will appear here")}
                 </p>
               </CardContent>
@@ -285,29 +277,29 @@ export default function AdminReviewRequestsPage() {
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
-                          <p className="text-sm text-muted-foreground mb-1">Type de soumission</p>
+                          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-1">Type de soumission</p>
                           <p className="font-medium">{request.feedback.submissionType}</p>
                         </div>
                         <div>
-                          <p className="text-sm text-muted-foreground mb-1">Score IA</p>
+                          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-1">Score IA</p>
                           <p className="font-medium">
                             {request.feedback.aiScore}/{request.feedback.maxScore}
                             ({Math.round((request.feedback.aiScore / request.feedback.maxScore) * 100)}%)
                           </p>
                         </div>
                         <div>
-                          <p className="text-sm text-muted-foreground mb-1">Confiance IA</p>
+                          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-1">Confiance IA</p>
                           <p className="font-medium">{Math.round(request.feedback.aiConfidence * 100)}%</p>
                         </div>
                         <div>
-                          <p className="text-sm text-muted-foreground mb-1">Date de demande</p>
+                          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-1">Date de demande</p>
                           <p className="font-medium">
                             {new Date(request.createdAt).toLocaleDateString('fr-FR')}
                           </p>
                         </div>
                       </div>
 
-                      <p className="text-sm text-muted-foreground mb-4">
+                      <p className="text-sm text-[hsl(var(--muted-foreground))] mb-4">
                         <strong>Message:</strong> {request.message}
                       </p>
                     </div>
@@ -380,14 +372,14 @@ export default function AdminReviewRequestsPage() {
                   <div>
                     <h4 className="font-semibold mb-2">Étudiant</h4>
                     <p>{selectedRequest.student.firstName} {selectedRequest.student.lastName}</p>
-                    <p className="text-sm text-muted-foreground">{selectedRequest.student.email}</p>
+                    <p className="text-sm text-[hsl(var(--muted-foreground))]">{selectedRequest.student.email}</p>
                   </div>
                   <div>
                     <h4 className="font-semibold mb-2">Score IA</h4>
                     <p className="text-2xl font-bold">
                       {selectedRequest.feedback.aiScore}/{selectedRequest.feedback.maxScore}
                     </p>
-                    <p className="text-sm text-muted-foreground">
+                    <p className="text-sm text-[hsl(var(--muted-foreground))]">
                       Confiance: {Math.round(selectedRequest.feedback.aiConfidence * 100)}%
                     </p>
                   </div>
@@ -395,14 +387,14 @@ export default function AdminReviewRequestsPage() {
 
                 <div>
                   <h4 className="font-semibold mb-2">Feedback général</h4>
-                  <p className="bg-gray-50 dark:bg-gray-800 p-4 rounded-lg">
+                  <p className="bg-[hsl(var(--card))] dark:bg-gray-800 p-4 rounded-lg">
                     {selectedRequest.feedback.overallFeedback}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <h4 className="font-semibold mb-2 text-green-600">Points forts</h4>
+                    <h4 className="font-semibold mb-2 text-[hsl(var(--success))]">Points forts</h4>
                     <ul className="space-y-1">
                       {selectedRequest.feedback.strengths.map((strength, index) => (
                         <li key={index} className="text-sm">• {strength}</li>
@@ -410,7 +402,7 @@ export default function AdminReviewRequestsPage() {
                     </ul>
                   </div>
                   <div>
-                    <h4 className="font-semibold mb-2 text-red-600">Points à améliorer</h4>
+                    <h4 className="font-semibold mb-2 text-[hsl(var(--destructive))]">Points à améliorer</h4>
                     <ul className="space-y-1">
                       {selectedRequest.feedback.weaknesses.map((weakness, index) => (
                         <li key={index} className="text-sm">• {weakness}</li>
@@ -420,7 +412,7 @@ export default function AdminReviewRequestsPage() {
                 </div>
 
                 <div>
-                  <h4 className="font-semibold mb-2 text-blue-600">Recommandations</h4>
+                  <h4 className="font-semibold mb-2 text-[hsl(var(--primary))]">Recommandations</h4>
                   <ul className="space-y-1">
                     {selectedRequest.feedback.recommendations.map((rec, index) => (
                       <li key={index} className="text-sm">• {rec}</li>

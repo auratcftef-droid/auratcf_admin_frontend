@@ -1,0 +1,126 @@
+.container {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.toggleGroup {
+  display: flex;
+  background-color: hsl(var(--muted) / 0.35);
+  border: 1px solid hsl(var(--border));
+  border-radius: 8px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.toggleButton {
+  padding: 4px 12px;
+  border-radius: 5px;
+  font-size: 12px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color 0.2s ease; /* Only color transition, no transform or sliding */
+  white-space: nowrap;
+}
+
+.toggleButton:hover {
+  color: hsl(var(--foreground));
+}
+
+.toggleButton.active {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  box-shadow: 0 1px 2px rgba(2, 8, 23, 0.12);
+}
+
+.searchWrapper {
+  flex: 1;
+  position: relative;
+}
+
+.searchIcon {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: hsl(var(--muted-foreground));
+}
+
+.searchInput {
+  background-color: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 20px; /* Changed from 8px to 20px for circular edges */
+  padding-left: 36px;
+  padding-right: 12px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+  font-size: 13px;
+  color: hsl(var(--foreground));
+  outline: none; /* Remove outline */
+  transition: border-color 0.2s ease;
+  width: 100%;
+}
+
+.searchInput:focus {
+  border-color: hsl(var(--ring));
+  outline: none; /* Ensure no outline on focus */
+  box-shadow: none; /* Remove any box-shadow */
+}
+
+.filterButton {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background-color: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 20px; /* Changed from 8px to 20px for circular edges */
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+  outline: none; /* Remove outline */
+}
+
+.filterButton:hover {
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.filterButton:focus {
+  outline: none; /* Remove outline on focus */
+  box-shadow: none; /* Remove any box-shadow */
+}
+
+.exportButton {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: hsl(var(--background));
+  border: 1px solid hsl(var(--border));
+  border-radius: 20px; /* Changed from 8px to 20px for circular edges */
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  color: hsl(var(--muted-foreground));
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-left: auto;
+  outline: none; /* Remove outline */
+}
+
+.exportButton:hover {
+  border-color: hsl(var(--border));
+  color: hsl(var(--foreground));
+}
+
+.exportButton:focus {
+  outline: none; /* Remove outline on focus */
+  box-shadow: none; /* Remove any box-shadow */
+}

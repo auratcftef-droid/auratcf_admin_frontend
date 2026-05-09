@@ -1,9 +1,17 @@
 import axios from 'axios'
+import { getDeviceId } from './device-id'
+
 
 // Types for API responses
 export interface ApiResponse<T = any> {
   success: boolean
   data?: T
+  pagination?: {
+    page: number
+    limit: number
+    total: number
+    totalPages: number
+  }
   message?: string
   error?: {
     message: string
@@ -32,6 +40,29 @@ class ApiClient {
   private client: ReturnType<typeof axios.create>
   private accessToken: string | null = null
   private refreshToken: string | null = null
+  private static readonly SENSITIVE_KEYS = ['password', 'refreshToken', 'accessToken', 'token', 'authorization', 'apiKey', 'secret', 'phone']
+
+  /**
+   * Professional Sanitizer: Masks sensitive information in logs
+   */
+  private sanitize(data: any): any {
+    if (!data || typeof data !== 'object') return data;
+    
+    // Check if it's an array
+    if (Array.isArray(data)) {
+      return data.map(item => this.sanitize(item));
+    }
+
+    const sanitized = { ...data };
+    for (const key of Object.keys(sanitized)) {
+      if (ApiClient.SENSITIVE_KEYS.some(sk => key.toLowerCase().includes(sk.toLowerCase()))) {
+        sanitized[key] = '[REDACTED]';
+      } else if (typeof sanitized[key] === 'object') {
+        sanitized[key] = this.sanitize(sanitized[key]);
+      }
+    }
+    return sanitized;
+  }
 
   constructor() {
     // Get API URL from environment variables (works in both client and server)
@@ -46,7 +77,8 @@ class ApiClient {
       console.error('⚠️ Expected format: https://your-backend.onrender.com/api')
     }
 
-    console.log('🔧 API Client initialized with baseURL:', apiUrl)
+    console.log('🔧 Admin API Client initialized with baseURL:', apiUrl)
+    console.log('🚪 Connected to API Gateway (Microservices Architecture)')
 
     this.client = axios.create({
       baseURL: apiUrl,
@@ -59,67 +91,47 @@ class ApiClient {
 
     // Load tokens from localStorage on initialization
     if (typeof window !== 'undefined') {
-      // Try different token storage keys in order of preference
-      this.accessToken = localStorage.getItem('access_token') ||
-        localStorage.getItem('tcf_tef_admin_session') ||
-        localStorage.getItem('tcf_tef_session')
-      this.refreshToken = localStorage.getItem('refresh_token')
-
-      // If we found a session, try to parse it
-      if (!this.accessToken) {
-        const adminSession = localStorage.getItem('tcf_tef_admin_session')
-        if (adminSession) {
-          try {
-            const sessionData = JSON.parse(adminSession)
-            this.accessToken = sessionData.accessToken || sessionData.token
-            this.refreshToken = sessionData.refreshToken
-          } catch (e) {
-            console.warn('Failed to parse admin session:', e)
-          }
+      // Use consistent session key
+      const sessionStr = localStorage.getItem('tcf_tef_admin_session')
+      if (sessionStr) {
+        try {
+          const sessionData = JSON.parse(sessionStr)
+          this.accessToken = sessionData.accessToken || sessionData.token
+          this.refreshToken = sessionData.refreshToken
+          console.log('🔑 Admin session loaded from localStorage')
+        } catch (e) {
+          console.warn('⚠️ Failed to parse admin session:', e)
         }
       }
 
-      // Also check for JWT token in cookies
+      // Fallback to basic keys if needed
       if (!this.accessToken) {
-        const cookies = document.cookie.split(';')
-        for (const cookie of cookies) {
-          const [name, value] = cookie.trim().split('=')
-          if (name === 'auth_token' || name === 'jwt_token') {
-            this.accessToken = value
-            break
-          }
-        }
-      }
-
-      // TEMPORARY FIX: If no token found, create one for student
-      if (!this.accessToken) {
-        console.log('🔧 No token found, creating temporary student token...')
-        const tempToken = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6ImNtaDkxczVsNzAwMDQxZXI4ZHJhb3BkNHEiLCJ1c2VySWQiOiJjbWg5MXM1bDcwMDA0MWVyOGRyYW9wZDRxIiwiZW1haWwiOiJ0aW1hY2xhdWRlQGdtYWlsLmNvbSIsInJvbGUiOiJTVFVERU5UIiwic3Vic2NyaXB0aW9uVGllciI6IkZSRUUiLCJ0eXBlIjoiYWNjZXNzIiwiaWF0IjoxNzYxNzcxODU2LCJleHAiOjE3NjE4NTgyNTYsImF1ZCI6InRjZi10ZWYtYXBwIiwiaXNzIjoidGNmLXRlZi1hcGkifQ.WA45LSmBH-Jbd5sm87tHB4ggdNzM1owFNFO95fxJlug'
-        this.accessToken = tempToken
-        localStorage.setItem('access_token', tempToken)
+        this.accessToken = localStorage.getItem('access_token')
+        this.refreshToken = localStorage.getItem('refresh_token')
       }
 
       if (this.accessToken) {
         this.setAuthHeader(this.accessToken)
-        console.log('🔑 Token loaded and set in API client')
-      } else {
-        console.warn('⚠️ No authentication token found')
+        console.log('🔑 Authorization header set')
       }
     }
 
     // Request interceptor to add auth token
     this.client.interceptors.request.use(
       (config: any) => {
-        if (this.accessToken && config.headers) {
-          config.headers.Authorization = `Bearer ${this.accessToken}`
-          console.log('🔑 Adding auth token to request:', this.accessToken.substring(0, 20) + '...')
-        } else {
-          console.log('⚠️ No auth token available for request')
+        if (config.headers) {
+          config.headers['X-Device-Id'] = getDeviceId();
+          config.headers['X-Lang'] = typeof window !== 'undefined' ? localStorage.getItem('lang') || 'fr' : 'fr';
+
+          if (this.accessToken) {
+            config.headers.Authorization = `Bearer ${this.accessToken}`
+          }
         }
         return config
       },
       (error: any) => Promise.reject(error)
     )
+
 
     // Response interceptor for token refresh with enhanced retry logic
     this.client.interceptors.response.use(
@@ -136,7 +148,7 @@ class ApiClient {
         console.error(`❌ API Error: ${method} ${url} - Status: ${status}`, {
           message: error.message,
           code: error.code,
-          response: error.response?.data,
+          response: this.sanitize(error.response?.data),
           noResponse: !error.response
         });
 
@@ -156,92 +168,85 @@ class ApiClient {
 
           originalRequest._retry = true
 
-          try {
-            console.log('🔄 Attempting token refresh...')
-            await this.refreshAccessToken()
+            try {
+              console.log('🔄 Attempting token refresh...')
+              await this.refreshAccessToken()
 
-            // Retry the original request with new token
-            console.log('🔄 Retrying original request...')
-            return this.client(originalRequest)
-          } catch (refreshError) {
-            console.error('❌ Token refresh failed')
-            this.clearTokens()
+              // Retry the original request with new token
+              console.log('🔄 Retrying original request...')
+              return this.client(originalRequest)
+            } catch (refreshError) {
+              console.error('❌ Token refresh failed')
+              this.clearTokens()
 
-            // Clear session storage
-            if (typeof window !== 'undefined') {
-              localStorage.removeItem('user')
-              sessionStorage.removeItem('session')
-              document.cookie = 'auth=; Max-Age=0; path=/'
-              document.cookie = 'role=; Max-Age=0; path=/'
+              if (typeof window !== 'undefined') {
+                console.warn('⚠️ 401 Unauthorized detected, clearing session and redirecting to /')
+                // Clear local storage
+                localStorage.removeItem('tcf_tef_admin_session')
+                localStorage.removeItem('user')
+                sessionStorage.removeItem('session')
+                document.cookie = 'auth=; Max-Age=0; path=/'
+                document.cookie = 'role=; Max-Age=0; path=/'
 
-              // Get current user role to determine redirect
-              const storedUser = localStorage.getItem('user')
-              let redirectUrl = '/connexion'
-
-              try {
-                if (storedUser) {
-                  const userData = JSON.parse(storedUser)
-                  if (userData.role === 'ADMIN') {
-                    redirectUrl = '/admin/login'
-                  } else if (userData.role === 'SENIOR_MANAGER' || userData.role === 'JUNIOR_MANAGER') {
-                    redirectUrl = '/manager'
-                  }
+                let redirectUrl = '/'
+                if (window.location.pathname.startsWith('/manager') || 
+                    localStorage.getItem('user_role') === 'SENIOR_MANAGER' || 
+                    localStorage.getItem('user_role') === 'JUNIOR_MANAGER') {
+                  redirectUrl = '/manager'
                 }
-              } catch (e) {
-                // Use default redirect
-              }
 
-              // Only redirect if not already on a login page
-              if (!window.location.pathname.includes('/login') &&
-                !window.location.pathname.includes('/connexion') &&
-                !window.location.pathname.includes('/manager')) {
+                // Only redirect if not already on a login page
+                if (!window.location.pathname.includes('/login') &&
+                    window.location.pathname !== '/' &&
+                    window.location.pathname !== '/manager') {
+                  window.location.href = redirectUrl
+                }
+                
                 console.log('🔒 Session expired, redirecting to:', redirectUrl)
                 setTimeout(() => {
                   window.location.href = redirectUrl
                 }, 100)
               }
+              return Promise.reject(refreshError)
             }
-
-            return Promise.reject(refreshError)
           }
+
+          // Handle other errors (but suppress 403 for /users endpoints - it's expected for privacy)
+          if (error.response?.status >= 500) {
+            console.error('🚨 Server error:', error.response.status, error.response.data)
+          } else if (error.response?.status === 403) {
+            // Don't log 403 errors for /users endpoints - it's expected (privacy/access control)
+            const url = error.response.config?.url || ''
+            if (!url.includes('/users/')) {
+              console.error('🚫 Access forbidden:', error.response.data?.message)
+            }
+            // Silently handle 403 for user lookups
+          } else if (error.response?.status === 404) {
+            console.error('🔍 Resource not found:', error.response.config?.url)
+          }
+
+          // Try fallback endpoints for messages and notifications API failures
+          if ((error.response?.status === 500 || error.response?.status === 404) &&
+            (originalRequest.url?.includes('/messages/') || originalRequest.url?.includes('/notifications/'))) {
+            console.log('🔄 Trying fallback endpoint for API...')
+            let fallbackUrl = originalRequest.url
+            if (originalRequest.url?.includes('/messages/')) {
+              fallbackUrl = originalRequest.url.replace('/messages/', '/fallback/')
+            } else if (originalRequest.url?.includes('/notifications/')) {
+              fallbackUrl = originalRequest.url.replace('/notifications/', '/fallback/notifications/')
+            }
+            try {
+              const fallbackRequest = { ...originalRequest, url: fallbackUrl }
+              return this.client(fallbackRequest)
+            } catch (fallbackError) {
+              console.error('❌ Fallback endpoint also failed:', fallbackError)
+            }
+          }
+
+          return Promise.reject(error)
         }
-
-        // Handle other errors (but suppress 403 for /users endpoints - it's expected for privacy)
-        if (error.response?.status >= 500) {
-          console.error('🚨 Server error:', error.response.status, error.response.data)
-        } else if (error.response?.status === 403) {
-          // Don't log 403 errors for /users endpoints - it's expected (privacy/access control)
-          const url = error.response.config?.url || ''
-          if (!url.includes('/users/')) {
-            console.error('🚫 Access forbidden:', error.response.data?.message)
-          }
-          // Silently handle 403 for user lookups
-        } else if (error.response?.status === 404) {
-          console.error('🔍 Resource not found:', error.response.config?.url)
-        }
-
-        // Try fallback endpoints for messages and notifications API failures
-        if ((error.response?.status === 500 || error.response?.status === 404) &&
-          (originalRequest.url?.includes('/messages/') || originalRequest.url?.includes('/notifications/'))) {
-          console.log('🔄 Trying fallback endpoint for API...')
-          let fallbackUrl = originalRequest.url
-          if (originalRequest.url?.includes('/messages/')) {
-            fallbackUrl = originalRequest.url.replace('/messages/', '/fallback/')
-          } else if (originalRequest.url?.includes('/notifications/')) {
-            fallbackUrl = originalRequest.url.replace('/notifications/', '/fallback/notifications/')
-          }
-          try {
-            const fallbackRequest = { ...originalRequest, url: fallbackUrl }
-            return this.client(fallbackRequest)
-          } catch (fallbackError) {
-            console.error('❌ Fallback endpoint also failed:', fallbackError)
-          }
-        }
-
-        return Promise.reject(error)
-      }
-    )
-  }
+      )
+    }
 
   private setAuthHeader(token: string) {
     this.client.defaults.headers.common['Authorization'] = `Bearer ${token}`
@@ -322,7 +327,7 @@ class ApiClient {
         console.error(`❌ GET Error: ${url} - Status: ${status}`, {
           message: error.message,
           code: error.code,
-          response: error.response?.data,
+          response: this.sanitize(error.response?.data),
           noResponse: !error.response,
           networkError: isNetworkError
         });
@@ -374,8 +379,8 @@ class ApiClient {
         status: error.response?.status,
         code: error.code,
         message: error.message,
-        responseData: errorData,
-        requestData: data
+        responseData: this.sanitize(errorData),
+        requestData: this.sanitize(data)
       })
 
       // If it's an Axios error with a response, return the error data
@@ -434,7 +439,8 @@ class ApiClient {
         url,
         status: error.response?.status,
         code: error.code,
-        message: error.message
+        message: error.message,
+        responseData: this.sanitize(error.response?.data)
       })
 
       if (error.response?.data) {
@@ -471,7 +477,8 @@ class ApiClient {
         url,
         status: error.response?.status,
         code: error.code,
-        message: error.message
+        message: error.message,
+        responseData: this.sanitize(error.response?.data)
       })
 
       if (error.response?.data) {
@@ -508,7 +515,8 @@ class ApiClient {
         url,
         status: error.response?.status,
         code: error.code,
-        message: error.message
+        message: error.message,
+        responseData: this.sanitize(error.response?.data)
       })
 
       if (error.response?.data) {
@@ -671,8 +679,26 @@ class ApiClient {
   // Course methods
   // (moved to later in file)
 
-  // Test methods
-  // (moved to later in file)
+  // Content management methods
+  async getContent(params?: any): Promise<ApiResponse<any>> {
+    return this.get('/content-management/management', { params })
+  }
+
+  async createContent(contentData: any): Promise<ApiResponse<any>> {
+    return this.post('/content-management/management', contentData)
+  }
+
+  async updateContent(id: string, contentData: any): Promise<ApiResponse<any>> {
+    return this.put(`/content-management/management/${id}`, contentData)
+  }
+
+  async deleteContent(id: string): Promise<ApiResponse<any>> {
+    return this.delete(`/content-management/management/${id}`)
+  }
+
+  async toggleContentStatus(id: string): Promise<ApiResponse<any>> {
+    return this.post(`/content-management/management/${id}/toggle-status`)
+  }
 
   // Profile methods
 

@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
-import { useLanguage } from "@/components/language-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
 import { Search, User, Mail, Calendar, Shield, Edit, Trash2, Eye } from "lucide-react"
 
 interface ManagerInfo {
@@ -65,23 +65,23 @@ export default function ManagerSettingsPage() {
   }
 
   return (
-    <div className="p-6 space-y-6 bg-gray-950 min-h-screen">
+    <div className="p-6 space-y-6 bg-[hsl(var(--muted)/0.5)] min-h-screen">
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold text-white">{t("Paramètres des Managers", "Manager Settings")}</h1>
-          <p className="text-gray-400 mt-1">
+          <p className="text-[hsl(var(--muted-foreground))] mt-1">
             {t("Gérez les informations et paramètres des managers", "Manage manager information and settings")}
           </p>
         </div>
       </div>
 
-      <Card className="bg-gray-900 border-gray-800">
+      <Card className="bg-[hsl(var(--muted)/0.5)] border-[hsl(var(--border))]">
         <CardHeader>
           <CardTitle className="text-white flex items-center">
             <Shield className="w-5 h-5 mr-2" />
             {t("Managers Créés", "Created Managers")}
           </CardTitle>
-          <CardDescription className="text-gray-400">
+          <CardDescription className="text-[hsl(var(--muted-foreground))]">
             {t(
               "Liste complète des comptes managers avec leurs informations",
               "Complete list of manager accounts with their information",
@@ -91,12 +91,12 @@ export default function ManagerSettingsPage() {
         <CardContent>
           <div className="mb-6">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-[hsl(var(--muted-foreground))] w-4 h-4" />
               <Input
                 placeholder={t("Rechercher un manager...", "Search manager...")}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10 bg-gray-800 border-gray-700 text-white"
+                className="pl-10 bg-gray-800 border-[hsl(var(--border))] text-white"
               />
             </div>
           </div>
@@ -104,11 +104,11 @@ export default function ManagerSettingsPage() {
           <div className="space-y-4">
             {filteredManagers.length === 0 ? (
               <div className="text-center py-12">
-                <User className="w-12 h-12 text-gray-600 mx-auto mb-4" />
-                <h3 className="text-lg font-semibold text-gray-400 mb-2">
+                <User className="w-12 h-12 text-[hsl(var(--muted-foreground))] mx-auto mb-4" />
+                <h3 className="text-lg font-semibold text-[hsl(var(--muted-foreground))] mb-2">
                   {t("Aucun manager trouvé", "No managers found")}
                 </h3>
-                <p className="text-gray-500">
+                <p className="text-[hsl(var(--foreground))]0">
                   {t(
                     "Créez votre premier manager depuis la page de gestion",
                     "Create your first manager from the management page",
@@ -117,7 +117,7 @@ export default function ManagerSettingsPage() {
               </div>
             ) : (
               filteredManagers.map((manager) => (
-                <Card key={manager.id} className="bg-gray-800 border-gray-700">
+                <Card key={manager.id} className="bg-gray-800 border-[hsl(var(--border))]">
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start space-x-4">
@@ -144,11 +144,11 @@ export default function ManagerSettingsPage() {
                           </div>
 
                           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                            <div className="flex items-center space-x-2 text-gray-400">
+                            <div className="flex items-center space-x-2 text-[hsl(var(--muted-foreground))]">
                               <Mail className="w-4 h-4" />
                               <span>{manager.email}</span>
                             </div>
-                            <div className="flex items-center space-x-2 text-gray-400">
+                            <div className="flex items-center space-x-2 text-[hsl(var(--muted-foreground))]">
                               <Calendar className="w-4 h-4" />
                               <span>
                                 {t("Créé le", "Created on")} {manager.joinDate}
@@ -158,10 +158,10 @@ export default function ManagerSettingsPage() {
 
                           {manager.specialties.length > 0 && (
                             <div className="mt-3">
-                              <p className="text-sm text-gray-400 mb-2">{t("Spécialités", "Specialties")}:</p>
+                              <p className="text-sm text-[hsl(var(--muted-foreground))] mb-2">{t("Spécialités", "Specialties")}:</p>
                               <div className="flex flex-wrap gap-2">
                                 {manager.specialties.map((specialty, index) => (
-                                  <Badge key={index} variant="outline" className="text-xs bg-gray-700 text-gray-300">
+                                  <Badge key={index} variant="outline" className="text-xs bg-gray-700 text-[hsl(var(--muted-foreground))]">
                                     {specialty}
                                   </Badge>
                                 ))}
@@ -170,17 +170,17 @@ export default function ManagerSettingsPage() {
                           )}
 
                           <div className="mt-4 p-3 bg-gray-700/50 rounded-lg">
-                            <p className="text-sm text-gray-400 mb-1">
+                            <p className="text-sm text-[hsl(var(--muted-foreground))] mb-1">
                               {t("Identifiants de connexion", "Login Credentials")}:
                             </p>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                               <div>
-                                <span className="text-gray-500">{t("Email", "Email")}: </span>
-                                <span className="text-gray-300 font-mono">{manager.email}</span>
+                                <span className="text-[hsl(var(--foreground))]0">{t("Email", "Email")}: </span>
+                                <span className="text-[hsl(var(--muted-foreground))] font-mono">{manager.email}</span>
                               </div>
                               <div>
-                                <span className="text-gray-500">{t("Mot de passe", "Password")}: </span>
-                                <span className="text-gray-300 font-mono">{manager.password}</span>
+                                <span className="text-[hsl(var(--foreground))]0">{t("Mot de passe", "Password")}: </span>
+                                <span className="text-[hsl(var(--muted-foreground))] font-mono">{manager.password}</span>
                               </div>
                             </div>
                           </div>
@@ -191,21 +191,21 @@ export default function ManagerSettingsPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="border-gray-600 text-gray-300 hover:bg-gray-700 bg-transparent"
+                          className="border-gray-600 text-[hsl(var(--muted-foreground))] hover:bg-gray-700 bg-transparent"
                         >
                           <Eye className="w-4 h-4" />
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
-                          className="border-gray-600 text-gray-300 hover:bg-gray-700 bg-transparent"
+                          className="border-gray-600 text-[hsl(var(--muted-foreground))] hover:bg-gray-700 bg-transparent"
                         >
                           <Edit className="w-4 h-4" />
                         </Button>
                         <Button
                           size="sm"
                           variant="outline"
-                          className="border-red-600 text-red-400 hover:bg-red-600/10 bg-transparent"
+                          className="border-red-600 text-red-400 hover:bg-[hsl(var(--destructive))]/10 bg-transparent"
                         >
                           <Trash2 className="w-4 h-4" />
                         </Button>

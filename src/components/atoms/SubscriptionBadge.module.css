@@ -1,0 +1,44 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 20px; /* Circular design like tab buttons */
+  font-size: 11px;
+  font-weight: 700;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid transparent;
+}
+
+.free {
+  background-color: hsl(var(--muted) / 0.45);
+  color: hsl(var(--muted-foreground));
+  border-color: hsl(var(--border));
+}
+
+.premium {
+  background-color: hsl(var(--primary) / 0.10);
+  color: hsl(var(--primary));
+  border-color: hsl(var(--primary) / 0.25);
+}
+
+.enterprise {
+  background-color: rgba(243, 146, 0, 0.12);
+  color: rgb(243, 146, 0);
+  border-color: rgba(243, 146, 0, 0.25);
+}
+
+.admin {
+  background-color: hsl(var(--destructive) / 0.10);
+  color: hsl(var(--destructive));
+  border-color: hsl(var(--destructive) / 0.25);
+}
+
+.tutor {
+  background-color: hsl(var(--accent) / 0.60);
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+
+.sparkle { color: currentColor; }

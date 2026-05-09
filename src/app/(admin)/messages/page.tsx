@@ -2,7 +2,7 @@
 
 import React from 'react'
 import { useSearchParams } from 'next/navigation'
-import UnifiedMessagingPage from '@/components/UnifiedMessagingPage'
+import UnifiedMessagingPage from "@/components/features/messaging/UnifiedMessagingPage"
 import { messageService, Contact } from '@/lib/services/messageService'
 import { useState, useEffect } from 'react'
 
@@ -14,9 +14,13 @@ export default function AdminMessagesPage() {
   useEffect(() => {
     const contactId = searchParams?.get('contactId')
     if (contactId) {
-      // Fetch the specific contact details
-      const fetchContact = async () => {
+      // First ensure conversation exists, then fetch contact details
+      const setupConversation = async () => {
         try {
+          // Create or get existing conversation
+          await messageService.createOrGetConversation(contactId)
+          
+          // Fetch the contact details
           const response = await messageService.getContacts()
           if (response.success && response.data) {
             const contact = response.data.find(c => c.id === contactId)
@@ -25,12 +29,13 @@ export default function AdminMessagesPage() {
             }
           }
         } catch (error) {
-          console.error('Failed to fetch contact:', error)
+          console.error('Failed to setup conversation:', error)
         } finally {
           setIsLoading(false)
         }
       }
-      fetchContact()
+      
+      setupConversation()
     } else {
       setIsLoading(false)
     }

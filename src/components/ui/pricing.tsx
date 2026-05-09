@@ -38,16 +38,16 @@ const itemVariants = {
 
 export const PricingSection = ({ title, subtitle, plans }: PricingSectionProps) => {
     return (
-        <section className="w-full py-16 sm:py-24 bg-gray-50 dark:bg-gray-900/40" id="pricing">
+        <section className="w-full py-16 sm:py-24 bg-[hsl(var(--card))] dark:bg-[hsl(var(--muted)/0.5)]/40" id="pricing">
             <div className="container mx-auto max-w-screen-xl px-6 md:px-12 lg:px-16">
                 <div className="text-center mb-16">
                     <h2
-                        className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white sm:text-4xl md:text-5xl leading-[1.05]"
+                        className="text-3xl font-bold tracking-tight text-[hsl(var(--foreground))] dark:text-white sm:text-4xl md:text-5xl leading-[1.05]"
                         style={{ fontFamily: "'Inter', system-ui, sans-serif" }}
                     >
                         {title}
                     </h2>
-                    <p className="mx-auto mt-4 max-w-2xl text-lg text-gray-500 dark:text-gray-400">
+                    <p className="mx-auto mt-4 max-w-2xl text-lg text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))]">
                         {subtitle}
                     </p>
                 </div>
@@ -78,13 +78,13 @@ export const PricingSection = ({ title, subtitle, plans }: PricingSectionProps) 
                             )}
 
                             <div className="mb-6">
-                                <h3 className="text-xl font-bold text-gray-900 dark:text-white">{plan.name}</h3>
-                                <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">{plan.description}</p>
+                                <h3 className="text-xl font-bold text-[hsl(var(--foreground))] dark:text-white">{plan.name}</h3>
+                                <p className="text-sm text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] mt-2">{plan.description}</p>
                             </div>
 
                             <div className="mb-8 flex items-baseline gap-1">
-                                <span className="text-4xl font-bold text-gray-900 dark:text-white">{plan.price}</span>
-                                {plan.period && <span className="text-gray-500 dark:text-gray-400">{plan.period}</span>}
+                                <span className="text-4xl font-bold text-[hsl(var(--foreground))] dark:text-white">{plan.price}</span>
+                                {plan.period && <span className="text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))]">{plan.period}</span>}
                             </div>
 
                             <ul className="mb-8 space-y-4 flex-1">
@@ -93,7 +93,7 @@ export const PricingSection = ({ title, subtitle, plans }: PricingSectionProps) 
                                         {feature.included ? (
                                             <Check className="h-5 w-5 text-emerald-500 flex-shrink-0" />
                                         ) : (
-                                            <X className="h-5 w-5 text-gray-300 dark:text-gray-600 flex-shrink-0" />
+                                            <X className="h-5 w-5 text-[hsl(var(--muted-foreground))] dark:text-[hsl(var(--muted-foreground))] flex-shrink-0" />
                                         )}
                                         <span className={`text-sm ${feature.included ? "text-gray-700 dark:text-gray-300" : "text-gray-400 dark:text-gray-500"}`}>
                                             {feature.text}

@@ -151,8 +151,8 @@ export default function CreateCoursePage() {
           <span>Back</span>
         </Button>
         <div>
-          <h1 className="text-2xl font-bold text-foreground">Create New Course</h1>
-          <p className="text-muted-foreground">Create a course directly with content and images</p>
+          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))]">Create New Course</h1>
+          <p className="text-[hsl(var(--muted-foreground))]">Create a course directly with content and images</p>
         </div>
       </div>
 
@@ -320,7 +320,7 @@ export default function CreateCoursePage() {
                 rows={10}
                 className="mt-2"
               />
-              <p className="text-sm text-muted-foreground mt-2">
+              <p className="text-sm text-[hsl(var(--muted-foreground))] mt-2">
                 Write your course content directly here. You can format it with markdown-style syntax.
               </p>
             </div>
@@ -340,7 +340,7 @@ export default function CreateCoursePage() {
           <Button
             type="submit"
             disabled={loading || !formData.title.trim() || !formData.description.trim() || !formData.level}
-            className="bg-blue-600 hover:bg-blue-700"
+            className="bg-[hsl(var(--primary))] hover:bg-blue-700"
           >
             {loading ? (
               <>

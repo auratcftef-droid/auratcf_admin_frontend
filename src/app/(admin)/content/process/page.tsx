@@ -6,8 +6,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
 import { Badge } from "@/components/ui/badge"
-import { useLanguage } from "@/components/language-provider"
-import { useTheme } from "@/components/theme-provider"
+import { useLanguage } from "@/components/shared/providers/language-provider"
+import { useTheme } from "@/components/shared/providers/theme-provider"
 import {
   Brain,
   ArrowLeft,
@@ -203,13 +203,13 @@ export default function AIProcessingPage() {
   const getStatusIcon = (status: string) => {
     switch (status) {
       case "completed":
-        return <CheckCircle className="w-5 h-5 text-green-500" />
+        return <CheckCircle className="w-5 h-5 text-[hsl(var(--success))]" />
       case "processing":
         return <Loader2 className="w-5 h-5 text-blue-500 animate-spin" />
       case "error":
         return <AlertTriangle className="w-5 h-5 text-red-500" />
       default:
-        return <Clock className="w-5 h-5 text-gray-400" />
+        return <Clock className="w-5 h-5 text-[hsl(var(--muted-foreground))]" />
     }
   }
 
@@ -244,7 +244,7 @@ export default function AIProcessingPage() {
   }
 
   return (
-    <div className="min-h-screen p-6 bg-background">
+    <div className="min-h-screen p-6 bg-[hsl(var(--background))]">
       <div className="max-w-6xl mx-auto space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -253,16 +253,16 @@ export default function AIProcessingPage() {
               variant="ghost"
               onClick={() => router.back()}
               disabled={isProcessing}
-              className="text-muted-foreground hover:text-foreground"
+              className="text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               {t("Retour", "Back")}
             </Button>
             <div>
-              <h1 className="text-3xl font-bold text-foreground">
+              <h1 className="text-3xl font-bold text-[hsl(var(--foreground))]">
                 {t("Analyse IA en cours", "AI Analysis in Progress")}
               </h1>
-              <p className="text-sm mt-1 text-muted-foreground">{getPhaseDescription()}</p>
+              <p className="text-sm mt-1 text-[hsl(var(--muted-foreground))]">{getPhaseDescription()}</p>
             </div>
           </div>
           <div className="flex items-center space-x-2">
@@ -274,14 +274,14 @@ export default function AIProcessingPage() {
         </div>
 
         {/* Overall Progress */}
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardHeader>
             <div className="flex items-center justify-between">
-              <CardTitle className="flex items-center text-foreground">
+              <CardTitle className="flex items-center text-[hsl(var(--foreground))]">
                 <Sparkles className="w-5 h-5 mr-2 text-yellow-500" />
                 {t("Progression globale", "Overall Progress")}
               </CardTitle>
-              <span className="text-2xl font-bold text-foreground">{Math.round(overallProgress)}%</span>
+              <span className="text-2xl font-bold text-[hsl(var(--foreground))]">{Math.round(overallProgress)}%</span>
             </div>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -319,14 +319,14 @@ export default function AIProcessingPage() {
                       )}
                     >
                       {isCompleted ? (
-                        <CheckCircle className="w-5 h-5 text-green-500" />
+                        <CheckCircle className="w-5 h-5 text-[hsl(var(--success))]" />
                       ) : (
                         <PhaseIcon className={cn("w-5 h-5", isActive ? "text-blue-500" : "text-muted-foreground")} />
                       )}
                     </div>
                     <div>
-                      <p className="font-medium text-foreground">{phase.label}</p>
-                      <p className="text-xs text-muted-foreground">
+                      <p className="font-medium text-[hsl(var(--foreground))]">{phase.label}</p>
+                      <p className="text-xs text-[hsl(var(--muted-foreground))]">
                         {isCompleted
                           ? t("Terminé", "Completed")
                           : isActive
@@ -342,12 +342,12 @@ export default function AIProcessingPage() {
         </Card>
 
         {/* Files Processing Status */}
-        <Card className="bg-card border-gray-200 dark:border-gray-700">
+        <Card className="bg-[hsl(var(--card))] border-[hsl(var(--border))] dark:border-[hsl(var(--border))]">
           <CardHeader>
-            <CardTitle className="text-foreground">
+            <CardTitle className="text-[hsl(var(--foreground))]">
               {t("Fichiers en traitement", "Files Processing")} ({files.length})
             </CardTitle>
-            <CardDescription className="text-muted-foreground">
+            <CardDescription className="text-[hsl(var(--muted-foreground))]">
               {t("Suivi détaillé de l'analyse de chaque fichier", "Detailed tracking of each file analysis")}
             </CardDescription>
           </CardHeader>
@@ -360,13 +360,13 @@ export default function AIProcessingPage() {
                   className={cn("flex items-center space-x-4 p-4 rounded-lg border", "border-gray-200 dark:border-gray-700 bg-muted")}
                 >
                   <div className="flex items-center space-x-3 flex-1">
-                    <div className="w-12 h-12 rounded flex items-center justify-center bg-background">
-                      <FileIcon className="w-6 h-6 text-muted-foreground" />
+                    <div className="w-12 h-12 rounded flex items-center justify-center bg-[hsl(var(--background))]">
+                      <FileIcon className="w-6 h-6 text-[hsl(var(--muted-foreground))]" />
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between mb-2">
-                        <h4 className="font-medium truncate text-foreground">{file.title}</h4>
+                        <h4 className="font-medium truncate text-[hsl(var(--foreground))]">{file.title}</h4>
                         {getStatusIcon(file.status)}
                       </div>
 
@@ -378,7 +378,7 @@ export default function AIProcessingPage() {
                           <Badge variant="outline" className="text-xs">
                             {file.subscription}
                           </Badge>
-                          <span className="text-muted-foreground">{file.category}</span>
+                          <span className="text-[hsl(var(--muted-foreground))]">{file.category}</span>
                         </div>
 
                         {file.status === "processing" && <Progress value={file.progress} className="h-2" />}
@@ -386,20 +386,20 @@ export default function AIProcessingPage() {
                         {file.aiAnalysis && (
                           <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
                             <div>
-                              <span className="font-medium text-foreground">{t("Type:", "Type:")}</span>
-                              <p className="text-muted-foreground">{file.aiAnalysis.contentType}</p>
+                              <span className="font-medium text-[hsl(var(--foreground))]">{t("Type:", "Type:")}</span>
+                              <p className="text-[hsl(var(--muted-foreground))]">{file.aiAnalysis.contentType}</p>
                             </div>
                             <div>
-                              <span className="font-medium text-foreground">{t("Questions:", "Questions:")}</span>
-                              <p className="text-muted-foreground">{file.aiAnalysis.suggestedQuestions}</p>
+                              <span className="font-medium text-[hsl(var(--foreground))]">{t("Questions:", "Questions:")}</span>
+                              <p className="text-[hsl(var(--muted-foreground))]">{file.aiAnalysis.suggestedQuestions}</p>
                             </div>
                             <div>
-                              <span className="font-medium text-foreground">{t("Durée:", "Duration:")}</span>
-                              <p className="text-muted-foreground">{file.aiAnalysis.estimatedDuration}</p>
+                              <span className="font-medium text-[hsl(var(--foreground))]">{t("Durée:", "Duration:")}</span>
+                              <p className="text-[hsl(var(--muted-foreground))]">{file.aiAnalysis.estimatedDuration}</p>
                             </div>
                             <div>
-                              <span className="font-medium text-foreground">{t("Qualité:", "Quality:")}</span>
-                              <p className="text-green-500 font-medium">{file.aiAnalysis.qualityScore}%</p>
+                              <span className="font-medium text-[hsl(var(--foreground))]">{t("Qualité:", "Quality:")}</span>
+                              <p className="text-[hsl(var(--success))] font-medium">{file.aiAnalysis.qualityScore}%</p>
                             </div>
                           </div>
                         )}
@@ -416,7 +416,7 @@ export default function AIProcessingPage() {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             {!isProcessing && overallProgress === 0 && (
-              <Button onClick={startProcessing} className="text-white bg-blue-600 hover:bg-blue-700">
+              <Button onClick={startProcessing} className="text-white bg-[hsl(var(--primary))] hover:bg-blue-700">
                 <Brain className="w-4 h-4 mr-2" />
                 {t("Démarrer l'analyse IA", "Start AI Analysis")}
               </Button>
@@ -424,7 +424,7 @@ export default function AIProcessingPage() {
           </div>
 
           {currentPhase === "completed" && (
-            <Button onClick={handleContinue} className="text-white bg-green-600 hover:bg-green-700">
+            <Button onClick={handleContinue} className="text-white bg-[hsl(var(--success))] hover:bg-green-700">
               {t("Publier le contenu", "Publish Content")}
               <CheckCircle className="w-4 h-4 ml-2" />
             </Button>
@@ -438,10 +438,10 @@ export default function AIProcessingPage() {
               <Brain className="w-8 h-8 text-purple-500" />
               <Sparkles className="w-6 h-6 text-yellow-500" />
             </div>
-            <h3 className="text-lg font-semibold mb-2 text-foreground">
+            <h3 className="text-lg font-semibold mb-2 text-[hsl(var(--foreground))]">
               {t("Analyse Intelligente GPT-5", "GPT-5 Intelligent Analysis")}
             </h3>
-            <p className="text-sm max-w-2xl mx-auto text-muted-foreground">
+            <p className="text-sm max-w-2xl mx-auto text-[hsl(var(--muted-foreground))]">
               {t(
                 "Notre IA analyse profondément vos contenus pour générer automatiquement des questions pertinentes, identifier les concepts clés, et optimiser l'expérience d'apprentissage selon le niveau CECRL.",
                 "Our AI deeply analyzes your content to automatically generate relevant questions, identify key concepts, and optimize the learning experience according to CEFR levels.",
