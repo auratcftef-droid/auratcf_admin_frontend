@@ -2,7 +2,7 @@
 
 import type React from "react"
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react"
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react"
 
 type Lang = "fr" | "en"
 type Ctx = {
@@ -1288,13 +1288,13 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     else setLangState("fr") // Default to French if no stored preference
     if (typeof document !== "undefined") document.documentElement.lang = stored || "fr"
   }, [])
-  function setLang(l: Lang) {
+  const setLang = useCallback((l: Lang) => {
     setLangState(l)
     try {
       localStorage.setItem("lang", l)
       document.documentElement.lang = l
     } catch {}
-  }
+  }, [])
   const t = useMemo(() => {
     const pack = dictionary[lang]
     return (first: string, second?: string) => {
@@ -1310,7 +1310,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       return first
     }
   }, [lang])
-  const value = useMemo(() => ({ lang, setLang, t, language: lang, setLanguage: setLang }), [lang])
+  const value = useMemo(() => ({ lang, setLang, t, language: lang, setLanguage: setLang }), [lang, setLang, t])
   return <LanguageCtx.Provider value={value}>{children}</LanguageCtx.Provider>
 }
 
