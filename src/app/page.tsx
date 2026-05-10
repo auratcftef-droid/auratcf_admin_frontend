@@ -24,7 +24,6 @@ export default function AdminLoginPage() {
     const [success, setSuccess] = useState("")
     const [showSuccessMessage, setShowSuccessMessage] = useState(false)
     const [isMounted, setIsMounted] = useState(false)
-    const [langMenuOpen, setLangMenuOpen] = useState(false)
     const { language, setLanguage, t } = useLanguage()
     const { theme, setTheme } = useTheme()
     const { login, isAuthenticated, isAdmin, loading, user } = useAuth()
@@ -174,7 +173,7 @@ export default function AdminLoginPage() {
                     <Button variant="ghost" size="sm" onClick={toggleTheme} className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
                         {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
                     </Button>
-                    <DropdownMenu open={langMenuOpen} onOpenChange={setLangMenuOpen}>
+                    <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm" className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
                                 <Globe className="w-4 h-4 mr-1" />
@@ -182,8 +181,8 @@ export default function AdminLoginPage() {
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" sideOffset={8} className="bg-[hsl(var(--card))] border-slate-200 dark:border-slate-800">
-                            <DropdownMenuItem onClick={() => { setLangMenuOpen(false); setTimeout(() => setLanguage("fr"), 0) }} className="cursor-pointer">Français</DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => { setLangMenuOpen(false); setTimeout(() => setLanguage("en"), 0) }} className="cursor-pointer">English</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); requestAnimationFrame(() => setLanguage("fr")) }} className="cursor-pointer">Français</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); requestAnimationFrame(() => setLanguage("en")) }} className="cursor-pointer">English</DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
                 </div>
