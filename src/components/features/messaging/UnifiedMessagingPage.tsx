@@ -9,6 +9,14 @@ import { messageService, Message, Contact } from '@/lib/services/messageService'
 import { getComprehensiveProfilePictureUrl, createProfilePictureWithFallback } from '@/lib/utils/profilePicture'
 import { apiClient } from '@/lib/api-client'
 import EmojiPicker from './EmojiPicker'
+
+// Backend URL helper
+const getBackendUrl = () => {
+  if (typeof window !== 'undefined') {
+    return (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
+  }
+  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
+};
 import MessageContextMenu from './MessageContextMenu'
 import { OneOnOneVideoCall } from './OneOnOneVideoCall'
 import VoiceRecorder from './VoiceRecorder'
@@ -434,7 +442,7 @@ export default function UnifiedMessagingPage({
       }
 
       console.log('📤 Sending message to:', selectedContact.email)
-      const response = await fetch('http://localhost:3003/api/messages', {
+      const response = await fetch(`${getBackendUrl()}/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -555,7 +563,7 @@ export default function UnifiedMessagingPage({
       formData.append('type', 'audio')
 
       console.log('📤 Sending voice message to:', selectedContact.email)
-      const response = await fetch('http://localhost:3003/api/messages/upload', {
+      const response = await fetch(`${getBackendUrl()}/messages/upload`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -831,7 +839,7 @@ export default function UnifiedMessagingPage({
         if (!token) return
         
         console.log('🟢 Sending presence update: User is online')
-        await fetch('http://localhost:3003/api/messages/presence', {
+        await fetch(`${getBackendUrl()}/messages/presence`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -860,7 +868,7 @@ export default function UnifiedMessagingPage({
             JSON.stringify({ userId: user.id, isOnline: false })
           ], { type: 'application/json' })
           navigator.sendBeacon(
-            'http://localhost:3003/api/messages/presence-offline',
+            `${getBackendUrl()}/messages/presence-offline`,
             payload
           )
         } catch {}
@@ -900,7 +908,7 @@ export default function UnifiedMessagingPage({
           
           // Mark each message as read
           for (const msg of unreadMessages) {
-            await fetch(`http://localhost:3003/api/messages/${msg.id}/read`, {
+            await fetch(`${getBackendUrl()}/messages/${msg.id}/read`, {
               method: 'PUT',
               headers: {
                 'Content-Type': 'application/json',

@@ -8,6 +8,15 @@ import { useLang } from "@/components/shared/providers/language-provider"
 import { apiClient } from "@/lib/api-client"
 import { toast } from "sonner"
 
+// Backend URL helper
+const getBackendOrigin = () => {
+  if (typeof window !== 'undefined') {
+    const apiUrl = (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
+    return apiUrl.replace(/\/api\/?$/, '');
+  }
+  return 'http://localhost:3003';
+};
+
 interface ProfileImageUploadProps {
   currentImage?: string
   onImageChange?: (imageUrl: string) => void
@@ -75,12 +84,13 @@ export default function ProfileImageUpload({
       // Normalize to absolute backend URL
       let finalImageUrl = imageUrl
       if (imageUrl && !imageUrl.startsWith('http')) {
+        const backendOrigin = getBackendOrigin()
         if (imageUrl.startsWith('/uploads')) {
-          finalImageUrl = `http://localhost:3003${imageUrl}`
+          finalImageUrl = `${backendOrigin}${imageUrl}`
         } else if (imageUrl.startsWith('/')) {
-          finalImageUrl = `http://localhost:3003${imageUrl}`
+          finalImageUrl = `${backendOrigin}${imageUrl}`
         } else {
-          finalImageUrl = `http://localhost:3003/uploads/${imageUrl}`
+          finalImageUrl = `${backendOrigin}/uploads/${imageUrl}`
         }
       }
 

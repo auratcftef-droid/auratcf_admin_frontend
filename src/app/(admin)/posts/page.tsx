@@ -2,6 +2,15 @@
 
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
+
+// Backend URL helper
+const getBackendOrigin = () => {
+  if (typeof window !== 'undefined') {
+    const apiUrl = (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
+    return apiUrl.replace(/\/api\/?$/, '');
+  }
+  return 'http://localhost:3003';
+};
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import useSWR, { mutate } from "swr"
@@ -89,9 +98,10 @@ export default function AdminPostsPage({ role: propRole }: ManagerPostsPageProps
   const normalizeImageUrl = (url: string | null | undefined): string => {
     if (!url) return ''
     if (url.startsWith('http://') || url.startsWith('https://')) return url
-    if (url.startsWith('/uploads')) return `http://localhost:3003${url}`
-    if (url.startsWith('/')) return `http://localhost:3003${url}`
-    return `http://localhost:3003/uploads/${url}`
+    const backendOrigin = getBackendOrigin()
+    if (url.startsWith('/uploads')) return `${backendOrigin}${url}`
+    if (url.startsWith('/')) return `${backendOrigin}${url}`
+    return `${backendOrigin}/uploads/${url}`
   }
 
   // Update posts when data arrives

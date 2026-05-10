@@ -8,6 +8,14 @@ import { messageService, Message, Contact } from '@/lib/services/messageService'
 import { apiClient } from '@/lib/api-client'
 import { getComprehensiveProfilePictureUrl, createProfilePictureWithFallback } from '@/lib/utils/profilePicture'
 import EmojiPicker from './EmojiPicker'
+
+// Backend URL helper
+const getBackendUrl = () => {
+  if (typeof window !== 'undefined') {
+    return (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
+  }
+  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
+};
 import MessageContextMenu from './MessageContextMenu'
 import VoiceRecorder from './VoiceRecorder'
 import { OneOnOneVideoCall } from './OneOnOneVideoCall'
@@ -395,7 +403,7 @@ export default function MessengerOverlay({
       formData.append('type', 'audio')
 
       console.log('📤 Sending voice message to:', selectedContact.email)
-      const response = await fetch('http://localhost:3003/api/messages/upload', {
+      const response = await fetch(`${getBackendUrl()}/messages/upload`, {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${token}`
@@ -520,7 +528,7 @@ export default function MessengerOverlay({
   // Handle delete message
   const handleDeleteMessage = useCallback(async (messageId: string, deleteForEveryone = false) => {
     try {
-      const response = await fetch(`http://localhost:3003/api/messages/${messageId}`, {
+      const response = await fetch(`${getBackendUrl()}/messages/${messageId}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
@@ -584,7 +592,7 @@ export default function MessengerOverlay({
         if (!token) return
 
         console.log('🟢 Sending presence update: User is online')
-        await fetch('http://localhost:3003/api/messages/presence', {
+        await fetch(`${getBackendUrl()}/messages/presence`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -615,7 +623,7 @@ export default function MessengerOverlay({
             JSON.stringify({ userId: user.id, isOnline: false })
           ], { type: 'application/json' })
           navigator.sendBeacon(
-            'http://localhost:3003/api/messages/presence-offline',
+            `${getBackendUrl()}/messages/presence-offline`,
             payload
           )
         } catch { }

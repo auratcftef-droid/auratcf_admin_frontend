@@ -10,7 +10,6 @@ import { Label } from "@/components/ui/label"
 import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useTheme } from "@/components/shared/providers/theme-provider"
 import { useAuth } from "@/contexts/AuthContext"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import AuraLogo from "@/components/shared/utils/aura-logo"
 import { motion, AnimatePresence } from "framer-motion"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -24,6 +23,7 @@ export default function AdminLoginPage() {
     const [success, setSuccess] = useState("")
     const [showSuccessMessage, setShowSuccessMessage] = useState(false)
     const [isMounted, setIsMounted] = useState(false)
+    const [languageMenuOpen, setLanguageMenuOpen] = useState(false)
     const { language, setLanguage, t } = useLanguage()
     const { theme, setTheme } = useTheme()
     const { login, isAuthenticated, isAdmin, loading, user } = useAuth()
@@ -110,6 +110,11 @@ export default function AdminLoginPage() {
         setTheme(theme === "light" ? "dark" : "light")
     }
 
+    const selectLanguage = (nextLanguage: "fr" | "en") => {
+        setLanguage(nextLanguage)
+        setLanguageMenuOpen(false)
+    }
+
     if (!isMounted || loading) {
         return (
             <main className="min-h-screen flex items-center justify-center bg-[hsl(var(--background))] dark:bg-slate-950">
@@ -173,18 +178,44 @@ export default function AdminLoginPage() {
                     <Button variant="ghost" size="sm" onClick={toggleTheme} className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
                         {theme === "light" ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
                     </Button>
-                    <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="sm" className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
-                                <Globe className="w-4 h-4 mr-1" />
-                                <span className="text-xs font-medium">{(language || "fr").toUpperCase()}</span>
-                            </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" sideOffset={8} className="bg-[hsl(var(--card))] border-slate-200 dark:border-slate-800">
-                            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); requestAnimationFrame(() => setLanguage("fr")) }} className="cursor-pointer">Français</DropdownMenuItem>
-                            <DropdownMenuItem onSelect={(e) => { e.preventDefault(); requestAnimationFrame(() => setLanguage("en")) }} className="cursor-pointer">English</DropdownMenuItem>
-                        </DropdownMenuContent>
-                    </DropdownMenu>
+                    <div className="relative">
+                        <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setLanguageMenuOpen((open) => !open)}
+                            className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                            aria-haspopup="menu"
+                            aria-expanded={languageMenuOpen}
+                        >
+                            <Globe className="w-4 h-4 mr-1" />
+                            <span className="text-xs font-medium">{(language || "fr").toUpperCase()}</span>
+                        </Button>
+
+                        {languageMenuOpen && (
+                            <div
+                                role="menu"
+                                className="absolute right-0 top-full mt-2 z-50 min-w-[8rem] rounded-md border border-slate-200 bg-popover p-1 text-popover-foreground shadow-md dark:border-slate-800"
+                            >
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => selectLanguage("fr")}
+                                    className="flex w-full items-center rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                                >
+                                    Français
+                                </button>
+                                <button
+                                    type="button"
+                                    role="menuitem"
+                                    onClick={() => selectLanguage("en")}
+                                    className="flex w-full items-center rounded-sm px-2 py-1.5 text-left text-sm hover:bg-accent hover:text-accent-foreground"
+                                >
+                                    English
+                                </button>
+                            </div>
+                        )}
+                    </div>
                 </div>
 
                 {/* Form container */}

@@ -2,6 +2,16 @@ import { useEffect, useState, useCallback, useRef } from 'react';
 import Pusher from 'pusher-js';
 import { offlineMessageService } from '@/lib/services/offlineMessageService';
 
+// Backend API URL helper - uses env var or defaults to localhost
+const getBackendUrl = () => {
+  if (typeof window !== 'undefined') {
+    return (window as any).__NEXT_PUBLIC_API_URL__ || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
+  }
+  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3003/api';
+};
+
+const getBackendOrigin = () => getBackendUrl().replace(/\/api\/?$/, '');
+
 interface PusherMessage {
   id: string;
   content: string;
@@ -52,7 +62,7 @@ export const usePusher = () => {
 
     const pusherClient = new Pusher(pusherKey, {
       cluster: pusherCluster,
-      authEndpoint: 'http://localhost:3003/api/pusher/auth',
+      authEndpoint: `${getBackendUrl()}/pusher/auth`,
       auth: {
         headers: {
           Authorization: `Bearer ${token}`
@@ -243,7 +253,7 @@ export const usePusher = () => {
 
     try {
       // Try backend API first
-      const response = await fetch('http://localhost:3003/api/messages', {
+      const response = await fetch(`${getBackendUrl()}/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -288,7 +298,7 @@ export const usePusher = () => {
     if (!pusher || !isConnected) return;
 
     try {
-      await fetch('http://localhost:3003/api/messages/typing', {
+      await fetch(`${getBackendUrl()}/typing`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -315,7 +325,7 @@ export const usePusher = () => {
         return;
       }
 
-      const response = await fetch('http://localhost:3003/api/messages/presence', {
+      const response = await fetch(`${getBackendUrl()}/presence`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
