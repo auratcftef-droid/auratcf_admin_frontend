@@ -1302,11 +1302,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       if (Object.prototype.hasOwnProperty.call(pack, first)) {
         return pack[first]
       }
-      // If key doesn't exist but fallback is provided, return fallback
+      // Inline bilingual pattern: t("Texte français", "English text")
+      // first = French, second = English — pick based on current lang
       if (second !== undefined) {
-        return second
+        return lang === "fr" ? first : second
       }
-      // Otherwise return the key itself
+      // Single-arg: treat as dictionary key, return as-is if not found
       return first
     }
   }, [lang])
