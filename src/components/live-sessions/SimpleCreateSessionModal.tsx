@@ -21,7 +21,7 @@ export default function SimpleCreateSessionModal({ isOpen, onOpenChange, onCreat
   const { t } = useLanguage()
   const [newSession, setNewSession] = useState({
     title: "",
-    category: "grammaire",
+    category: "expression_ecrite", // Changed from grammaire (now part of expression_ecrite)
     description: "",
     date: "",
     time: "",
@@ -53,11 +53,10 @@ export default function SimpleCreateSessionModal({ isOpen, onOpenChange, onCreat
   const availableSubscriptions = allSubscriptions
 
   const categories = [
-    { value: "grammaire", fr: "Grammaire", en: "Grammar" },
-    { value: "vocabulaire", fr: "Vocabulaire", en: "Vocabulary" },
+    // Note: grammaire and vocabulaire removed (part of expression_ecrite)
     { value: "comprehension_ecrite", fr: "Compréhension écrite", en: "Reading" },
     { value: "comprehension_orale", fr: "Compréhension orale", en: "Listening" },
-    { value: "expression_ecrite", fr: "Expression écrite", en: "Writing" },
+    { value: "expression_ecrite", fr: "Expression écrite (Grammaire & Vocabulaire)", en: "Writing (Grammar & Vocabulary)" },
     { value: "expression_orale", fr: "Expression orale", en: "Speaking" },
     { value: "methodologie_tcf", fr: "Méthodologie TCF", en: "TCF Method" }
   ]
@@ -83,15 +82,62 @@ export default function SimpleCreateSessionModal({ isOpen, onOpenChange, onCreat
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     if (!newSession.title || !newSession.date || !newSession.time) {
-      alert("Please fill in all required fields")
+      alert(t("Veuillez remplir tous les champs obligatoires", "Please fill in all required fields"))
       return
     }
-    onCreateSession(newSession)
+
+    // Validate description length (backend requires min 10 chars)
+    if (!newSession.description || newSession.description.length < 10) {
+      alert(t("La description doit contenir au moins 10 caractères", "Description must be at least 10 characters"))
+      return
+    }
+
+    // Combine date and time into a single Date object
+    const dateTimeString = `${newSession.date}T${newSession.time}`
+    const sessionDate = new Date(dateTimeString)
+
+    // Validate date is in the future
+    if (sessionDate <= new Date()) {
+      alert(t("La date de la session doit être dans le futur", "Session date must be in the future"))
+      return
+    }
+
+    // Map French lowercase categories to English uppercase for backend
+    // Note: grammaire and vocabulaire removed (part of expression_ecrite/WRITING)
+    const categoryMapping: Record<string, string> = {
+      "comprehension_ecrite": "READING",
+      "comprehension_orale": "LISTENING",
+      "expression_ecrite": "WRITING",
+      "expression_orale": "ORAL",
+      "methodologie_tcf": "TCF_TEF"
+    }
+    const backendCategory = categoryMapping[newSession.category] || "WRITING"
+
+    // Format data according to backend schema
+    const formattedSessionData = {
+      title: newSession.title,
+      description: newSession.description,
+      instructor: currentManager?.firstName && currentManager?.lastName 
+        ? `${currentManager.firstName} ${currentManager.lastName}`
+        : currentManager?.email || "Manager",
+      date: sessionDate.toISOString(),
+      duration: newSession.duration,
+      maxParticipants: newSession.maxParticipants,
+      requiredTier: newSession.subscriptions[0] || "FREE",
+      level: newSession.levels[0] || "A1",
+      category: backendCategory,
+      tags: [backendCategory],
+      price: 0,
+      currency: "CFA",
+      notifyFollowers: true
+    }
+
+    onCreateSession(formattedSessionData)
     onOpenChange(false)
     // Reset form
     setNewSession({
       title: "",
-      category: "grammaire",
+      category: "expression_ecrite", // Changed from grammaire (now part of expression_ecrite)
       description: "",
       date: "",
       time: "",

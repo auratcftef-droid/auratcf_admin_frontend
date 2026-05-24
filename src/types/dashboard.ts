@@ -18,6 +18,15 @@ export interface DashboardStats {
   engagementRate: number;
   newSignups: number;
   growth: number;
+  /** Published courses count (admin API) */
+  totalCourses?: number;
+  /** Published tests count */
+  totalTests?: number;
+  /** Users with role STUDENT */
+  totalStudents?: number;
+  /** Approximate completion / success rate from attempts */
+  successRate?: number;
+  userGrowthRate?: number;
 }
 
 export interface RecentActivity {

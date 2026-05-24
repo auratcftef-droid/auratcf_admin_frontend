@@ -38,6 +38,16 @@
   background-color: #6b7280;
 }
 
+.disabled {
+  background-color: rgba(107, 114, 128, 0.1);
+  color: #9ca3af;
+  border: 1px solid rgba(107, 114, 128, 0.2);
+}
+
+.disabled .dot {
+  background-color: #6b7280;
+}
+
 .suspended {
   background-color: rgba(239, 68, 68, 0.12);
   color: #f87171;

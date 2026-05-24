@@ -201,7 +201,7 @@ export default function FloatingAiAssistant({ context, className = '' }: Floatin
               {/* Quick suggestions when no messages */}
               {messages.length <= 1 && quickSuggestions.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-xs text-[hsl(var(--foreground))]0 font-medium">
+                  <p className="text-xs text-foreground font-medium">
                     {context.language === 'fr' ? 'Suggestions rapides:' : 'Quick suggestions:'}
                   </p>
                   {quickSuggestions.map((suggestion, index) => (

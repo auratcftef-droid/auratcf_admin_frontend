@@ -2,8 +2,8 @@
 
 import React, { useMemo } from 'react';
 import { detectContentType, canDisplayInline } from '@/lib/content-type-utils';
-import EnhancedPDFViewer from './enhanced-pdf-viewer';
-import EnhancedMediaViewer from './enhanced-media-viewer';
+import EnhancedPDFViewer from '@/components/features/files/enhanced-pdf-viewer';
+import EnhancedMediaViewer from '@/components/features/files/enhanced-media-viewer';
 import { useLang } from '@/components/shared/providers/language-provider';
 import { Download, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -126,7 +126,7 @@ export default function UniversalContentViewer({
                 'This file type cannot be displayed online.'
               )}
         </p>
-        <p className="text-sm text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--foreground))]0 mb-6">
+        <p className="text-sm text-foreground mb-6">
           {t('Type:', 'Type:')} {contentInfo.displayName}
         </p>
       </div>

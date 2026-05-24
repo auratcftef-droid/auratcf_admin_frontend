@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 import { Filter, Download, Eye, Edit, Trash2, MoreHorizontal } from "lucide-react"
+import { getComprehensiveProfilePictureUrl } from "@/lib/utils/profilePicture"
 
 interface User {
   id: string
@@ -150,7 +151,17 @@ export function UserManagementTable({ users, onUserAction }: UserManagementTable
                     <TableCell>
                       <div className="flex items-center gap-3">
                         <Avatar className="h-8 w-8">
-                          <AvatarImage src={user.avatar} />
+                          <AvatarImage 
+                            src={getComprehensiveProfilePictureUrl(user.email, user.avatar || undefined)} 
+                            onError={(e) => {
+                              if (user.email) {
+                                const gravatarUrl = `https://www.gravatar.com/avatar/${user.email.toLowerCase().trim()}?d=mp&s=128`;
+                                if (e.currentTarget.src !== gravatarUrl) {
+                                  e.currentTarget.src = gravatarUrl;
+                                }
+                              }
+                            }}
+                          />
                           <AvatarFallback>{user.name.split(' ').map(n => n[0]).join('')}</AvatarFallback>
                         </Avatar>
                         <span className="font-medium">{user.name}</span>
@@ -214,7 +225,17 @@ export function UserManagementTable({ users, onUserAction }: UserManagementTable
             <div className="space-y-4">
               <div className="flex items-center gap-4">
                 <Avatar className="h-16 w-16">
-                  <AvatarImage src={selectedUser.avatar} />
+                  <AvatarImage 
+                    src={getComprehensiveProfilePictureUrl(selectedUser.email, selectedUser.avatar || undefined)} 
+                    onError={(e) => {
+                      if (selectedUser.email) {
+                        const gravatarUrl = `https://www.gravatar.com/avatar/${selectedUser.email.toLowerCase().trim()}?d=mp&s=128`;
+                        if (e.currentTarget.src !== gravatarUrl) {
+                          e.currentTarget.src = gravatarUrl;
+                        }
+                      }
+                    }}
+                  />
                   <AvatarFallback className="text-lg">
                     {selectedUser.name.split(' ').map(n => n[0]).join('')}
                   </AvatarFallback>

@@ -97,7 +97,7 @@ export function CircularProgressCounter({
             <div className={`text-4xl font-bold ${color.text}`}>
               {remaining === Infinity ? '∞' : remaining}
             </div>
-            <div className="text-xs text-[hsl(var(--foreground))]0 font-medium">
+            <div className="text-xs text-foreground font-medium">
               / {total === Infinity ? '∞' : total}
             </div>
           </motion.div>
@@ -129,7 +129,7 @@ export function CircularProgressCounter({
         <p className={`text-sm font-semibold ${color.text}`}>
           {label}
         </p>
-        <p className="text-xs text-[hsl(var(--foreground))]0 mt-1">
+        <p className="text-xs text-foreground mt-1">
           {remaining > 0 
             ? `${remaining} simulation${remaining > 1 ? 's' : ''} restante${remaining > 1 ? 's' : ''}`
             : "Abonnez-vous pour continuer"

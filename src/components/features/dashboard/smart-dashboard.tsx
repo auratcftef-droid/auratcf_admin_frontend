@@ -256,7 +256,7 @@ export default function SmartDashboard() {
           <Card className="border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-sm hover:shadow-md transition-all duration-300">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2 text-lg font-semibold text-[hsl(var(--foreground))]">
-                <BarChart3 className="h-5 w-5 text-[hsl(var(--foreground))]0" />
+                <BarChart3 className="h-5 w-5 text-foreground" />
                 {lang === "fr" ? "Forces et faiblesses" : "Strengths & Weaknesses"}
               </CardTitle>
             </CardHeader>
@@ -315,7 +315,7 @@ export default function SmartDashboard() {
           <Card className="border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-sm hover:shadow-md transition-all duration-300">
             <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2 text-lg font-semibold text-[hsl(var(--foreground))]">
-                <Award className="h-5 w-5 text-[hsl(var(--foreground))]0" />
+                <Award className="h-5 w-5 text-foreground" />
                 {lang === "fr" ? "Réussites récentes" : "Recent Achievements"}
               </CardTitle>
             </CardHeader>
@@ -357,7 +357,7 @@ export default function SmartDashboard() {
           <Card className="border border-[hsl(var(--border))] bg-[hsl(var(--background))] shadow-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-lg font-semibold text-[hsl(var(--foreground))]">
-                <Brain className="h-5 w-5 text-[hsl(var(--foreground))]0" />
+                <Brain className="h-5 w-5 text-foreground" />
                 {lang === "fr" ? "Recommandations" : "Recommendations"}
               </CardTitle>
               <p className="text-sm text-[hsl(var(--muted-foreground))]">

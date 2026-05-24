@@ -72,7 +72,7 @@ export default function IncomingCallNotification({
               {callerName}
             </h2>
             
-            <p className="text-sm text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] mb-1">
+            <p className="text-sm text-foreground dark:text-[hsl(var(--muted-foreground))] mb-1">
               {callerRole === 'ADMIN' ? 'Administrateur' :
                callerRole === 'SENIOR_MANAGER' ? 'Gestionnaire Senior' :
                callerRole === 'JUNIOR_MANAGER' ? 'Gestionnaire Junior' :
@@ -108,7 +108,7 @@ export default function IncomingCallNotification({
           </div>
           
           {/* Auto-decline notice */}
-          <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-[hsl(var(--foreground))]0 mt-4">
+          <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-foreground mt-4">
             L'appel sera automatiquement rejeté dans 30 secondes
           </p>
         </div>

@@ -33,15 +33,15 @@ export default function UserTableRow({ user, viewMode, onView, onEdit, onDelete,
   const getRoleLabel = (role: string) => {
     switch (role) {
       case 'ADMIN':
-        return t("admin.users.roles.admin", "Administrateur")
+        return t("Administrateur", "Administrator")
       case 'SENIOR_MANAGER':
-        return t("admin.users.roles.seniorManager", "Manager Senior")
+        return t("Manager Senior", "Senior Manager")
       case 'JUNIOR_MANAGER':
-        return t("admin.users.roles.juniorManager", "Manager Junior")
+        return t("Manager Junior", "Junior Manager")
       case 'STUDENT':
-        return t("admin.users.roles.student", "Étudiant")
+        return t("Élève", "Student")
       case 'TUTOR':
-        return t("admin.users.roles.tutor", "Tuteur")
+        return t("Tuteur", "Tutor")
       default:
         return role
     }
@@ -74,10 +74,14 @@ export default function UserTableRow({ user, viewMode, onView, onEdit, onDelete,
         </div>
       </td>
 
-      <td className={styles.cell}>
+      <td className={`${styles.cell} ${styles.center}`}>
         <div className={styles.roleBadge}>
           {getRoleLabel(user.role)}
         </div>
+      </td>
+
+      <td className={`${styles.cell} ${styles.center}`}>
+        <StatusBadge status={user.status || 'ACTIVE'} />
       </td>
 
       <td className={styles.cell}>
@@ -121,23 +125,23 @@ export default function UserTableRow({ user, viewMode, onView, onEdit, onDelete,
       )}
 
       {showStudentColumns && (
-        <td className={styles.cell}>
+        <td className={`${styles.cell} ${styles.center}`}>
           {user.role === 'ADMIN' || user.role === 'SENIOR_MANAGER' || user.role === 'JUNIOR_MANAGER'
-            ? "__"
+            ? "--"
             : (user.level || "A1")
           }
         </td>
       )}
       {showStudentColumns && (
-        <td className={styles.cell}>
+        <td className={`${styles.cell} ${styles.center}`}>
           {user.role === 'ADMIN' || user.role === 'SENIOR_MANAGER' || user.role === 'JUNIOR_MANAGER' 
-            ? "__" 
+            ? "--" 
             : (user.language || "French")
           }
         </td>
       )}
       {showStudentColumns && (
-        <td className={styles.cell}>
+        <td className={`${styles.cell} ${styles.center}`}>
           <div className={styles.progressContainer}>
             <div className={styles.progressBar}>
               <div className={styles.progressFill} style={{ width: `${user.progress || 0}%` }} />
@@ -147,19 +151,19 @@ export default function UserTableRow({ user, viewMode, onView, onEdit, onDelete,
         </td>
       )}
       {showStudentColumns && (
-        <td className={styles.cell}>
+        <td className={`${styles.cell} ${styles.center}`}>
           <span className={styles.mono}>{user.completedTests || 0}</span>
         </td>
       )}
 
-      <td className={styles.cell}>
+      <td className={`${styles.cell} ${styles.center}`}>
         {user.role === 'ADMIN' || user.role === 'SENIOR_MANAGER' || user.role === 'JUNIOR_MANAGER'
-          ? "__"
+          ? "--"
           : <SubscriptionBadge subscription={user.subscription} role={user.role} />
         }
       </td>
 
-      <td className={styles.cell}>
+      <td className={`${styles.cell} ${styles.center}`}>
         <span className={styles.date}>
           {user.lastActivity ? new Date(user.lastActivity).toLocaleDateString('fr-FR', {
             day: '2-digit',
@@ -173,7 +177,7 @@ export default function UserTableRow({ user, viewMode, onView, onEdit, onDelete,
         </span>
       </td>
 
-      <td className={styles.cell}>
+      <td className={`${styles.cell} ${styles.right}`}>
         <UserActionsDropdown
           user={user}
           viewMode={viewMode}

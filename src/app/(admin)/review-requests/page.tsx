@@ -26,7 +26,7 @@ import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 import { toast } from "sonner"
 import useSWR, { mutate } from "swr"
-import { EmeraldLoader } from "@/components/shared/utils/EmeraldLoader"
+import UnifiedLoading from "@/components/shared/loading/UnifiedLoading"
 
 interface ReviewRequest {
   id: string
@@ -154,7 +154,7 @@ export default function AdminReviewRequestsPage() {
   if (swrLoading) {
     return (
       <PageShell>
-        <EmeraldLoader message={t("Chargement des demandes...", "Loading requests...")} />
+        <UnifiedLoading message={t("Chargement des demandes...", "Loading requests...")} fullPage={false} />
       </PageShell>
     )
   }

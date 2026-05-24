@@ -63,6 +63,14 @@
   background: hsl(var(--destructive) / 0.1);
 }
 
+.dropdownItem.success {
+  color: #22c55e;
+}
+
+.dropdownItem.success:hover {
+  background: rgba(34, 197, 94, 0.1);
+}
+
 .divider {
   height: 1px;
   background: hsl(var(--border));

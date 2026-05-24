@@ -3,6 +3,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { MoreHorizontal, Eye, Edit, Trash2, MessageSquare } from "lucide-react"
+import { getComprehensiveProfilePictureUrl } from "@/lib/utils/profilePicture"
 
 interface UsersTableProps {
   users: any[]
@@ -57,7 +58,10 @@ export function UsersTable({ users, paginationData, filters, actions }: UsersTab
               <TableCell>
                 <div className="flex items-center gap-3">
                   <Avatar>
-                    <AvatarImage src={user.profileImage} />
+                    <AvatarImage 
+                      src={getComprehensiveProfilePictureUrl(user.email, user.profileImage || undefined)} 
+                      alt={`${user.firstName} ${user.lastName}`}
+                    />
                     <AvatarFallback>
                       {user.firstName?.charAt(0)}{user.lastName?.charAt(0)}
                     </AvatarFallback>

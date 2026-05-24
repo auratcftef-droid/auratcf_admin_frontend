@@ -527,7 +527,7 @@ export default function PredictiveAnalyticsDashboard({
                                 ) : indicator.trend === 'improving' ? (
                                   <TrendingDown className="h-3 w-3 text-[hsl(var(--success))]" />
                                 ) : (
-                                  <Activity className="h-3 w-3 text-[hsl(var(--foreground))]0" />
+                                  <Activity className="h-3 w-3 text-foreground" />
                                 )}
                               </div>
                             </div>

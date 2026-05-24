@@ -24,7 +24,7 @@ export function DataTable<T>({ data, columns, actions, isLoading }: DataTablePro
   if (isLoading) {
     return (
       <div className="flex items-center justify-center p-8">
-        <div className="text-[hsl(var(--foreground))]0">Loading...</div>
+        <div className="text-foreground">Loading...</div>
       </div>
     )
   }

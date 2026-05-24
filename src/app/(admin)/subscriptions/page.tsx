@@ -23,7 +23,7 @@ import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
 import useSWR from 'swr'
-import { EmeraldLoader } from "@/components/shared/utils/EmeraldLoader"
+import UnifiedLoading from "@/components/shared/loading/UnifiedLoading"
 
 const fetcher = (url: string) => apiClient.get(url).then(res => res)
 import {
@@ -437,7 +437,7 @@ export default function SubscriptionBilling() {
   }
 
   if (plansLoading || subscriptionsLoading || analyticsLoading) {
-    return <EmeraldLoader message={t("Chargement des abonnements...", "Loading subscriptions...")} />
+    return <UnifiedLoading message={t("Chargement des abonnements...", "Loading subscriptions...")} />
   }
 
   return (

@@ -1034,7 +1034,7 @@ export function OneOnOneVideoCall({
         <div className="bg-[hsl(var(--background))] dark:bg-gray-800 rounded-lg p-8 text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
           <p className="text-lg font-medium">Connecting to {contactName}...</p>
-          <p className="text-sm text-[hsl(var(--foreground))]0 mt-2">Requesting camera and microphone permissions...</p>
+          <p className="text-sm text-foreground mt-2">Requesting camera and microphone permissions...</p>
         </div>
       </div>
     )

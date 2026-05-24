@@ -221,7 +221,7 @@ export default function NotificationCenter({
       case 'achievement':
         return <CheckCircle className="h-4 w-4 text-purple-500" />
       default:
-        return <Bell className="h-4 w-4 text-[hsl(var(--foreground))]0" />
+        return <Bell className="h-4 w-4 text-foreground" />
     }
   }
 

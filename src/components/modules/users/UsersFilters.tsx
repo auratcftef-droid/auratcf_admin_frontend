@@ -1,6 +1,6 @@
 import React from 'react';
 import { Search, Filter, Download, ChevronDown } from 'lucide-react';
-import { useLanguage } from '@/components/shared/providers/language-provider';
+import { useLanguage } from '@/components/language-provider';
 import { Input } from "@/components/ui/input";
 import styles from './UsersFilters.module.css';
 

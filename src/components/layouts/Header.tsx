@@ -10,6 +10,7 @@ import { useTheme } from "@/components/shared/providers/theme-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import AuraLogo from "@/components/shared/utils/aura-logo"
 import NotificationIndicator from "@/components/features/messaging/notification-indicator"
+import { getComprehensiveProfilePictureUrl } from "@/lib/utils/profilePicture"
 
 export function Header() {
   const { language, setLanguage, t } = useLanguage()
@@ -81,7 +82,10 @@ export function Header() {
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="relative h-8 w-8 rounded-full">
                 <Avatar className="h-8 w-8">
-                  <AvatarImage src={user?.profileImage} alt={user?.firstName} />
+                  <AvatarImage 
+                    src={getComprehensiveProfilePictureUrl(user?.email || '', user?.profileImage || undefined)} 
+                    alt={user?.firstName}
+                  />
                   <AvatarFallback>
                     {user?.firstName?.charAt(0)}{user?.lastName?.charAt(0)}
                   </AvatarFallback>

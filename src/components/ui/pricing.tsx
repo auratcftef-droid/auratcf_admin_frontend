@@ -47,7 +47,7 @@ export const PricingSection = ({ title, subtitle, plans }: PricingSectionProps) 
                     >
                         {title}
                     </h2>
-                    <p className="mx-auto mt-4 max-w-2xl text-lg text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))]">
+                    <p className="mx-auto mt-4 max-w-2xl text-lg text-foreground dark:text-[hsl(var(--muted-foreground))]">
                         {subtitle}
                     </p>
                 </div>
@@ -79,12 +79,12 @@ export const PricingSection = ({ title, subtitle, plans }: PricingSectionProps) 
 
                             <div className="mb-6">
                                 <h3 className="text-xl font-bold text-[hsl(var(--foreground))] dark:text-white">{plan.name}</h3>
-                                <p className="text-sm text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] mt-2">{plan.description}</p>
+                                <p className="text-sm text-foreground dark:text-[hsl(var(--muted-foreground))] mt-2">{plan.description}</p>
                             </div>
 
                             <div className="mb-8 flex items-baseline gap-1">
                                 <span className="text-4xl font-bold text-[hsl(var(--foreground))] dark:text-white">{plan.price}</span>
-                                {plan.period && <span className="text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))]">{plan.period}</span>}
+                                {plan.period && <span className="text-foreground dark:text-[hsl(var(--muted-foreground))]">{plan.period}</span>}
                             </div>
 
                             <ul className="mb-8 space-y-4 flex-1">

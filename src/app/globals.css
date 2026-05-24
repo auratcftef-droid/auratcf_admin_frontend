@@ -3,8 +3,10 @@
 @tailwind utilities;
 
 /* Remove excessive hover effects but keep interactivity */
+/* FIXED: Removed global transition:none that was breaking card rendering
+   Only target specific problematic animations instead */
 * {
-  transition: none !important;
+  /* transition: none !important; - REMOVED: This was causing cards to not render properly */
 }
 
 /* IMPORTANT: avoid global transform overrides on :hover.

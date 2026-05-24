@@ -1,0 +1,138 @@
+.container {
+  background-color: #13151a;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.header {
+  padding: 16px 20px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #f0f1f3;
+  margin: 0;
+}
+
+.feed {
+  padding: 20px;
+  flex: 1;
+  overflow-y: auto;
+}
+
+.feed::-webkit-scrollbar {
+  width: 6px;
+}
+.feed::-webkit-scrollbar-track {
+  background: transparent;
+}
+.feed::-webkit-scrollbar-thumb {
+  background-color: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.item {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 20px;
+  position: relative;
+}
+
+.item:last-child {
+  margin-bottom: 0;
+}
+
+.timeline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 12px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-top: 6px;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+}
+
+.line {
+  width: 2px;
+  flex: 1;
+  background-color: rgba(255, 255, 255, 0.06);
+  margin-top: 8px;
+  margin-bottom: -16px;
+}
+
+.content {
+  display: flex;
+  gap: 12px;
+  flex: 1;
+  background-color: rgba(255, 255, 255, 0.02);
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.03);
+  transition: all 0.2s ease;
+}
+
+.content:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+  transform: translateX(2px);
+}
+
+.avatarWrapper {
+  flex-shrink: 0;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.message {
+  font-size: 13px;
+  line-height: 1.4;
+  margin: 0;
+  color: #9ca3af;
+}
+
+.name {
+  font-weight: 600;
+  color: #f0f1f3;
+}
+
+.action {
+  color: #d1d5db;
+}
+
+.timeWrapper {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+}
+
+.timeIcon {
+  color: #555a6e;
+}
+
+.time {
+  font-size: 11px;
+  color: #555a6e;
+}
+
+.empty {
+  text-align: center;
+  color: #555a6e;
+  font-size: 13px;
+  padding: 40px 0;
+}

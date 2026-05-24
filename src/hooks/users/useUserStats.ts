@@ -36,6 +36,12 @@ export function useUserStats() {
     }
   )
 
+  const { data: onlineResponse } = useSWR(
+    isAuthenticated && isAdmin ? '/admin/users?limit=500&fields=isOnline,id' : null,
+    fetcher,
+    { refreshInterval: 30_000, revalidateOnFocus: true, dedupingInterval: 15_000 }
+  )
+
   const [stats, setStats] = useState<UserStats>({
     totalStudents: 0,
     activeStudents: 0,
@@ -55,29 +61,35 @@ export function useUserStats() {
   })
 
   useEffect(() => {
-    if (statsResponse?.success && statsResponse?.data) {
-      const data = statsResponse.data as any
-      const statsData = data.stats || data
-      
-      setStats({
-        totalStudents: statsData.totalStudents || 0,
-        activeStudents: statsData.activeUsers || 0,
-        averageProgress: statsData.averageProgress || 0,
-        totalEnrollments: statsData.totalEnrollments || 0,
-        completedCourses: statsData.completedCourses || 0,
-        eligibleTCF: statsData.eligibleTCF || 0,
-        totalUsers: statsData.totalUsers || 0,
-        onlineUsers: statsData.activeUsers || 0,  // This should be the active accounts count
-        suspendedUsers: statsData.suspendedUsers || 0,
-        premiumSubscribers: statsData.premiumSubscribers || 0,
-        averageScore: statsData.averageScore || 0,
-        newThisMonth: statsData.newThisMonth || 0,
-        tutorsCount: statsData.tutorsCount || 0,
-        adminsCount: statsData.adminsCount || 0,
-        monthlyGrowth: statsData.monthlyGrowth || 0
-      })
+    if (!statsResponse?.success || !statsResponse?.data) return
+    const data = statsResponse.data as any
+    const statsData = data.stats || data
+
+    let onlineUsers = statsData.onlineUsers || 0
+    if (onlineResponse?.success && onlineResponse?.data) {
+      const d = onlineResponse.data as any
+      const list = Array.isArray(d) ? d : d.users || []
+      onlineUsers = list.filter((u: any) => u.isOnline === true).length
     }
-  }, [statsResponse])
+
+    setStats({
+      totalStudents: statsData.totalStudents || 0,
+      activeStudents: statsData.activeUsers || 0,
+      averageProgress: statsData.averageProgress || 0,
+      totalEnrollments: statsData.totalEnrollments || 0,
+      completedCourses: statsData.completedCourses || 0,
+      eligibleTCF: statsData.eligibleTCF || 0,
+      totalUsers: statsData.totalUsers || 0,
+      onlineUsers,
+      suspendedUsers: statsData.suspendedUsers || 0,
+      premiumSubscribers: statsData.premiumSubscribers || 0,
+      averageScore: statsData.averageScore || 0,
+      newThisMonth: statsData.newThisMonth || 0,
+      tutorsCount: statsData.tutorsCount || 0,
+      adminsCount: statsData.adminsCount || 0,
+      monthlyGrowth: statsData.monthlyGrowth || 0,
+    })
+  }, [statsResponse, onlineResponse])
 
   return {
     stats,

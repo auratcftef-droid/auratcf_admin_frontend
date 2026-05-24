@@ -12,6 +12,7 @@
   vertical-align: middle;
   font-size: 13px;
   color: hsl(var(--foreground));
+  white-space: nowrap;
 }
 
 .checkbox {
@@ -33,12 +34,16 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
+  max-width: 160px;
 }
 
 .name {
   font-weight: 600;
   display: flex;
   align-items: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .email {
@@ -64,7 +69,7 @@
 }
 
 .progressContainer {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
 }
@@ -145,5 +150,13 @@
   background-color: hsl(var(--destructive) / 0.10);
   color: hsl(var(--destructive));
   border-color: hsl(var(--destructive) / 0.25);
+}
+
+.center {
+  text-align: center;
+}
+
+.right {
+  text-align: right;
 }
 

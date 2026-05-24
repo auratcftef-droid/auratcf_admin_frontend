@@ -379,7 +379,7 @@ export default function ContentHistoryPage() {
                           theme === "light" ? "bg-gray-100" : "bg-gray-700",
                         )}
                       >
-                        <FileIcon className="w-6 h-6 text-[hsl(var(--foreground))]0" />
+                        <FileIcon className="w-6 h-6 text-foreground" />
                       </div>
 
                       <div className="flex-1 min-w-0">

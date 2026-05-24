@@ -66,14 +66,17 @@ const UsersTable: React.FC<UsersTableProps> = ({
               <TableHead className="w-12 p-3">
                 <input type="checkbox" className={styles.checkbox} />
               </TableHead>
-              <TableHead className={styles.tableHeader}>
-                {viewMode === 'students' ? t("admin.users.table.student", 'Student') : viewMode === 'admins' ? t("admin.users.table.admin", 'Admin') : t("admin.users.table.user", 'User')}
+              <TableHead className={styles.tableHeader} style={{ minWidth: '200px', textAlign: 'left' }}>
+                {viewMode === 'students' ? t("Utilisateur", 'User') : viewMode === 'admins' ? t("Administrateur", 'Admin') : t("Utilisateur", 'User')}
               </TableHead>
-              <TableHead className={styles.tableHeader}>
-                {t("admin.users.table.role", "Role")}
+              <TableHead className={styles.tableHeader} style={{ minWidth: '140px' }}>
+                {t("R\u00f4le", "Role")}
               </TableHead>
-              <TableHead className={styles.tableHeader}>
-                {t("admin.users.table.status", "Status")}
+              <TableHead className={styles.tableHeader} style={{ minWidth: '120px' }}>
+                {t("Statut du compte", "Account Status")}
+              </TableHead>
+              <TableHead className={styles.tableHeader} style={{ minWidth: '90px', textAlign: 'center' }}>
+                {t("Live", "Live")}
               </TableHead>
               {viewMode === 'admins' && (
                 <TableHead className={styles.tableHeader}>
@@ -101,33 +104,33 @@ const UsersTable: React.FC<UsersTableProps> = ({
                 </TableHead>
               )}
               {(viewMode === 'students' || viewMode === 'all') && (
-                <TableHead className={styles.tableHeader}>
-                  {t("admin.users.table.level", 'Level')}
+                <TableHead className={styles.tableHeader} style={{ minWidth: '70px' }}>
+                  {t("Niveau", 'Level')}
                 </TableHead>
               )}
               {(viewMode === 'students' || viewMode === 'all') && (
-                <TableHead className={styles.tableHeader}>
-                  {t("common.language", 'Language')}
+                <TableHead className={styles.tableHeader} style={{ minWidth: '90px' }}>
+                  {t("Langue", 'Language')}
                 </TableHead>
               )}
               {(viewMode === 'students' || viewMode === 'all') && (
-                <TableHead className={styles.tableHeader}>
-                  {t("admin.users.table.progress", 'Progress')}
+                <TableHead className={styles.tableHeader} style={{ minWidth: '130px' }}>
+                  {t("Progression", 'Progress')}
                 </TableHead>
               )}
               {(viewMode === 'students' || viewMode === 'all') && (
-                <TableHead className={styles.tableHeader}>
-                  {t("admin.users.table.tests", 'Tests')}
+                <TableHead className={styles.tableHeader} style={{ minWidth: '70px' }}>
+                  {t("Tests", 'Tests')}
                 </TableHead>
               )}
-              <TableHead className={styles.tableHeader}>
-                {t("admin.users.table.subscription", 'Subscription')}
+              <TableHead className={styles.tableHeader} style={{ minWidth: '110px' }}>
+                {t("Abonnement", 'Subscription')}
               </TableHead>
-              <TableHead className={styles.tableHeader}>
-                {t("admin.users.table.joinDate", 'Joined')}
+              <TableHead className={styles.tableHeader} style={{ minWidth: '100px' }}>
+                {t("Créé le", 'Joined')}
               </TableHead>
-              <TableHead className={styles.tableHeader}>
-                {t("admin.users.table.actions", 'Actions')}
+              <TableHead className={styles.tableHeader} style={{ minWidth: '80px', textAlign: 'right' }}>
+                {t("Actions", 'Actions')}
               </TableHead>
             </TableRow>
           </TableHeader>

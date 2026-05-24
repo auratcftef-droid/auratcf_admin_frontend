@@ -328,7 +328,7 @@ export default function ProfessionalMediaPlayer({
               <p className="text-[hsl(var(--muted-foreground))] dark:text-[hsl(var(--muted-foreground))] mb-4">{description}</p>
             )}
 
-            <div className="flex items-center gap-4 text-sm text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))]">
+            <div className="flex items-center gap-4 text-sm text-foreground dark:text-[hsl(var(--muted-foreground))]">
               {instructor && (
                 <div className="flex items-center gap-1">
                   <Users className="w-4 h-4" />
@@ -391,7 +391,7 @@ export default function ProfessionalMediaPlayer({
                       </div>
                     ))}
                     {aiNotes.length === 0 && (
-                      <p className="text-[hsl(var(--foreground))]0 text-sm">
+                      <p className="text-foreground text-sm">
                         {t("Cliquez sur 'Générer' pour obtenir des notes IA", "Click 'Generate' to get AI notes")}
                       </p>
                     )}
@@ -416,7 +416,7 @@ export default function ProfessionalMediaPlayer({
                       </div>
                     ))}
                     {aiQuestions.length === 0 && (
-                      <p className="text-[hsl(var(--foreground))]0 text-sm">
+                      <p className="text-foreground text-sm">
                         {t("L'IA peut générer des questions sur le contenu", "AI can generate questions about the content")}
                       </p>
                     )}

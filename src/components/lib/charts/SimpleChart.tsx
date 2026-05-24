@@ -30,7 +30,7 @@ export function SimpleChart({ title, data, labels, height = 200, color = '#3b82f
                     }}
                   />
                 </div>
-                <span className="text-xs text-[hsl(var(--foreground))]0 mt-1">{labels[index]}</span>
+                <span className="text-xs text-foreground mt-1">{labels[index]}</span>
               </div>
             ))}
           </div>

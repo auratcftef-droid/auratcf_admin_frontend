@@ -1101,7 +1101,7 @@ export default function UnifiedMessagingPage({
                 <h2 className="text-2xl font-bold text-[hsl(var(--foreground))] dark:text-white">
                   {incomingCallContact.firstName} {incomingCallContact.lastName}
                 </h2>
-                <p className="text-sm text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] mt-2">
+                <p className="text-sm text-foreground dark:text-[hsl(var(--muted-foreground))] mt-2">
                   Appel vidéo entrant...
                 </p>
               </div>
@@ -1259,11 +1259,11 @@ export default function UnifiedMessagingPage({
                     {/* Hide role badges in all tabs for cleaner UI */}
                   </div>
                   
-                  <p className="text-xs text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] truncate">
+                  <p className="text-xs text-foreground dark:text-[hsl(var(--muted-foreground))] truncate">
                     {contact.email}
                   </p>
                   
-                  <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-[hsl(var(--foreground))]0 truncate">
+                  <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-foreground truncate">
                     {contact.isOnline 
                       ? t("En ligne", "Online")
                       : contact.lastMessageContent 
@@ -1431,7 +1431,7 @@ export default function UnifiedMessagingPage({
                           <div key={id} className="w-2 h-2 bg-[hsl(var(--primary))] rounded-full animate-pulse" />
                         ))}
                       </div>
-                      <p className="text-sm text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] italic">
+                      <p className="text-sm text-foreground dark:text-[hsl(var(--muted-foreground))] italic">
                         {Array.from(typingUsers).map((id: string) => {
                           const user = contacts.find(c => c.id === id)
                           return user ? `${user.firstName} tape...` : 'Quelqu\'un tape...'
@@ -1455,7 +1455,7 @@ export default function UnifiedMessagingPage({
                       <p className="text-sm font-medium text-[hsl(var(--foreground))] dark:text-white">
                         Répondre à {replyingTo.sender?.firstName} {replyingTo.sender?.lastName}
                       </p>
-                      <p className="text-xs text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] truncate max-w-xs">
+                      <p className="text-xs text-foreground dark:text-[hsl(var(--muted-foreground))] truncate max-w-xs">
                         {replyingTo.content}
                       </p>
                     </div>
@@ -1464,7 +1464,7 @@ export default function UnifiedMessagingPage({
                     variant="ghost"
                     size="sm"
                     onClick={() => setReplyingTo(null)}
-                    className="text-[hsl(var(--foreground))]0 hover:text-[hsl(var(--foreground))] dark:text-[hsl(var(--muted-foreground))] dark:hover:text-[hsl(var(--muted-foreground))]"
+                    className="text-foreground hover:text-[hsl(var(--foreground))] dark:text-[hsl(var(--muted-foreground))] dark:hover:text-[hsl(var(--muted-foreground))]"
                   >
                     <X className="h-4 w-4" />
                   </Button>
@@ -1486,7 +1486,7 @@ export default function UnifiedMessagingPage({
                 <div className="mb-3 p-3 bg-[hsl(var(--card))] dark:bg-gray-700 rounded-lg border-l-4 border-[hsl(var(--primary))]">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-xs text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))]">Répondre à {replyingTo.sender.firstName}</p>
+                      <p className="text-xs text-foreground dark:text-[hsl(var(--muted-foreground))]">Répondre à {replyingTo.sender.firstName}</p>
                       <p className="text-sm text-[hsl(var(--foreground))] dark:text-[hsl(var(--muted-foreground))] truncate">{replyingTo.content}</p>
                     </div>
                     <button
@@ -1571,7 +1571,7 @@ export default function UnifiedMessagingPage({
               <h3 className="text-lg font-medium text-[hsl(var(--foreground))] dark:text-white mb-2">
                 Select a contact to start messaging
               </h3>
-              <p className="text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))]">
+              <p className="text-foreground dark:text-[hsl(var(--muted-foreground))]">
                 Choose someone from the list to begin your conversation
               </p>
             </div>

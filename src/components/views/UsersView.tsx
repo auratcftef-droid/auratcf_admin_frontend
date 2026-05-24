@@ -41,7 +41,7 @@ export function UsersView({
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
-        <div className="text-[hsl(var(--foreground))]0">Loading users...</div>
+        <div className="text-foreground">Loading users...</div>
       </div>
     )
   }

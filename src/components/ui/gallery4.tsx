@@ -66,7 +66,7 @@ const Gallery4 = ({
                         <h2 className="text-[clamp(1.75rem,3vw,2.25rem)] font-bold leading-[1.2] tracking-[-0.01em] text-[hsl(var(--foreground))] dark:text-white">
                             {title}
                         </h2>
-                        <p className="max-w-2xl text-lg text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] leading-relaxed">{description}</p>
+                        <p className="max-w-2xl text-lg text-foreground dark:text-[hsl(var(--muted-foreground))] leading-relaxed">{description}</p>
                     </div>
                     <div className="hidden shrink-0 gap-2 md:flex">
                         <Button

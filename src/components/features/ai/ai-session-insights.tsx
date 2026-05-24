@@ -312,7 +312,7 @@ export default function AISessionInsights({
       case 'down':
         return <TrendingDown className="h-3 w-3 text-red-500" />
       default:
-        return <Activity className="h-3 w-3 text-[hsl(var(--foreground))]0" />
+        return <Activity className="h-3 w-3 text-foreground" />
     }
   }
 

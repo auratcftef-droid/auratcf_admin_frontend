@@ -28,7 +28,7 @@ import { apiClient } from "@/lib/api-client"
 import { toast } from "sonner"
 import { format } from "date-fns"
 import useSWR from 'swr'
-import { EmeraldLoader } from "@/components/shared/utils/EmeraldLoader"
+import UnifiedLoading from "@/components/shared/loading/UnifiedLoading"
 
 const fetcher = (url: string) => apiClient.get(url).then((res: any) => res)
 import {
@@ -171,7 +171,7 @@ export default function AdminAnalyticsPage() {
   }
 
   if (loading) {
-    return <EmeraldLoader message={lang === 'fr' ? 'Chargement des analyses...' : 'Loading analytics...'} />
+    return <UnifiedLoading message={lang === 'fr' ? 'Chargement des analyses...' : 'Loading analytics...'} />
   }
 
   return (

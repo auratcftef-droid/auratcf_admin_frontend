@@ -223,15 +223,29 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const storedUser = localStorage.getItem('user')
       const session = SessionManager.getCurrentSession()
 
-      if (!storedUser || !session) {
+      if (!session) {
         setUser(null)
         setLoading(false)
         updateAuthCookies(null)
         return
       }
 
-      // 2. Fast-path: Set user immediately from storage for UI responsiveness
-      const userData = JSON.parse(storedUser)
+      // Use stored user or extract from session
+      let userData: User
+      if (storedUser) {
+        userData = JSON.parse(storedUser)
+      } else if (session.user) {
+        userData = session.user as User
+        // Persist for future hard refreshes
+        localStorage.setItem('user', JSON.stringify(userData))
+        console.log('Admin AuthContext: User persisted to localStorage from session')
+      } else {
+        setUser(null)
+        setLoading(false)
+        updateAuthCookies(null)
+        return
+      }
+
       setUser(userData)
       updateAuthCookies(userData)
       

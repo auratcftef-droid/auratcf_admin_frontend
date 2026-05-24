@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { MoreVertical, Eye, MessageSquare, UserX, Ban } from 'lucide-react';
+import { MoreVertical, Eye, MessageSquare, Ban, CheckCircle, XCircle } from 'lucide-react';
 import { useLanguage } from '@/components/shared/providers/language-provider';
 import styles from './UserActionsDropdown.module.css';
 
@@ -99,13 +99,23 @@ const UserActionsDropdown: React.FC<UserActionsDropdownProps> = ({
 
           <div className={styles.divider} />
 
-          <button
-            className={`${styles.dropdownItem} ${styles.danger}`}
-            onClick={() => handleAction(() => onSuspend(user))}
-          >
-            <Ban size={14} />
-            <span>{t("admin.users.table.actions.suspend", "Suspend")}</span>
-          </button>
+          {(user.status === 'SUSPENDED' || user.status === 'INACTIVE' || user.status === 'OFFLINE') ? (
+            <button
+              className={`${styles.dropdownItem} ${styles.success}`}
+              onClick={() => handleAction(() => onSuspend(user))}
+            >
+              <CheckCircle size={14} />
+              <span>{t("Activer", "Activate")}</span>
+            </button>
+          ) : (
+            <button
+              className={`${styles.dropdownItem} ${styles.danger}`}
+              onClick={() => handleAction(() => onSuspend(user))}
+            >
+              <Ban size={14} />
+              <span>{t("Suspendre", "Suspend")}</span>
+            </button>
+          )}
         </div>
       )}
     </div>

@@ -287,57 +287,57 @@ export default function StudentDetailsPage() {
                 <h3 className="text-xl font-bold text-[hsl(var(--foreground))] mt-3">
                   {student.firstName} {student.lastName}
                 </h3>
-                <p className="text-sm text-[hsl(var(--foreground))]0">Student</p>
+                <p className="text-sm text-foreground">Student</p>
               </div>
 
               {/* Personal Information */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">First Name</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">First Name</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.firstName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Last Name</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Last Name</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.lastName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Father Name</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Father Name</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.fatherName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Mother Name</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Mother Name</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.motherName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Father Occupation</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Father Occupation</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.fatherOccupation}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Mother Occupation</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Mother Occupation</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.motherOccupation}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Date of Birth</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Date of Birth</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.dateOfBirth}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Religion</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Religion</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.religion}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Class</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Class</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.class}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Section</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Section</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.section}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Roll</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Roll</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.roll}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Admission Date</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Admission Date</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">
                     {student.admissionDate ? new Date(student.admissionDate as string).toLocaleDateString() : 'N/A'}
                   </p>
@@ -360,35 +360,35 @@ export default function StudentDetailsPage() {
               {/* Contact Details */}
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Primary Phone</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Primary Phone</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.primaryPhone}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Secondary Phone</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Secondary Phone</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.secondaryPhone}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Primary Email</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Primary Email</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.primaryEmail}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Secondary Email</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Secondary Email</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.secondaryEmail}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Address</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Address</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.address}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">Street Address</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">Street Address</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.streetAddress}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">House Name</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">House Name</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.houseName}</p>
                 </div>
                 <div>
-                  <p className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">House Number</p>
+                  <p className="text-xs text-foreground uppercase tracking-wide">House Number</p>
                   <p className="text-sm font-semibold text-[hsl(var(--foreground))]">{student.houseNumber}</p>
                 </div>
               </div>

@@ -6,7 +6,7 @@ import StatsGrid from '@/components/modules/users/StatsGrid';
 import UsersFilters from '@/components/modules/users/UsersFilters';
 import UsersTable from "@/components/modules/users/UsersTable";
 import TutorsTable from "@/components/modules/users/TutorsTable";
-import { EmeraldLoader } from "@/components/shared/utils/EmeraldLoader";
+import UnifiedLoading from "@/components/shared/loading/UnifiedLoading";
 import styles from './UsersView.module.css';
 
 interface UsersViewProps {
@@ -86,7 +86,7 @@ export const UsersView: React.FC<UsersViewProps> = ({
       {/* Stats Cards Module */}
       {isLoadingStats ? (
         <div className={styles.loaderContainer}>
-          <EmeraldLoader message={t("Chargement des statistiques...", "Loading stats...")} />
+          <UnifiedLoading message={t("Chargement des statistiques...", "Loading stats...")} fullPage={false} />
         </div>
       ) : (
         <StatsGrid stats={stats} viewMode={filters.viewMode} />
@@ -98,7 +98,7 @@ export const UsersView: React.FC<UsersViewProps> = ({
       {/* Users Table Module */}
       {isLoadingUsers ? (
         <div className={styles.loaderContainer}>
-          <EmeraldLoader message={t("Chargement des utilisateurs...", "Loading users...")} />
+          <UnifiedLoading message={t("Chargement des utilisateurs...", "Loading users...")} fullPage={false} />
         </div>
       ) : (
         <>

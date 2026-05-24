@@ -153,7 +153,7 @@ export default function FileViewer({
     if (mimeType.startsWith('video/')) return <Video className="h-6 w-6 text-red-500" />
     if (mimeType.startsWith('audio/')) return <Music className="h-6 w-6 text-[hsl(var(--success))]" />
     if (mimeType.includes('zip') || mimeType.includes('rar')) return <Archive className="h-6 w-6 text-yellow-500" />
-    return <FileText className="h-6 w-6 text-[hsl(var(--foreground))]0" />
+    return <FileText className="h-6 w-6 text-foreground" />
   }
 
   // Render preview content

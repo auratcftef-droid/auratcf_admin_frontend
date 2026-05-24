@@ -238,7 +238,7 @@ export default function FileUploadWidget({
     if (file.type.startsWith('video/')) return <Video className="h-4 w-4 text-red-500" />
     if (file.type.startsWith('audio/')) return <Music className="h-4 w-4 text-[hsl(var(--success))]" />
     if (file.type.includes('zip') || file.type.includes('rar')) return <Archive className="h-4 w-4 text-yellow-500" />
-    return <FileText className="h-4 w-4 text-[hsl(var(--foreground))]0" />
+    return <FileText className="h-4 w-4 text-foreground" />
   }
 
   // Get status icon

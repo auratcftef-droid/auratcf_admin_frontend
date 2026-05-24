@@ -207,7 +207,7 @@ export default function AIChatAssistant() {
           <h2 className="text-xl font-semibold text-[hsl(var(--muted-foreground))] mb-2">
             {lang === "fr" ? "Connexion requise" : "Login Required"}
           </h2>
-          <p className="text-[hsl(var(--foreground))]0">
+          <p className="text-foreground">
             {lang === "fr" ? "Veuillez vous connecter pour utiliser l'assistant IA" : "Please login to use the AI assistant"}
           </p>
         </div>
@@ -332,14 +332,14 @@ export default function AIChatAssistant() {
                 <h2 className="text-lg font-semibold text-[hsl(var(--foreground))]">
                   {currentSession?.title || (lang === "fr" ? "Assistant IA Aura" : "Aura AI Assistant")}
                 </h2>
-                <p className="text-sm text-[hsl(var(--foreground))]0">
+                <p className="text-sm text-foreground">
                   {lang === "fr" ? "Alimenté par Gemini AI" : "Powered by Gemini AI"}
                 </p>
               </div>
             </div>
             <div className="flex items-center gap-2">
               <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse" />
-              <span className="text-sm text-[hsl(var(--foreground))]0">
+              <span className="text-sm text-foreground">
                 {lang === "fr" ? "En ligne" : "Online"}
               </span>
               <Button
@@ -423,7 +423,7 @@ export default function AIChatAssistant() {
                     </div>
                     
                     <div className="flex items-center gap-2 mt-2">
-                      <span className="text-xs text-[hsl(var(--foreground))]0">
+                      <span className="text-xs text-foreground">
                         {message.timestamp.toLocaleTimeString()}
                       </span>
                       {message.role === 'assistant' && (
@@ -513,7 +513,7 @@ export default function AIChatAssistant() {
                 )}
               </Button>
             </div>
-            <p className="text-xs text-[hsl(var(--foreground))]0 mt-2 text-center">
+            <p className="text-xs text-foreground mt-2 text-center">
               {lang === "fr" 
                 ? "Appuyez sur Entrée pour envoyer, Shift+Entrée pour une nouvelle ligne"
                 : "Press Enter to send, Shift+Enter for new line"

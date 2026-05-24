@@ -103,10 +103,10 @@ export default function AuraLogo({
         onError={() => setImageError(true)}
         style={{
           filter: "none",
-          height: "100%",
+          height: "70%",
           width: "auto",
           objectFit: "contain",
-          objectPosition: "left center",
+          objectPosition: "left  enter",
         }}
       />
     </div>

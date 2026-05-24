@@ -123,11 +123,9 @@ export function AdminOneOnOneSession({
       <div className="flex-1 flex overflow-hidden">
         <div className="flex-1 flex flex-col">
           <VideoGrid
-            role="tutor"
-            participants={[]}
-            screenShareStream={null}
+            remoteUsers={[]}
             isScreenSharing={isScreenSharing}
-            localVideoStream={null}
+            screenShareStream={null}
           />
 
           {/* Professional Control Bar */}

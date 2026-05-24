@@ -876,7 +876,7 @@ export default function MessengerOverlay({
                 ) : searchFilteredContacts.length === 0 ? (
                   <div className="flex flex-col items-center justify-center h-full text-center p-4">
                     <MessageCircle className="h-12 w-12 text-[hsl(var(--muted-foreground))] mb-2" />
-                    <p className="text-sm text-[hsl(var(--foreground))]0">Aucune conversation</p>
+                    <p className="text-sm text-foreground">Aucune conversation</p>
                   </div>
                 ) : (
                   searchFilteredContacts.map((contact: Contact) => (
@@ -914,11 +914,11 @@ export default function MessengerOverlay({
                             )}
                           </div>
 
-                          <p className="text-xs text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] truncate">
+                          <p className="text-xs text-foreground dark:text-[hsl(var(--muted-foreground))] truncate">
                             {contact.email}
                           </p>
 
-                          <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-[hsl(var(--foreground))]0">
+                          <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-foreground">
                             {contact.isOnline
                               ? t("En ligne", "Online")
                               : contact.lastMessageContent
@@ -959,7 +959,7 @@ export default function MessengerOverlay({
                             <h3 className="text-sm font-semibold text-[hsl(var(--foreground))] dark:text-white">
                               {selectedContact.firstName} {selectedContact.lastName}
                             </h3>
-                            <p className="text-xs text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))]">
+                            <p className="text-xs text-foreground dark:text-[hsl(var(--muted-foreground))]">
                               {selectedContact.isOnline ? t("En ligne", "Online") : t("Hors ligne", "Offline")}
                             </p>
                           </div>
@@ -1046,7 +1046,7 @@ export default function MessengerOverlay({
                           onClick={() => setShowEmojiPicker(!showEmojiPicker)}
                           className="h-8 w-8 p-0 hover:bg-[hsl(var(--card))] dark:hover:bg-gray-700 rounded-full"
                         >
-                          <Smile className="h-4 w-4 text-[hsl(var(--foreground))]0" />
+                          <Smile className="h-4 w-4 text-foreground" />
                         </Button>
 
                         <div className="flex-1 relative">
@@ -1088,7 +1088,7 @@ export default function MessengerOverlay({
                   <div className="flex-1 flex items-center justify-center">
                     <div className="text-center">
                       <MessageCircle className="h-12 w-12 text-[hsl(var(--muted-foreground))] mx-auto mb-2" />
-                      <p className="text-sm text-[hsl(var(--foreground))]0">Sélectionnez une conversation</p>
+                      <p className="text-sm text-foreground">Sélectionnez une conversation</p>
                     </div>
                   </div>
                 )}

@@ -60,7 +60,7 @@ export default function PDFViewer({
           <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] dark:text-white truncate">
             {title}
           </h3>
-          <p className="text-sm text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))]">
+          <p className="text-sm text-foreground dark:text-[hsl(var(--muted-foreground))]">
             {t('Zoom:', 'Zoom:')} {zoom}%
           </p>
         </div>

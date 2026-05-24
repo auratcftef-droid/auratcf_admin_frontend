@@ -138,7 +138,7 @@ export default function SolutionWidget() {
       case 'sun':
         return <Sun className="w-5 h-5 text-yellow-500" />
       case 'cloud':
-        return <Cloud className="w-5 h-5 text-[hsl(var(--foreground))]0" />
+        return <Cloud className="w-5 h-5 text-foreground" />
       case 'rain':
         return <CloudRain className="w-5 h-5 text-blue-500" />
       default:

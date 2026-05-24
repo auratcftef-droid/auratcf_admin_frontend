@@ -108,7 +108,7 @@ export default function ManagerSettingsPage() {
                 <h3 className="text-lg font-semibold text-[hsl(var(--muted-foreground))] mb-2">
                   {t("Aucun manager trouvé", "No managers found")}
                 </h3>
-                <p className="text-[hsl(var(--foreground))]0">
+                <p className="text-foreground">
                   {t(
                     "Créez votre premier manager depuis la page de gestion",
                     "Create your first manager from the management page",
@@ -175,11 +175,11 @@ export default function ManagerSettingsPage() {
                             </p>
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                               <div>
-                                <span className="text-[hsl(var(--foreground))]0">{t("Email", "Email")}: </span>
+                                <span className="text-foreground">{t("Email", "Email")}: </span>
                                 <span className="text-[hsl(var(--muted-foreground))] font-mono">{manager.email}</span>
                               </div>
                               <div>
-                                <span className="text-[hsl(var(--foreground))]0">{t("Mot de passe", "Password")}: </span>
+                                <span className="text-foreground">{t("Mot de passe", "Password")}: </span>
                                 <span className="text-[hsl(var(--muted-foreground))] font-mono">{manager.password}</span>
                               </div>
                             </div>

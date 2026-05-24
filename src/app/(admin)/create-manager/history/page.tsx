@@ -9,11 +9,13 @@ import { Label } from "@/components/ui/label"
 import { useLanguage } from "@/components/shared/providers/language-provider"
 import { useAuth } from "@/contexts/AuthContext"
 import apiClient from "@/lib/api-client"
-import { ArrowLeft, History, User, Crown, Trash2, Edit, Save, X, Eye, EyeOff, RefreshCw, Loader2, Search, Plus } from "lucide-react"
+import { ArrowLeft, History, User, Crown, Trash2, Edit, Save, X, Eye, EyeOff, RefreshCw, Search, Plus, Loader2 } from "lucide-react"
+import UnifiedLoading from "@/components/shared/loading/UnifiedLoading"
 import { useRouter } from "next/navigation"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { useToast } from "@/hooks/shared"
+import { toast } from "sonner"
 
 interface Manager {
   id: string | number
@@ -78,11 +80,7 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
       } catch (err: any) {
         console.error('Error fetching managers:', err)
         setError(err.message || 'Failed to load managers')
-        toast({
-          title: t("Erreur", "Error"),
-          description: err.message || t("Erreur lors du chargement des managers", "Error loading managers"),
-          variant: "destructive",
-        })
+        toast.error(err.message || t("Erreur lors du chargement des managers", "Error loading managers"))
       } finally {
         setLoading(false)
       }
@@ -221,21 +219,14 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
 
         setEditing(null)
         setEditingPassword("")
-        toast({
-          title: t("Succès", "Success"),
-          description: t("Manager mis à jour avec succès", "Manager updated successfully"),
-        })
+        toast.success(t("Manager mis à jour avec succès", "Manager updated successfully"))
       } else {
         setError(response.error?.message || t("Erreur lors de la mise à jour", "Error updating manager"))
       }
     } catch (err: any) {
       console.error('Error updating manager:', err)
       setError(err.message || t("Erreur lors de la mise à jour", "Error updating manager"))
-      toast({
-        title: t("Erreur", "Error"),
-        description: err.message || t("Erreur lors de la mise à jour", "Error updating manager"),
-        variant: "destructive",
-      })
+      toast.error(err.message || t("Erreur lors de la mise à jour", "Error updating manager"))
     } finally {
       setIsSaving(false)
     }
@@ -257,28 +248,17 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
       
       if (response.success) {
         setManagers(prev => prev.filter((m) => m.id !== id))
-        toast({
-          title: t("Succès", "Success"),
-          description: t("Manager supprimé avec succès", "Manager deleted successfully"),
-        })
+        toast.success(t("Manager supprimé avec succès", "Manager deleted successfully"))
       } else {
         const errorMsg = response.error?.message || t("Erreur lors de la suppression", "Error deleting manager")
         setError(errorMsg)
-        toast({
-          title: t("Erreur", "Error"),
-          description: errorMsg,
-          variant: "destructive",
-        })
+        toast.error(errorMsg)
       }
     } catch (err: any) {
       console.error('❌ Error deleting manager:', err)
       const errorMsg = err.message || err.response?.data?.error?.message || t("Erreur lors de la suppression", "Error deleting manager")
       setError(errorMsg)
-      toast({
-        title: t("Erreur", "Error"),
-        description: errorMsg,
-        variant: "destructive",
-      })
+      toast.error(errorMsg)
     } finally {
       setIsDeleting(null)
     }
@@ -365,12 +345,7 @@ export default function AdminManagerHistoryPage({ isAdminSection = true }: Manag
 
         {/* Managers List */}
         {loading ? (
-          <div className="flex items-center justify-center py-20">
-            <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-            <span className="ml-3 text-lg text-[hsl(var(--foreground))]">
-              {t("Chargement des managers...", "Loading managers...")}
-            </span>
-          </div>
+          <UnifiedLoading message={t("Chargement des managers...", "Loading managers...")} fullPage={false} />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filtered.map((manager) => {

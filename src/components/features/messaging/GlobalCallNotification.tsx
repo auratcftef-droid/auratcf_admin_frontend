@@ -339,13 +339,13 @@ export default function GlobalCallNotification() {
             <h2 className="text-2xl font-bold text-[hsl(var(--foreground))] dark:text-white">
               {firstName} {lastName}
             </h2>
-            <p className="text-sm text-[hsl(var(--foreground))]0 dark:text-[hsl(var(--muted-foreground))] mt-2">
+            <p className="text-sm text-foreground dark:text-[hsl(var(--muted-foreground))] mt-2">
               {incomingCall.isDirectCall && incomingCall.secureLink
                 ? 'Session privée 1-on-1 disponible'
                 : 'Appel vidéo entrant...'}
             </p>
             {incomingCall.isDirectCall && incomingCall.secureLink && (
-              <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-[hsl(var(--foreground))]0 mt-1">
+              <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-foreground mt-1">
                 Cliquez sur "Accepter" pour rejoindre la session
               </p>
             )}

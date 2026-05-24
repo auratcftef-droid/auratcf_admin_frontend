@@ -264,7 +264,7 @@ export default function PersonalizedGreeting() {
                   <h1 className="text-3xl md:text-3xl font-bold text-[hsl(var(--foreground))] tracking-tight">
                     {timeInfo.greeting}, <span className="text-[#2ECC71]">{user.firstName || "Apprenant"}</span>
                   </h1>
-                  <p className="text-[hsl(var(--foreground))]0 mt-2 text-lg">
+                  <p className="text-foreground mt-2 text-lg">
                     {lang === "fr" ? "Prêt pour une nouvelle session d'apprentissage ?" : "Ready for a new learning session?"}
                   </p>
                 </div>
@@ -273,7 +273,7 @@ export default function PersonalizedGreeting() {
                 <div className="flex flex-col items-center p-3 bg-[hsl(var(--card))] rounded-lg border border-gray-100">
                   <Flame className="h-6 w-6 text-[#2ECC71] mb-1" />
                   <span className="font-bold text-[hsl(var(--foreground))] text-lg">{dashboardData?.daysOnPlatform || 1}</span>
-                  <span className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">{lang === "fr" ? "Jours" : "Days"}</span>
+                  <span className="text-xs text-foreground uppercase tracking-wide">{lang === "fr" ? "Jours" : "Days"}</span>
                 </div>
               </div>
 
@@ -292,7 +292,7 @@ export default function PersonalizedGreeting() {
               <div className="flex flex-col items-start justify-center gap-1 mb-4 border-b border-[hsl(var(--border))] pb-4 w-full">
                 <div className="flex items-center gap-2">
                   <Clock className="h-4 w-4 text-[hsl(var(--muted-foreground))]" />
-                  <h2 className="font-semibold text-sm text-[hsl(var(--foreground))]0 uppercase tracking-wide">
+                  <h2 className="font-semibold text-sm text-foreground uppercase tracking-wide">
                     {lang === "fr" ? "Heure actuelle" : "Current Time"}
                   </h2>
                 </div>
@@ -309,14 +309,14 @@ export default function PersonalizedGreeting() {
               </div>
 
               {/* Date */}
-              <div className="text-sm text-[hsl(var(--foreground))]0 font-medium">
+              <div className="text-sm text-foreground font-medium">
                 {formatDate(currentTime)}
               </div>
 
               {/* Study Time Indicator */}
               <div className="pt-4 mt-2">
                 <div className="flex justify-between items-center mb-2">
-                  <span className="text-xs text-[hsl(var(--foreground))]0 uppercase tracking-wide">
+                  <span className="text-xs text-foreground uppercase tracking-wide">
                     {lang === "fr" ? "Session d'étude" : "Study Session"}
                   </span>
                   {studySession?.targetTime && (

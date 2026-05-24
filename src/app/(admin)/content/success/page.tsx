@@ -542,7 +542,7 @@ export default function ContentSuccessPage() {
                           theme === "light" ? "bg-gray-100" : "bg-gray-700",
                         )}
                       >
-                        <FileIcon className="w-5 h-5 text-[hsl(var(--foreground))]0" />
+                        <FileIcon className="w-5 h-5 text-foreground" />
                       </div>
 
                       <div className="flex-1 min-w-0">

@@ -11,12 +11,13 @@ import {
   UsersRound,
   LibraryBig,
   Rss,
-  UserCog,
+  UserPlus,
   Video,
   ChartNoAxesCombined,
   CreditCard,
   ShieldCheck,
   Settings,
+  Store,
   Search,
   Globe,
   ChevronDown,
@@ -55,18 +56,19 @@ const mainNavigation = [
   { name: "Utilisateurs",    nameEn: "Users",           href: "/users",         icon: UsersRound      },
   { name: "Contenu",         nameEn: "Content",         href: "/content",       icon: LibraryBig      },
   { name: "Mon Feed",        nameEn: "My Feed",         href: "/feed",          icon: Rss             },
-  { name: "Managers",        nameEn: "Managers",        href: "/managers",      icon: UserCog         },
-  { name: "Sessions Live",   nameEn: "Live Sessions",   href: "/live-sessions", icon: Video           },
+  { name: "Créer Manager",   nameEn: "Create Manager",  href: "/create-manager",  icon: UserPlus        },
+  { name: "Sessions Live",   nameEn: "Live Sessions",   href: "/live-sessions",   icon: Video           },
   { name: "Analytics",       nameEn: "Analytics",       href: "/analytics",     icon: ChartNoAxesCombined },
   { name: "Abonnements",     nameEn: "Subscriptions",   href: "/subscriptions", icon: CreditCard      },
   { name: "Modération",      nameEn: "Moderation",      href: "/moderation",    icon: ShieldCheck     },
+  { name: "Marketplace",     nameEn: "Marketplace",     href: "/marketplace",   icon: Store           },
+  { name: "Paramètres",      nameEn: "Settings",        href: "/settings",      icon: Settings        },
 ]
 
 // ─── Derive page title from pathname ─────────────────────────────────────────
 const getPageMeta = (pathname: string, language: string) => {
   const all = [
     ...mainNavigation,
-    { name: "Paramètres", nameEn: "Settings", href: "/settings", icon: Settings },
   ]
   const match = all.find((n) => pathname === n.href || pathname.startsWith(n.href + "/"))
   if (!match) return { title: language === "fr" ? "Tableau de bord" : "Dashboard", subtitle: language === "fr" ? "Vue générale" : "Overview" }
@@ -79,7 +81,9 @@ const getPageMeta = (pathname: string, language: string) => {
     "/live-sessions": { fr: "Sessions en direct",     en: "Live sessions"         },
     "/analytics":     { fr: "Données & statistiques", en: "Data & statistics"     },
     "/subscriptions": { fr: "Plans & abonnements",    en: "Plans & subscriptions" },
-    "/moderation":    { fr: "Contrôle du contenu",    en: "Content moderation"    },
+    "/moderation":      { fr: "Contrôle du contenu",      en: "Content moderation"       },
+    "/create-manager": { fr: "Nouveau manager",           en: "New manager"              },
+    "/marketplace":    { fr: "Boutique & services",      en: "Shop & services"          },
     "/settings":      { fr: "Préférences système",    en: "System preferences"    },
   }
   const sub = subtitles[match.href]
@@ -266,6 +270,18 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
   if (pathname === "/") return <Suspense fallback={null}>{children}</Suspense>
 
+  // Live session room = fullscreen, no sidebar/header
+  const isSessionRoom = /^\/live-sessions\/[^/]+$/.test(pathname)
+  if (isSessionRoom) {
+    return (
+      <Suspense fallback={null}>
+        <div className="h-screen w-screen overflow-hidden">
+          {children}
+        </div>
+      </Suspense>
+    )
+  }
+
   const pageMeta    = getPageMeta(pathname, language)
   const getUserInitials = () => {
     if (user?.firstName && user?.lastName) return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase()
@@ -334,27 +350,6 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
 
       {/* Bottom utilities */}
       <div className="px-3 pb-5 pt-4 border-t border-[hsl(var(--border))] space-y-0.5">
-        <Link
-          href="/settings"
-          onClick={() => setSidebarOpen(false)}
-          className={cn(
-            "relative flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm font-medium transition-colors duration-150",
-            pathname === "/settings"
-              ? "text-slate-900 dark:text-white"
-              : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white"
-          )}
-          aria-current={pathname === "/settings" ? "page" : undefined}
-        >
-          {pathname === "/settings" ? (
-            <span
-              aria-hidden="true"
-              className="absolute left-1.5 top-1/2 h-5 w-1 -translate-y-1/2 rounded-full bg-[hsl(var(--primary))]"
-            />
-          ) : null}
-          <Settings className="w-4 h-4 opacity-70 shrink-0" />
-          <span>{language === "fr" ? "Paramètres" : "Settings"}</span>
-        </Link>
-
         <AdminLogoutButton
           className="w-full flex items-center gap-3 px-3 py-2.5 rounded-2xl text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/60 dark:hover:text-white transition-colors duration-150 justify-start"
           showIcon={true}
@@ -370,7 +365,7 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
       {/* ── Outer shell: gray bg ─────────────────────────────────────────── */}
       <div className="min-h-screen w-full overflow-x-hidden bg-[hsl(var(--muted)/0.45)]">
         {/* ── Inner app frame: fills viewport ──────────────────────────── */}
-        <div className="flex h-screen w-full overflow-hidden bg-[hsl(var(--background))] shadow-[0_40px_80px_-40px_rgba(15,23,42,0.35)] ring-1 ring-[hsl(var(--border))]">
+        <div className="flex h-screen w-full p-3 gap-3">
 
           {/* ── Mobile sidebar overlay ──────────────────────────────────── */}
           <div className={cn("fixed inset-0 z-50 lg:hidden transition-opacity duration-200",
@@ -393,15 +388,15 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
           </div>
 
           {/* ── Desktop Sidebar ─────────────────────────────────────────── */}
-          <aside className="hidden lg:flex lg:w-50 xl:w-71 flex-col border-r border-[hsl(var(--border))] shrink-0 bg-[hsl(var(--background))]">
+          <aside className="hidden lg:flex lg:w-72 xl:w-80 flex-col shrink-0 bg-[hsl(var(--background))] rounded-2xl shadow-sm ring-1 ring-[hsl(var(--border))]">
             <SidebarContent />
           </aside>
 
           {/* ── Main column ─────────────────────────────────────────────── */}
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
 
             {/* ── Top Header ──────────────────────────────────────────── */}
-            <header className="shrink-0 border-b border-[hsl(var(--border))] bg-[hsl(var(--background))]">
+            <header className="shrink-0 bg-[hsl(var(--background))] rounded-2xl shadow-sm ring-1 ring-[hsl(var(--border))]">
               <div className="flex min-w-0 items-center gap-4 px-7 py-[18px]">
 
                 {/* Mobile menu toggle */}
@@ -612,9 +607,11 @@ function AdminLayoutInner({ children }: { children: React.ReactNode }) {
             </header>
 
             {/* ── Page content ────────────────────────────────────────── */}
-            <main className="flex-1 overflow-y-auto overflow-x-hidden bg-[hsl(var(--muted)/0.35)]">
-              {children}
-            </main>
+            <div className="flex-1 min-h-0 rounded-2xl bg-[hsl(var(--background))] shadow-sm ring-1 ring-[hsl(var(--border))]">
+              <main className="h-full overflow-y-auto bg-[hsl(var(--muted)/0.35)] rounded-2xl">
+                {children}
+              </main>
+            </div>
 
           </div>
         </div>
